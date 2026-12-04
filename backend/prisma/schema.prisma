@@ -1,0 +1,610 @@
+// ============================================================================
+// Prisma Schema — Ruwanara Royal Majesty Hotel Website & Booking System
+// Database: PostgreSQL
+// Total Models: 22 (mapped to the 22 required tables)
+// ============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+enum RoomStatus {
+  AVAILABLE
+  OCCUPIED
+  MAINTENANCE
+  INACTIVE
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+  CANCELLED
+  CHECKED_IN
+  CHECKED_OUT
+}
+
+enum HallType {
+  WEDDING
+  CONFERENCE
+  BANQUET
+  MULTI_PURPOSE
+}
+
+enum HallReservationStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+  CANCELLED
+  COMPLETED
+}
+
+enum RestaurantType {
+  RESTAURANT
+  BAR
+  CAFE
+  LOUNGE
+}
+
+enum FacilityCategory {
+  POOL
+  SPA
+  GYM
+  PARKING
+  RECREATION
+  OTHER
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED_AMOUNT
+}
+
+enum OfferTarget {
+  ALL
+  ROOMS
+  HALLS
+  DINING
+}
+
+enum NotificationType {
+  BOOKING_REQUEST
+  BOOKING_CONFIRMED
+  BOOKING_REJECTED
+  BOOKING_CANCELLED
+  BOOKING_UPDATED
+  HALL_RESERVATION
+  PAYMENT
+  PROMOTION
+  ENQUIRY
+  SYSTEM
+}
+
+enum PaymentType {
+  DEPOSIT
+  PARTIAL
+  FULL
+  REFUND
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  BANK_TRANSFER
+  ONLINE
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+enum EnquiryStatus {
+  NEW
+  IN_PROGRESS
+  RESOLVED
+}
+
+enum ComplaintStatus {
+  OPEN
+  IN_REVIEW
+  RESOLVED
+  CLOSED
+}
+
+// ============================================================================
+// 1. AUTHENTICATION, ROLES & PROFILES (4 Tables)
+// ============================================================================
+
+model Role {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique @db.VarChar(50) // e.g. CUSTOMER, STAFF, ADMIN, MANAGER, RECEPTIONIST
+  description String?  @db.VarChar(255)
+  permissions Json     @default("{}")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users User[]
+
+  @@map("Roles")
+}
+
+model User {
+  id                  Int       @id @default(autoincrement())
+  email               String    @unique @db.VarChar(150)
+  passwordHash        String    @db.VarChar(255)
+  roleId              Int
+  isActive            Boolean   @default(true)
+  lastLoginAt         DateTime?
+  resetTokenHash      String?   @db.VarChar(255)
+  resetTokenExpiresAt DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  role     Role      @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  customer Customer?
+  staff    Staff?
+
+  notifications           Notification[]
+  decidedRoomBookings     RoomBooking[]     @relation("RoomBookingDecidedBy")
+  decidedHallReservations HallReservation[] @relation("HallReservationDecidedBy")
+  roomAssignmentsMade     RoomAssignment[]  @relation("RoomAssignedBy")
+  paymentsRecorded        Payment[]         @relation("PaymentRecordedBy")
+  enquiriesHandled        Enquiry[]         @relation("EnquiryHandledBy")
+  complaintsHandled       Complaint[]       @relation("ComplaintHandledBy")
+  offersCreated           Offer[]           @relation("OfferCreatedBy")
+
+  @@index([roleId])
+  @@map("Users")
+}
+
+model Customer {
+  id             Int      @id @default(autoincrement())
+  userId         Int      @unique
+  firstName      String   @db.VarChar(80)
+  lastName       String   @db.VarChar(80)
+  phone          String   @db.VarChar(30)
+  country        String?  @db.VarChar(80)
+  address        String?  @db.VarChar(255)
+  passportOrNic  String?  @db.VarChar(50)
+  marketingOptIn Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roomBookings     RoomBooking[]
+  hallReservations HallReservation[]
+  payments         Payment[]
+  enquiries        Enquiry[]
+  feedbacks        Feedback[]
+  complaints       Complaint[]
+
+  @@map("Customers")
+}
+
+model Staff {
+  id           Int       @id @default(autoincrement())
+  userId       Int       @unique
+  employeeCode String    @unique @db.VarChar(30)
+  firstName    String    @db.VarChar(80)
+  lastName     String    @db.VarChar(80)
+  phone        String    @db.VarChar(30)
+  department   String    @db.VarChar(80)
+  position     String    @db.VarChar(80)
+  joinedAt     DateTime? @db.Date
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("Staff")
+}
+
+// ============================================================================
+// 2. ROOMS & ROOM BOOKINGS (4 Tables)
+// ============================================================================
+
+model Room {
+  id            Int        @id @default(autoincrement())
+  roomNumber    String     @unique @db.VarChar(20)
+  title         String     @db.VarChar(120)
+  category      String     @db.VarChar(60) // e.g. Standard, Deluxe, Suite, Family
+  capacity      Int
+  bedType       String?    @db.VarChar(60)
+  pricePerNight Decimal    @db.Decimal(10, 2)
+  description   String     @db.Text
+  amenities     String[]   @default([])
+  status        RoomStatus @default(AVAILABLE)
+  isActive      Boolean    @default(true)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  images          RoomImage[]
+  roomBookings    RoomBooking[]
+  roomAssignments RoomAssignment[]
+
+  @@index([category, status, isActive])
+  @@map("Rooms")
+}
+
+model RoomImage {
+  id        Int      @id @default(autoincrement())
+  roomId    Int
+  imageUrl  String   @db.VarChar(500)
+  caption   String?  @db.VarChar(150)
+  isPrimary Boolean  @default(false)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@index([roomId])
+  @@map("RoomImages")
+}
+
+model RoomBooking {
+  id                Int           @id @default(autoincrement())
+  bookingReference  String        @unique @db.VarChar(30)
+  customerId        Int
+  roomId            Int
+  offerId           Int?
+  checkInDate       DateTime      @db.Date
+  checkOutDate      DateTime      @db.Date
+  guestCount        Int
+  pricePerNight     Decimal       @db.Decimal(10, 2)
+  discountAmount    Decimal       @default(0.00) @db.Decimal(10, 2)
+  totalPrice        Decimal       @db.Decimal(12, 2)
+  specialRequests   String?       @db.Text
+  status            BookingStatus @default(PENDING)
+  rejectionReason   String?       @db.Text
+  statusUpdatedAt   DateTime?
+  statusUpdatedById Int?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  customer        Customer        @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  room            Room            @relation(fields: [roomId], references: [id], onDelete: Restrict)
+  offer           Offer?          @relation(fields: [offerId], references: [id], onDelete: SetNull)
+  statusUpdatedBy User?           @relation("RoomBookingDecidedBy", fields: [statusUpdatedById], references: [id], onDelete: SetNull)
+  assignment      RoomAssignment?
+  payments        Payment[]
+  feedbacks       Feedback[]
+  complaints      Complaint[]
+
+  @@index([customerId, status])
+  @@index([roomId, status, checkInDate, checkOutDate])
+  @@map("RoomBookings")
+}
+
+model RoomAssignment {
+  id            Int       @id @default(autoincrement())
+  roomBookingId Int       @unique
+  roomId        Int
+  assignedById  Int
+  assignedAt    DateTime  @default(now())
+  checkedInAt   DateTime?
+  checkedOutAt  DateTime?
+  notes         String?   @db.Text
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  roomBooking RoomBooking @relation(fields: [roomBookingId], references: [id], onDelete: Cascade)
+  room        Room        @relation(fields: [roomId], references: [id], onDelete: Restrict)
+  assignedBy  User        @relation("RoomAssignedBy", fields: [assignedById], references: [id], onDelete: Restrict)
+
+  @@index([roomId])
+  @@map("RoomAssignments")
+}
+
+// ============================================================================
+// 3. WEDDING & CONFERENCE HALLS (4 Tables)
+// ============================================================================
+
+model Hall {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique @db.VarChar(120)
+  type        HallType
+  capacity    Int
+  basePrice   Decimal  @db.Decimal(12, 2)
+  description String   @db.Text
+  amenities   String[] @default([])
+  imageUrl    String?  @db.VarChar(500)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  packages     HallPackage[]
+  reservations HallReservation[]
+
+  @@map("Halls")
+}
+
+model HallPackage {
+  id          Int      @id @default(autoincrement())
+  hallId      Int
+  name        String   @db.VarChar(120)
+  description String   @db.Text
+  price       Decimal  @db.Decimal(12, 2)
+  inclusions  String[] @default([])
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  hall         Hall              @relation(fields: [hallId], references: [id], onDelete: Cascade)
+  reservations HallReservation[]
+
+  @@index([hallId])
+  @@map("HallPackages")
+}
+
+model HallService {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique @db.VarChar(120)
+  description String?  @db.Text
+  price       Decimal  @db.Decimal(10, 2)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  reservations HallReservation[]
+
+  @@map("HallServices")
+}
+
+model HallReservation {
+  id                   Int                   @id @default(autoincrement())
+  reservationReference String                @unique @db.VarChar(30)
+  customerId           Int
+  hallId               Int
+  packageId            Int?
+  offerId              Int?
+  eventType            String                @db.VarChar(100)
+  eventDate            DateTime              @db.Date
+  startTime            DateTime              @db.Time(0)
+  endTime              DateTime              @db.Time(0)
+  guestCount           Int
+  discountAmount       Decimal               @default(0.00) @db.Decimal(10, 2)
+  totalPrice           Decimal               @db.Decimal(12, 2)
+  specialRequests      String?               @db.Text
+  status               HallReservationStatus @default(PENDING)
+  rejectionReason      String?               @db.Text
+  statusUpdatedAt      DateTime?
+  statusUpdatedById    Int?
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+
+  customer        Customer      @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  hall            Hall          @relation(fields: [hallId], references: [id], onDelete: Restrict)
+  package         HallPackage?  @relation(fields: [packageId], references: [id], onDelete: SetNull)
+  offer           Offer?        @relation(fields: [offerId], references: [id], onDelete: SetNull)
+  statusUpdatedBy User?         @relation("HallReservationDecidedBy", fields: [statusUpdatedById], references: [id], onDelete: SetNull)
+  services        HallService[]
+  payments        Payment[]
+  feedbacks       Feedback[]
+  complaints      Complaint[]
+
+  @@index([customerId, status])
+  @@index([hallId, status, eventDate, startTime, endTime])
+  @@map("HallReservations")
+}
+
+// ============================================================================
+// 4. RESTAURANT, BAR & FACILITIES (4 Tables)
+// ============================================================================
+
+model Restaurant {
+  id           Int            @id @default(autoincrement())
+  name         String         @unique @db.VarChar(120)
+  type         RestaurantType @default(RESTAURANT)
+  description  String         @db.Text
+  openingHours String         @db.VarChar(120)
+  location     String?        @db.VarChar(150)
+  imageUrl     String?        @db.VarChar(500)
+  isActive     Boolean        @default(true)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  categories MenuCategory[]
+
+  @@map("Restaurants")
+}
+
+model MenuCategory {
+  id           Int      @id @default(autoincrement())
+  restaurantId Int
+  name         String   @db.VarChar(100)
+  description  String?  @db.Text
+  sortOrder    Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  items      MenuItem[]
+
+  @@index([restaurantId])
+  @@map("MenuCategories")
+}
+
+model MenuItem {
+  id          Int      @id @default(autoincrement())
+  categoryId  Int
+  name        String   @db.VarChar(120)
+  description String?  @db.Text
+  price       Decimal  @db.Decimal(10, 2)
+  dietaryTags String[] @default([])
+  imageUrl    String?  @db.VarChar(500)
+  isAvailable Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  category MenuCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([categoryId])
+  @@map("MenuItems")
+}
+
+model Facility {
+  id           Int              @id @default(autoincrement())
+  name         String           @unique @db.VarChar(120)
+  category     FacilityCategory
+  description  String           @db.Text
+  openingHours String?          @db.VarChar(120)
+  location     String?          @db.VarChar(150)
+  imageUrl     String?          @db.VarChar(500)
+  isActive     Boolean          @default(true)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@map("Facilities")
+}
+
+// ============================================================================
+// 5. OFFERS, NOTIFICATIONS, PAYMENTS & CRM (6 Tables)
+// ============================================================================
+
+model Offer {
+  id             Int          @id @default(autoincrement())
+  title          String       @db.VarChar(150)
+  description    String       @db.Text
+  bannerImageUrl String?      @db.VarChar(500)
+  discountType   DiscountType
+  discountValue  Decimal      @db.Decimal(10, 2)
+  promoCode      String?      @unique @db.VarChar(40)
+  applicableTo   OfferTarget  @default(ALL)
+  validFrom      DateTime
+  validTo        DateTime
+  isActive       Boolean      @default(true)
+  createdById    Int?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  createdBy        User?             @relation("OfferCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  roomBookings     RoomBooking[]
+  hallReservations HallReservation[]
+
+  @@index([isActive, validFrom, validTo])
+  @@map("Offers")
+}
+
+model Notification {
+  id            Int              @id @default(autoincrement())
+  userId        Int
+  title         String           @db.VarChar(150)
+  message       String           @db.Text
+  type          NotificationType
+  referenceId   Int?
+  referenceType String?          @db.VarChar(50)
+  isRead        Boolean          @default(false)
+  emailSent     Boolean          @default(false)
+  emailSentAt   DateTime?
+  createdAt     DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+  @@map("Notifications")
+}
+
+model Payment {
+  id                Int           @id @default(autoincrement())
+  customerId        Int
+  roomBookingId     Int?
+  hallReservationId Int?
+  amount            Decimal       @db.Decimal(12, 2)
+  paymentType       PaymentType
+  paymentMethod     PaymentMethod
+  paymentStatus     PaymentStatus @default(COMPLETED)
+  referenceNo       String?       @db.VarChar(80)
+  notes             String?       @db.Text
+  recordedById      Int?
+  paidAt            DateTime      @default(now())
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  customer        Customer         @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  roomBooking     RoomBooking?     @relation(fields: [roomBookingId], references: [id], onDelete: Restrict)
+  hallReservation HallReservation? @relation(fields: [hallReservationId], references: [id], onDelete: Restrict)
+  recordedBy      User?            @relation("PaymentRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
+
+  @@index([customerId])
+  @@index([roomBookingId])
+  @@index([hallReservationId])
+  @@map("Payments")
+}
+
+model Enquiry {
+  id           Int           @id @default(autoincrement())
+  customerId   Int?
+  name         String        @db.VarChar(120)
+  email        String        @db.VarChar(150)
+  phone        String?       @db.VarChar(30)
+  subject      String        @db.VarChar(180)
+  message      String        @db.Text
+  status       EnquiryStatus @default(NEW)
+  replyMessage String?       @db.Text
+  handledById  Int?
+  repliedAt    DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  customer  Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  handledBy User?     @relation("EnquiryHandledBy", fields: [handledById], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@map("Enquiries")
+}
+
+model Feedback {
+  id                Int      @id @default(autoincrement())
+  customerId        Int
+  roomBookingId     Int?
+  hallReservationId Int?
+  rating            Int      // 1 to 5 (validated on backend)
+  comment           String   @db.Text
+  isPublished       Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  customer        Customer         @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  roomBooking     RoomBooking?     @relation(fields: [roomBookingId], references: [id], onDelete: SetNull)
+  hallReservation HallReservation? @relation(fields: [hallReservationId], references: [id], onDelete: SetNull)
+
+  @@index([customerId])
+  @@index([isPublished])
+  @@map("Feedback")
+}
+
+model Complaint {
+  id                Int             @id @default(autoincrement())
+  customerId        Int
+  roomBookingId     Int?
+  hallReservationId Int?
+  subject           String          @db.VarChar(180)
+  description       String          @db.Text
+  status            ComplaintStatus @default(OPEN)
+  resolutionNotes   String?         @db.Text
+  handledById       Int?
+  resolvedAt        DateTime?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  customer        Customer         @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  roomBooking     RoomBooking?     @relation(fields: [roomBookingId], references: [id], onDelete: SetNull)
+  hallReservation HallReservation? @relation(fields: [hallReservationId], references: [id], onDelete: SetNull)
+  handledBy       User?            @relation("ComplaintHandledBy", fields: [handledById], references: [id], onDelete: SetNull)
+
+  @@index([customerId, status])
+  @@map("Complaints")
+}

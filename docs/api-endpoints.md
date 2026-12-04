@@ -1,0 +1,79 @@
+# REST API Endpoints Contract (`/api/v1`)
+
+Shared endpoint blueprint for **Frontend** and **Backend** alignment. All protected routes require `Authorization: Bearer <token>`.
+
+---
+
+## Standard Response Envelope
+
+```json
+{
+  "success": true,
+  "message": "Optional human-readable summary",
+  "data": {}
+}
+```
+
+Errors should return consistent HTTP status codes (`400`, `401`, `403`, `404`, `409` for booking conflicts, `500`) with `{ "success": false, "message": "...", "errors": [] }`.
+
+---
+
+## 1. Auth & Customer Account (`/api/v1/auth`, `/api/v1/customers`)
+
+| Method | Endpoint | Access | Purpose |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/auth/register` | Public | Register new customer account |
+| `POST` | `/auth/login` | Public | Login (customer or staff) and return JWT |
+| `POST` | `/auth/forgot-password` | Public | Request password reset email |
+| `POST` | `/auth/reset-password` | Public | Reset password with token |
+| `GET` | `/auth/me` | Authenticated | Get current authenticated user profile |
+| `PATCH` | `/customers/profile` | Customer | Update own profile & email opt-in |
+
+## 2. Public Hotel Content (`/api/v1/public` or domain routes)
+
+| Method | Endpoint | Access | Purpose |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/rooms` | Public | List/search rooms by check-in, check-out, guest count |
+| `GET` | `/rooms/:id` | Public | Room details & images |
+| `GET` | `/rooms/:id/availability` | Public | Check room availability & calculate price |
+| `GET` | `/halls` | Public | List halls with packages & services |
+| `GET` | `/halls/:id/availability` | Public | Check hall date/time availability |
+| `GET` | `/restaurants` | Public | List restaurants/bars with menu categories & items |
+| `GET` | `/facilities` | Public | List pool and hotel facilities |
+| `GET` | `/offers` | Public | List active promotional offers |
+| `POST` | `/enquiries` | Public | Submit contact/service enquiry |
+
+## 3. Customer Bookings, Reservations & Feedback
+
+| Method | Endpoint | Access | Purpose |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/room-bookings` | Customer | Submit new room booking request (`PENDING`) |
+| `GET` | `/room-bookings/my` | Customer | View own room bookings |
+| `PATCH` | `/room-bookings/:id/change-request` | Customer | Request date/guest/detail change for own booking |
+| `PATCH` | `/room-bookings/:id/cancel` | Customer | Cancel own booking (if allowed) |
+| `POST` | `/hall-reservations` | Customer | Submit new hall reservation request (`PENDING`) |
+| `GET` | `/hall-reservations/my` | Customer | View own hall reservations |
+| `PATCH` | `/hall-reservations/:id/change-request` | Customer | Request change for own hall reservation |
+| `PATCH` | `/hall-reservations/:id/cancel` | Customer | Cancel own hall reservation |
+| `GET` | `/payments/my` | Customer | View own payment records & balances |
+| `GET` | `/notifications` | Authenticated | List own notifications & mark as read |
+| `POST` | `/feedback` | Customer | Submit feedback/review |
+| `POST` | `/complaints` | Customer | Submit complaint |
+
+## 4. Staff & Admin Dashboard (`/api/v1/staff/...` or role-guarded routes)
+
+| Method | Endpoint | Access | Purpose |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/room-bookings` | Staff | List/filter all room bookings |
+| `PATCH` | `/room-bookings/:id/confirm` | Staff | Re-check availability in transaction & confirm |
+| `PATCH` | `/room-bookings/:id/reject` | Staff | Reject booking with reason & notify customer |
+| `POST` | `/room-assignments` | Staff | Assign room & manage check-in / check-out |
+| `GET` | `/hall-reservations` | Staff | List/filter all hall reservations |
+| `PATCH` | `/hall-reservations/:id/quotation` | Staff | Prepare/update hall reservation quotation & details |
+| `PATCH` | `/hall-reservations/:id/confirm` | Staff | Re-check hall availability in transaction & confirm |
+| `PATCH` | `/hall-reservations/:id/reject` | Staff | Reject reservation with reason & notify customer |
+| `POST/PATCH/DELETE` | `/rooms`, `/halls`, `/menus`, `/facilities`, `/offers` | Staff / Admin | Manage hotel catalog and content |
+| `POST` | `/payments` | Staff | Record deposit/payment & update balance |
+| `GET` | `/enquiries`, `/complaints`, `/feedback` | Staff | Review and respond to customer communications |
+| `GET` | `/reports/summary` | Staff / Admin | Generate basic occupancy, booking, and revenue reports |
+| `GET/POST/PATCH` | `/staff`, `/roles` | Admin | Manage staff users, roles, and permissions |
