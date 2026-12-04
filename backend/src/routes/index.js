@@ -46,7 +46,7 @@ router.get('/health', async (req, res, next) => {
 // Member 6 — Restaurant, Bar & Facilities:
 // router.use('/restaurants', require('./restaurant.routes'));
 // router.use('/menus', require('./menu.routes'));
-// router.use('/facilities', require('./facility.routes'));
+router.use('/facilities', require('./facility.routes'));
 //
 // Member 7 — Staff Dashboard & Reports:
 // router.use('/staff', require('./staff.routes'));
