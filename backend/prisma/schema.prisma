@@ -1,7 +1,7 @@
 // ============================================================================
 // Prisma Schema — Ruwanara Royal Majesty Hotel Website & Booking System
 // Database: PostgreSQL
-// Total Models: 22 (mapped to the 22 required tables)
+// Total Models: 22; the implicit HallReservation-HallService relation adds a join table.
 // ============================================================================
 
 generator client {
