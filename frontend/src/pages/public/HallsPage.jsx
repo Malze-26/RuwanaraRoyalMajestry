@@ -127,13 +127,17 @@ export default function HallsPage() {
             </p>
           </div>
         ) : (
-          <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div
+            className={`mt-8 grid gap-6 ${
+              halls.length <= 2 ? 'md:grid-cols-2' : 'md:grid-cols-2 lg:grid-cols-3'
+            }`}
+          >
             {halls.map((hall) => (
               <article
                 key={hall.id}
                 className="flex flex-col overflow-hidden rounded-lg border border-stone-200 bg-white shadow-sm transition hover:border-royal-600"
               >
-                <div className="relative h-52 bg-stone-200">
+                <div className="relative h-60 bg-stone-200">
                   <img
                     src={getHallImageUrl(hall)}
                     alt={hall.name}

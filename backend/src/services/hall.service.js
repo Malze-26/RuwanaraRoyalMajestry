@@ -37,7 +37,8 @@ async function listHalls(filters = {}, isStaff = false) {
     where.isActive = true;
   }
   if (filters.type) {
-    where.type = filters.type;
+    where.type =
+      filters.type === 'MULTI_PURPOSE' ? 'MULTI_PURPOSE' : { in: [filters.type, 'MULTI_PURPOSE'] };
   }
   if (filters.minCapacity) {
     where.capacity = { gte: filters.minCapacity };
