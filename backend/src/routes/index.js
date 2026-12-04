@@ -54,7 +54,8 @@ router.get('/health', async (req, res, next) => {
 // router.use('/reports', require('./report.routes'));
 //
 // Member 8 — Notifications & Digital Marketing:
-// router.use('/notifications', require('./notification.routes'));
-// router.use('/offers', require('./offer.routes'));
+router.use('/notifications', require('./notification.routes'));
+router.use('/offers', require('./offer.routes'));
+router.use('/marketing', require('./marketing.routes'));
 
 module.exports = router;
