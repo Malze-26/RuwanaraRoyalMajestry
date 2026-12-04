@@ -89,7 +89,7 @@ export default function ManageHallReservationsPage() {
     setQuoteModal(item);
     setQuoteForm({
       discountAmount: String(item.discountAmount || '0'),
-      totalPrice: String(item.totalPrice || ''),
+      totalPrice: '',
       guestCount: String(item.guestCount || ''),
       specialRequests: item.specialRequests || '',
     });
@@ -100,9 +100,10 @@ export default function ManageHallReservationsPage() {
     if (!quoteModal) return;
     setError('');
     try {
+      const trimmedOverride = String(quoteForm.totalPrice || '').trim();
       await hallApi.updateQuotation(quoteModal.id, {
         discountAmount: Number(quoteForm.discountAmount || 0),
-        totalPrice: quoteForm.totalPrice ? Number(quoteForm.totalPrice) : undefined,
+        ...(trimmedOverride !== '' ? { totalPrice: Number(trimmedOverride) } : {}),
         guestCount: Number(quoteForm.guestCount),
         specialRequests: quoteForm.specialRequests,
       });
@@ -392,13 +393,14 @@ export default function ManageHallReservationsPage() {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-stone-700">
-                  Custom Total Price Override (LKR)
+                  Custom Total Price Override (LKR, Optional)
                 </label>
                 <input
                   type="number"
                   min="0"
                   step="0.01"
                   value={quoteForm.totalPrice}
+                  placeholder={`Leave blank to auto-calculate (${formatLkr(quoteModal.totalPrice)})`}
                   onChange={(e) => setQuoteForm({ ...quoteForm, totalPrice: e.target.value })}
                   className="mt-1 w-full rounded border border-stone-300 px-3 py-2 text-sm"
                 />
