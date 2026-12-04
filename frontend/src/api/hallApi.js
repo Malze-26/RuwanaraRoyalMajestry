@@ -1,0 +1,69 @@
+import axiosClient from './axiosClient';
+
+export const hallApi = {
+  // Public Hall & Service endpoints
+  getHalls: (params = {}) => axiosClient.get('/halls', { params }),
+  getHallById: (id, params = {}) => axiosClient.get(`/halls/${id}`, { params }),
+  getHallServices: (params = {}) => axiosClient.get('/halls/services', { params }),
+  checkAvailability: (id, params) => axiosClient.get(`/halls/${id}/availability`, { params }),
+
+  // Customer Hall Reservation endpoints
+  createReservation: (payload) => axiosClient.post('/hall-reservations', payload),
+  getMyReservations: () => axiosClient.get('/hall-reservations/my'),
+  requestChange: (id, payload) => axiosClient.patch(`/hall-reservations/${id}/change-request`, payload),
+  cancelMyReservation: (id) => axiosClient.patch(`/hall-reservations/${id}/cancel`),
+
+  // Staff & Admin Hall Management endpoints
+  createHall: (payload) => axiosClient.post('/halls', payload),
+  updateHall: (id, payload) => axiosClient.patch(`/halls/${id}`, payload),
+  deleteHall: (id) => axiosClient.delete(`/halls/${id}`),
+
+  createPackage: (hallId, payload) => axiosClient.post(`/halls/${hallId}/packages`, payload),
+  updatePackage: (hallId, packageId, payload) =>
+    axiosClient.patch(`/halls/${hallId}/packages/${packageId}`, payload),
+  deletePackage: (hallId, packageId) =>
+    axiosClient.delete(`/halls/${hallId}/packages/${packageId}`),
+
+  createService: (payload) => axiosClient.post('/halls/services', payload),
+  updateService: (serviceId, payload) => axiosClient.patch(`/halls/services/${serviceId}`, payload),
+  deleteService: (serviceId) => axiosClient.delete(`/halls/services/${serviceId}`),
+
+  // Staff & Admin Reservation Review endpoints
+  getAllReservations: (params = {}) => axiosClient.get('/hall-reservations', { params }),
+  updateQuotation: (id, payload) => axiosClient.patch(`/hall-reservations/${id}/quotation`, payload),
+  confirmReservation: (id) => axiosClient.patch(`/hall-reservations/${id}/confirm`),
+  rejectReservation: (id, rejectionReason) =>
+    axiosClient.patch(`/hall-reservations/${id}/reject`, { rejectionReason }),
+  recordDeposit: (id, payload) => axiosClient.post(`/hall-reservations/${id}/deposits`, payload),
+};
+
+export function formatLkr(value) {
+  const num = Number(value || 0);
+  return `Rs. ${num.toLocaleString('en-LK', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+export function formatDateOnly(isoValue) {
+  if (!isoValue) return '-';
+  return String(isoValue).slice(0, 10);
+}
+
+export function formatTimeOnly(isoValue) {
+  if (!isoValue) return '-';
+  const str = String(isoValue);
+  const tIdx = str.indexOf('T');
+  if (tIdx !== -1) {
+    return str.slice(tIdx + 1, tIdx + 6);
+  }
+  return str.slice(0, 5);
+}
+
+export const HALL_STATUS_STYLES = {
+  PENDING: 'bg-amber-100 text-amber-800 border-amber-200',
+  CONFIRMED: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+  REJECTED: 'bg-rose-100 text-rose-800 border-rose-200',
+  CANCELLED: 'bg-stone-200 text-stone-700 border-stone-300',
+  COMPLETED: 'bg-sky-100 text-sky-800 border-sky-200',
+};
