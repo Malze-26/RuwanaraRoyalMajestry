@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Building2, Check, Sparkles, Users } from 'lucide-react';
-import { formatLkr, hallApi } from '../../api/hallApi';
+import { Building2, Camera, Check, Sparkles, Users } from 'lucide-react';
+import { formatLkr, getHallImageUrl, HALL_GALLERY_PHOTOS, hallApi } from '../../api/hallApi';
 
 const HALL_TYPES = ['ALL', 'WEDDING', 'CONFERENCE', 'BANQUET', 'MULTI_PURPOSE'];
 
@@ -46,15 +46,21 @@ export default function HallsPage() {
 
   return (
     <div className="bg-stone-50">
-      <section className="bg-stone-900 py-14 text-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+      <section className="relative overflow-hidden bg-stone-900 py-16 text-white">
+        <img
+          src="/assets/halls/hotel-facade.jpg"
+          alt="Ruwanara Royal Majesty Venue"
+          className="absolute inset-0 h-full w-full object-cover opacity-35"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-stone-950/90 via-stone-900/80 to-stone-900/65" />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
           <p className="text-xs font-semibold uppercase tracking-widest text-royal-100">
             Weddings, Banquets &amp; Corporate Conferences
           </p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
             Event Halls &amp; Banquet Venues
           </h1>
-          <p className="mt-3 max-w-2xl text-sm text-stone-300">
+          <p className="mt-3 max-w-2xl text-sm text-stone-200">
             Browse our air-conditioned reception halls, explore all-inclusive wedding and
             conference packages, check live date and time availability, and submit your reservation
             request online.
@@ -127,18 +133,15 @@ export default function HallsPage() {
                 key={hall.id}
                 className="flex flex-col overflow-hidden rounded-lg border border-stone-200 bg-white shadow-sm transition hover:border-royal-600"
               >
-                <div className="relative h-48 bg-stone-200">
-                  {hall.imageUrl ? (
-                    <img
-                      src={hall.imageUrl}
-                      alt={hall.name}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center bg-stone-800 text-stone-300">
-                      <Building2 className="h-12 w-12" />
-                    </div>
-                  )}
+                <div className="relative h-52 bg-stone-200">
+                  <img
+                    src={getHallImageUrl(hall)}
+                    alt={hall.name}
+                    onError={(e) => {
+                      e.currentTarget.src = '/assets/halls/kings-court.jpg';
+                    }}
+                    className="h-full w-full object-cover"
+                  />
                   <span className="absolute left-3 top-3 rounded bg-stone-900/85 px-2.5 py-1 text-xs font-semibold text-royal-100">
                     {hall.type}
                   </span>
@@ -194,6 +197,38 @@ export default function HallsPage() {
             ))}
           </div>
         )}
+
+        {/* Authentic Venue Photo Gallery */}
+        <div className="mt-12 rounded-lg border border-stone-200 bg-white p-6">
+          <div className="flex items-center gap-2">
+            <Camera className="h-5 w-5 text-royal-700" />
+            <h2 className="text-lg font-bold text-stone-900">Venue Photo Gallery</h2>
+          </div>
+          <p className="mt-1 text-sm text-stone-600">
+            Real event moments, chandelier halls, cultural welcomes, and banquet table setups at
+            Ruwanara Royal Majesty, Narammala.
+          </p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {HALL_GALLERY_PHOTOS.map((photo) => (
+              <figure
+                key={photo.url}
+                className="group overflow-hidden rounded-lg border border-stone-200 bg-stone-900"
+              >
+                <div className="relative h-48 overflow-hidden">
+                  <img
+                    src={photo.url}
+                    alt={photo.label}
+                    className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-stone-950/90 via-stone-950/55 to-transparent p-3 text-white">
+                    <figcaption className="text-sm font-semibold">{photo.label}</figcaption>
+                    <p className="mt-0.5 text-xs text-stone-200">{photo.caption}</p>
+                  </div>
+                </div>
+              </figure>
+            ))}
+          </div>
+        </div>
 
         {services.length > 0 && (
           <div className="mt-12 rounded-lg border border-stone-200 bg-white p-6">

@@ -5,6 +5,7 @@ import {
   formatDateOnly,
   formatLkr,
   formatTimeOnly,
+  getHallImageUrl,
   HALL_STATUS_STYLES,
   hallApi,
 } from '../../api/hallApi';
@@ -139,33 +140,43 @@ export default function MyHallReservationsPage() {
               className="rounded-lg border border-stone-200 bg-stone-50 p-5 shadow-sm"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-bold text-stone-500">
-                      {item.reservationReference}
-                    </span>
-                    <span
-                      className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
-                        HALL_STATUS_STYLES[item.status] || 'bg-stone-100 text-stone-700'
-                      }`}
-                    >
-                      {item.status}
-                    </span>
+                <div className="flex items-start gap-4">
+                  <img
+                    src={getHallImageUrl(item.hall)}
+                    alt={item.hall?.name || 'Hall'}
+                    onError={(e) => {
+                      e.currentTarget.src = '/assets/halls/kings-court.jpg';
+                    }}
+                    className="h-24 w-32 shrink-0 rounded-md border border-stone-200 object-cover"
+                  />
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-bold text-stone-500">
+                        {item.reservationReference}
+                      </span>
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                          HALL_STATUS_STYLES[item.status] || 'bg-stone-100 text-stone-700'
+                        }`}
+                      >
+                        {item.status}
+                      </span>
+                    </div>
+                    <h2 className="mt-1 text-lg font-bold text-stone-900">
+                      {item.hall?.name} — {item.eventType}
+                    </h2>
+                    <p className="mt-1 flex flex-wrap items-center gap-4 text-xs text-stone-600">
+                      <span className="inline-flex items-center gap-1">
+                        <Calendar className="h-3.5 w-3.5 text-royal-700" />
+                        {formatDateOnly(item.eventDate)} ({formatTimeOnly(item.startTime)} -{' '}
+                        {formatTimeOnly(item.endTime)})
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <Users className="h-3.5 w-3.5 text-royal-700" />
+                        {item.guestCount} Guests
+                      </span>
+                    </p>
                   </div>
-                  <h2 className="mt-1 text-lg font-bold text-stone-900">
-                    {item.hall?.name} — {item.eventType}
-                  </h2>
-                  <p className="mt-1 flex flex-wrap items-center gap-4 text-xs text-stone-600">
-                    <span className="inline-flex items-center gap-1">
-                      <Calendar className="h-3.5 w-3.5 text-royal-700" />
-                      {formatDateOnly(item.eventDate)} ({formatTimeOnly(item.startTime)} -{' '}
-                      {formatTimeOnly(item.endTime)})
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Users className="h-3.5 w-3.5 text-royal-700" />
-                      {item.guestCount} Guests
-                    </span>
-                  </p>
                 </div>
 
                 <div className="rounded-md border border-stone-200 bg-white px-4 py-2 text-right text-xs">

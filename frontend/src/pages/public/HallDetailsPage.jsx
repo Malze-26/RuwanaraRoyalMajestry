@@ -9,7 +9,7 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react';
-import { formatLkr, formatTimeOnly, hallApi } from '../../api/hallApi';
+import { formatLkr, formatTimeOnly, getHallImageUrl, HALL_GALLERY_PHOTOS, hallApi } from '../../api/hallApi';
 import { useAuth } from '../../hooks/useAuth';
 
 const EVENT_TYPES = ['Wedding', 'Homecoming', 'Corporate Conference', 'Private Event', 'Banquet'];
@@ -27,6 +27,7 @@ export default function HallDetailsPage() {
 
   const [hall, setHall] = useState(null);
   const [services, setServices] = useState([]);
+  const [activeImageUrl, setActiveImageUrl] = useState('');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
 
@@ -59,6 +60,7 @@ export default function HallDetailsPage() {
           const loadedHall = res.data.data.hall;
           setHall(loadedHall);
           setServices(res.data.data.services || []);
+          setActiveImageUrl(getHallImageUrl(loadedHall));
           setGuestCount(Math.min(150, loadedHall.capacity));
         }
       } catch (err) {
@@ -79,6 +81,16 @@ export default function HallDetailsPage() {
     if (!hall || !selectedPackageId) return null;
     return hall.packages?.find((p) => String(p.id) === String(selectedPackageId)) || null;
   }, [hall, selectedPackageId]);
+
+  const galleryImages = useMemo(() => {
+    if (!hall) return HALL_GALLERY_PHOTOS;
+    const primaryUrl = getHallImageUrl(hall);
+    const merged = [
+      { url: primaryUrl, label: hall.name },
+      ...HALL_GALLERY_PHOTOS.filter((item) => item.url !== primaryUrl),
+    ];
+    return merged;
+  }, [hall]);
 
   const estimate = useMemo(() => {
     if (!hall) return { baseOrPkg: 0, servicesTotal: 0, total: 0 };
@@ -200,9 +212,36 @@ export default function HallDetailsPage() {
           {/* Left 2 Columns: Hall Overview, Packages, Services */}
           <div className="space-y-6 lg:col-span-2">
             <div className="overflow-hidden rounded-lg border border-stone-200 bg-white shadow-sm">
-              {hall.imageUrl && (
-                <img src={hall.imageUrl} alt={hall.name} className="h-72 w-full object-cover" />
-              )}
+              <img
+                src={activeImageUrl || getHallImageUrl(hall)}
+                alt={hall.name}
+                onError={(e) => {
+                  e.currentTarget.src = '/assets/halls/kings-court.jpg';
+                }}
+                className="h-80 w-full object-cover"
+              />
+              <div className="flex gap-2 overflow-x-auto border-b border-stone-200 bg-stone-100 p-3">
+                {galleryImages.map((photo) => {
+                  const isCurrent = (activeImageUrl || getHallImageUrl(hall)) === photo.url;
+                  return (
+                    <button
+                      key={photo.url}
+                      type="button"
+                      onClick={() => setActiveImageUrl(photo.url)}
+                      title={photo.label}
+                      className={`h-16 w-24 shrink-0 overflow-hidden rounded border-2 transition ${
+                        isCurrent ? 'border-royal-700 ring-1 ring-royal-700' : 'border-transparent opacity-75 hover:opacity-100'
+                      }`}
+                    >
+                      <img
+                        src={photo.url}
+                        alt={photo.label}
+                        className="h-full w-full object-cover"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
               <div className="p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Package, Plus, Sparkles, Trash2, Building2 } from 'lucide-react';
-import { formatLkr, hallApi } from '../../api/hallApi';
+import { formatLkr, getHallImageUrl, HALL_GALLERY_PHOTOS, hallApi } from '../../api/hallApi';
 
 const HALL_TYPES = ['WEDDING', 'CONFERENCE', 'BANQUET', 'MULTI_PURPOSE'];
 
@@ -305,6 +305,32 @@ export default function ManageHallsPage() {
                 placeholder="/assets/halls/kings-court.jpg"
                 className="mt-1 w-full rounded border border-stone-300 px-3 py-1.5 text-sm"
               />
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {HALL_GALLERY_PHOTOS.map((preset) => (
+                  <button
+                    key={preset.url}
+                    type="button"
+                    onClick={() => setHallForm({ ...hallForm, imageUrl: preset.url })}
+                    className={`rounded border px-2 py-0.5 text-[11px] font-medium transition ${
+                      hallForm.imageUrl === preset.url
+                        ? 'border-royal-700 bg-royal-50 text-royal-800'
+                        : 'border-stone-200 bg-stone-50 text-stone-600 hover:bg-stone-100'
+                    }`}
+                  >
+                    {preset.label.split(' ').slice(0, 2).join(' ')}
+                  </button>
+                ))}
+              </div>
+              {hallForm.imageUrl && (
+                <img
+                  src={hallForm.imageUrl}
+                  alt="Selected hall preview"
+                  onError={(e) => {
+                    e.currentTarget.src = '/assets/halls/kings-court.jpg';
+                  }}
+                  className="mt-2 h-28 w-full rounded border border-stone-200 object-cover"
+                />
+              )}
             </div>
             <div>
               <label className="block text-xs font-semibold text-stone-700">Description</label>
@@ -356,23 +382,33 @@ export default function ManageHallsPage() {
                   key={h.id}
                   className="flex flex-wrap items-start justify-between gap-4 rounded-lg border border-stone-200 bg-white p-4"
                 >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="font-bold text-stone-900">{h.name}</h3>
-                      <span className="rounded bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-700">
-                        {h.type}
-                      </span>
-                      {!h.isActive && (
-                        <span className="rounded bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-700">
-                          Inactive
+                  <div className="flex items-start gap-3">
+                    <img
+                      src={getHallImageUrl(h)}
+                      alt={h.name}
+                      onError={(e) => {
+                        e.currentTarget.src = '/assets/halls/kings-court.jpg';
+                      }}
+                      className="h-20 w-28 shrink-0 rounded-md border border-stone-200 object-cover"
+                    />
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h3 className="font-bold text-stone-900">{h.name}</h3>
+                        <span className="rounded bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-700">
+                          {h.type}
                         </span>
-                      )}
+                        {!h.isActive && (
+                          <span className="rounded bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-700">
+                            Inactive
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-1 text-xs text-stone-600">
+                        Capacity: {h.capacity} guests • Base Price: {formatLkr(h.basePrice)} •{' '}
+                        {h.packages?.length || 0} packages
+                      </p>
+                      <p className="mt-1 text-xs text-stone-500">{h.description}</p>
                     </div>
-                    <p className="mt-1 text-xs text-stone-600">
-                      Capacity: {h.capacity} guests • Base Price: {formatLkr(h.basePrice)} •{' '}
-                      {h.packages?.length || 0} packages
-                    </p>
-                    <p className="mt-1 text-xs text-stone-500">{h.description}</p>
                   </div>
                   <div className="flex gap-2">
                     <button

@@ -4,6 +4,7 @@ import {
   formatDateOnly,
   formatLkr,
   formatTimeOnly,
+  getHallImageUrl,
   HALL_STATUS_STYLES,
   hallApi,
 } from '../../api/hallApi';
@@ -265,13 +266,25 @@ export default function ManageHallReservationsPage() {
                     <div className="text-xs text-stone-500">{item.customer?.phone}</div>
                   </td>
                   <td className="px-4 py-3">
-                    <div className="font-semibold text-stone-900">{item.hall?.name}</div>
-                    <div className="text-xs text-stone-600">
-                      {item.eventType} ({item.guestCount} guests)
+                    <div className="flex items-center gap-2.5">
+                      <img
+                        src={getHallImageUrl(item.hall)}
+                        alt={item.hall?.name || 'Hall'}
+                        onError={(e) => {
+                          e.currentTarget.src = '/assets/halls/kings-court.jpg';
+                        }}
+                        className="h-11 w-16 shrink-0 rounded border border-stone-200 object-cover"
+                      />
+                      <div>
+                        <div className="font-semibold text-stone-900">{item.hall?.name}</div>
+                        <div className="text-xs text-stone-600">
+                          {item.eventType} ({item.guestCount} guests)
+                        </div>
+                        {item.package && (
+                          <div className="text-xs text-royal-800">{item.package.name}</div>
+                        )}
+                      </div>
                     </div>
-                    {item.package && (
-                      <div className="text-xs text-royal-800">{item.package.name}</div>
-                    )}
                   </td>
                   <td className="px-4 py-3 text-xs text-stone-700">
                     <div className="font-semibold">{formatDateOnly(item.eventDate)}</div>

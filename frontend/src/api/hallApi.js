@@ -67,3 +67,45 @@ export const HALL_STATUS_STYLES = {
   CANCELLED: 'bg-stone-200 text-stone-700 border-stone-300',
   COMPLETED: 'bg-sky-100 text-sky-800 border-sky-200',
 };
+
+export const HALL_GALLERY_PHOTOS = [
+  {
+    url: '/assets/halls/kings-court.jpg',
+    label: "King's Court Stage & Chandeliers",
+    caption: 'Bridal settee dais, LED ring chandeliers, and gold Chiavari banquet seating',
+  },
+  {
+    url: '/assets/halls/queens-court.jpg',
+    label: "Queen's Court Reception Layout",
+    caption: 'Round banquet tables with gold-draped linens and floral hoop installations',
+  },
+  {
+    url: '/assets/halls/ceremony-decor.jpg',
+    label: 'Traditional Kandyan Welcoming',
+    caption: 'Ves dancers welcoming couples inside the crystal-chandelier ballroom',
+  },
+  {
+    url: '/assets/halls/banquet-dining.jpg',
+    label: 'Table Setting & Centerpieces',
+    caption: 'Formal glassware, floral ring centerpieces, and ambient hall lighting',
+  },
+  {
+    url: '/assets/halls/buffet-setup.jpg',
+    label: 'Grand Banquet Buffet Counter',
+    caption: 'Curated Sri Lankan and international buffet dining presentation',
+  },
+  {
+    url: '/assets/halls/hotel-facade.jpg',
+    label: 'Ruwanara Royal Majesty Exterior',
+    caption: 'Illuminated colonnaded main entrance on Negombo-Kurunegala Road, Narammala',
+  },
+];
+
+export function getHallImageUrl(hall) {
+  if (hall?.imageUrl) return hall.imageUrl;
+  const name = String(hall?.name || '').toLowerCase();
+  if (name.includes('queen') || hall?.type === 'MULTI_PURPOSE' || hall?.type === 'CONFERENCE') {
+    return '/assets/halls/queens-court.jpg';
+  }
+  return '/assets/halls/kings-court.jpg';
+}
