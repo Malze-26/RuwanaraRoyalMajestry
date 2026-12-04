@@ -49,13 +49,21 @@ Errors should return consistent HTTP status codes (`400`, `401`, `403`, `404`, `
 | :--- | :--- | :--- | :--- |
 | `POST` | `/room-bookings` | Customer | Submit new room booking request (`PENDING`) |
 | `GET` | `/room-bookings/my` | Customer | View own room bookings |
-| `PATCH` | `/room-bookings/:id/change-request` | Customer | Request date/guest/detail change for own booking |
+| `PATCH` | `/room-bookings/:id/change-request` | Customer | Update own pending booking dates/guest details; confirmed changes require staff review |
 | `PATCH` | `/room-bookings/:id/cancel` | Customer | Cancel own booking (if allowed) |
+| `GET` | `/room-bookings` | Staff | List/filter all room bookings |
+| `PATCH` | `/room-bookings/:id/confirm` | Staff | Re-check availability in a transaction and confirm |
+| `PATCH` | `/room-bookings/:id/reject` | Staff | Reject a pending booking with a reason |
+| `POST` | `/room-assignments` | Staff | Assign the confirmed booking's room |
+| `PATCH` | `/room-assignments/:id/check-in` | Staff | Record guest check-in and update booking status |
+| `PATCH` | `/room-assignments/:id/check-out` | Staff | Record guest check-out and update booking status |
 | `POST` | `/hall-reservations` | Customer | Submit new hall reservation request (`PENDING`) |
 | `GET` | `/hall-reservations/my` | Customer | View own hall reservations |
 | `PATCH` | `/hall-reservations/:id/change-request` | Customer | Request change for own hall reservation |
 | `PATCH` | `/hall-reservations/:id/cancel` | Customer | Cancel own hall reservation |
 | `GET` | `/payments/my` | Customer | View own payment records & balances |
+| `GET` | `/payments` | Staff | View recorded payments (optionally filter by booking/reservation) |
+| `POST` | `/payments` | Staff | Record a deposit/partial/full payment against one reservation |
 | `GET` | `/notifications` | Authenticated | List own notifications & mark as read |
 | `POST` | `/feedback` | Customer | Submit feedback/review |
 | `POST` | `/complaints` | Customer | Submit complaint |

@@ -5,6 +5,11 @@ import StaffLayout from '../components/layout/StaffLayout';
 import ProtectedRoute from './ProtectedRoute';
 import PlaceholderPage from '../components/common/PlaceholderPage';
 import HomePage from '../pages/public/HomePage';
+import RoomBookingPage from '../pages/public/RoomBookingPage';
+import MyRoomBookings from '../pages/customer/MyRoomBookings';
+import MyPayments from '../pages/customer/MyPayments';
+import ManageRoomBookings from '../pages/staff/ManageRoomBookings';
+import ManagePayments from '../pages/staff/ManagePayments';
 
 /**
  * Central Route Registry (Owned by Member 9).
@@ -20,6 +25,7 @@ export default function AppRoutes() {
         <Route path="/contact" element={<PlaceholderPage title="Contact & Google Maps" owner="Member 1" />} />
         <Route path="/rooms" element={<PlaceholderPage title="Rooms & Availability Search" owner="Member 3 & Member 4" />} />
         <Route path="/rooms/:id" element={<PlaceholderPage title="Room Details & Booking Form" owner="Member 3 & Member 4" />} />
+        <Route path="/rooms/:id/book" element={<RoomBookingPage />} />
         <Route path="/halls" element={<PlaceholderPage title="Wedding & Conference Halls" owner="Member 5" />} />
         <Route path="/halls/:id" element={<PlaceholderPage title="Hall Details, Packages & Reservation Form" owner="Member 5" />} />
         <Route path="/dining" element={<PlaceholderPage title="Restaurant & Bar" owner="Member 6" />} />
@@ -37,9 +43,9 @@ export default function AppRoutes() {
         <Route path="/customer" element={<CustomerLayout />}>
           <Route index element={<Navigate to="profile" replace />} />
           <Route path="profile" element={<PlaceholderPage title="Customer Profile" owner="Member 2" />} />
-          <Route path="room-bookings" element={<PlaceholderPage title="My Room Bookings" owner="Member 4 & Member 2" />} />
+          <Route path="room-bookings" element={<MyRoomBookings />} />
           <Route path="hall-reservations" element={<PlaceholderPage title="My Hall Reservations" owner="Member 5" />} />
-          <Route path="payments" element={<PlaceholderPage title="My Payment History" owner="Member 4" />} />
+          <Route path="payments" element={<MyPayments />} />
           <Route path="notifications" element={<PlaceholderPage title="Notifications" owner="Member 8" />} />
           <Route path="feedback" element={<PlaceholderPage title="Feedback & Enquiries" owner="Member 2" />} />
         </Route>
@@ -50,8 +56,8 @@ export default function AppRoutes() {
         <Route path="/staff" element={<StaffLayout />}>
           <Route index element={<PlaceholderPage title="Staff Dashboard Overview" owner="Member 7" />} />
           <Route path="rooms" element={<PlaceholderPage title="Manage Rooms & Images" owner="Member 3" />} />
-          <Route path="room-bookings" element={<PlaceholderPage title="Manage Room Bookings & Assignments" owner="Member 4" />} />
-          <Route path="payments" element={<PlaceholderPage title="Record Payments & Balances" owner="Member 4" />} />
+          <Route path="room-bookings" element={<ManageRoomBookings />} />
+          <Route path="payments" element={<ManagePayments />} />
           <Route path="halls" element={<PlaceholderPage title="Manage Halls, Packages & Services" owner="Member 5" />} />
           <Route path="hall-reservations" element={<PlaceholderPage title="Manage Hall Reservations" owner="Member 5" />} />
           <Route path="menus" element={<PlaceholderPage title="Manage Menus & Facilities" owner="Member 6" />} />
