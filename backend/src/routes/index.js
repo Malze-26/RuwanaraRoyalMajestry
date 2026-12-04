@@ -44,7 +44,7 @@ router.get('/health', async (req, res, next) => {
 // router.use('/hall-reservations', require('./hallReservation.routes'));
 //
 // Member 6 — Restaurant, Bar & Facilities:
-// router.use('/restaurants', require('./restaurant.routes'));
+router.use('/restaurants', require('./restaurant.routes'));
 // router.use('/menus', require('./menu.routes'));
 router.use('/facilities', require('./facility.routes'));
 //
