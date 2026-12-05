@@ -4,15 +4,67 @@
  * Run from /backend:  node prisma/seed-halls.js
  *
  * Source: client interview (two halls, King's Court and Queen's Court, about 600 guests combined;
- * wedding packages include food, decoration, Poruwa, Ashtaka & Jayamangala Gatha, Wes dancers,
- * DJ and cocktail bites). The per-hall capacity split and the LKR prices are sample values
- * until the hotel confirms them.
+ * Silver, Gold and Platinum menus priced per plate; advance of Rs. 50,000 to 100,000; packages
+ * include food, decoration, Poruwa, Ashtaka & Jayamangala Gatha, Wes dancers, DJ and cocktail bites).
+ * The per-hall capacity split and all LKR prices are SAMPLE values until the hotel confirms them.
  */
 require('dotenv').config();
 const { PrismaClient } = require('@prisma/client');
 
 const prisma = new PrismaClient();
 
+// Menu tiers from the client interview: Silver, Gold and Platinum, priced per plate.
+// SAMPLE per-plate rates until the hotel confirms them.
+const MENU_TIERS = [
+  {
+    tier: 'Silver',
+    perPlate: 4500,
+    inclusions: ['Silver Buffet Menu', 'Floral Decoration', 'Poruwa Ceremony', 'DJ Music'],
+  },
+  {
+    tier: 'Gold',
+    perPlate: 5500,
+    inclusions: [
+      'Gold Buffet Menu',
+      'Theme Decoration',
+      'Poruwa Ceremony',
+      'Ashtaka & Jayamangala Gatha',
+      'DJ Music',
+      'Cocktail Bites',
+    ],
+  },
+  {
+    tier: 'Platinum',
+    perPlate: 6500,
+    inclusions: [
+      'Platinum Buffet Menu',
+      'Premium Theme Decoration',
+      'Poruwa Ceremony',
+      'Ashtaka & Jayamangala Gatha',
+      'Wes Dancers Welcome',
+      'DJ Music',
+      'Cocktail Bites',
+    ],
+  },
+];
+
+const ADVANCE_NOTE = 'An advance of Rs. 50,000 to Rs. 100,000 confirms your date.';
+
+// The package price field is a single amount, so each package is priced for a stated guest count
+// (per-plate rate x guests). Staff adjust the final quotation to the real guest count.
+function weddingPackages(pricedForGuests) {
+  return MENU_TIERS.map(({ tier, perPlate, inclusions }) => ({
+    name: `${tier} Wedding Package`,
+    description:
+      `Rs. ${perPlate.toLocaleString('en-US')} per plate. Price shown is for ${pricedForGuests} guests; ` +
+      `the final quotation follows your guest count. ${ADVANCE_NOTE}`,
+    price: (perPlate * pricedForGuests).toFixed(2),
+    inclusions,
+  }));
+}
+
+// Owner interview: two halls, about 600 guests combined. The 350 / 250 split follows the team's
+// Week 14 prototype (King's Court is the larger hall) and is still to be confirmed by the hotel.
 const HALLS = [
   {
     hall: {
@@ -26,29 +78,7 @@ const HALLS = [
       // Assumed (confirm with the hotel): King's Court is the carpeted crystal-chandelier ballroom in ceremony-decor.jpg.
       imageUrl: '/assets/halls/ceremony-decor.jpg',
     },
-    packages: [
-      {
-        name: 'Royal Wedding Package',
-        description:
-          'All-inclusive wedding: buffet, theme decoration, Poruwa ceremony with Ashtaka and Jayamangala Gatha, Wes dancers, DJ and cocktail bites.',
-        price: '650000.00',
-        inclusions: [
-          'Wedding Buffet',
-          'Theme Decoration',
-          'Poruwa Ceremony',
-          'Ashtaka & Jayamangala Gatha',
-          'Wes Dancers Welcome',
-          'DJ Music',
-          'Cocktail Bites',
-        ],
-      },
-      {
-        name: 'Homecoming Package',
-        description: 'Evening homecoming reception with buffet dinner, floral decoration, DJ and cocktail bites.',
-        price: '480000.00',
-        inclusions: ['Buffet Dinner', 'Floral Decoration', 'DJ Music', 'Cocktail Bites'],
-      },
-    ],
+    packages: weddingPackages(300),
   },
   {
     hall: {
@@ -62,15 +92,10 @@ const HALLS = [
       imageUrl: '/assets/halls/queens-court.jpg',
     },
     packages: [
-      {
-        name: 'Classic Wedding Package',
-        description: 'Wedding buffet, floral decoration, Poruwa ceremony and DJ for up to 250 guests.',
-        price: '450000.00',
-        inclusions: ['Wedding Buffet', 'Floral Decoration', 'Poruwa Ceremony', 'DJ Music'],
-      },
+      ...weddingPackages(200),
       {
         name: 'Corporate Day Package',
-        description: 'Full-day hall hire with projector, two tea breaks and a lunch buffet.',
+        description: `Full-day hall hire with projector, two tea breaks and a lunch buffet. ${ADVANCE_NOTE}`,
         price: '280000.00',
         inclusions: ['Projector & Mic', '2 Tea Breaks', 'Lunch Buffet', 'Free Wi-Fi'],
       },
