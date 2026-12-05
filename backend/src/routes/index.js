@@ -24,8 +24,8 @@ router.get('/health', async (req, res, next) => {
 // ============================================================================
 // Module Route Mount Points (Uncomment & mount as each member completes work)
 // ============================================================================
-// Member 2 — Customer Accounts & CRM:
-// router.use('/auth', require('./auth.routes'));
+// Member 2 — Customer Accounts & CRM (minimal /auth mounted for login/me):
+router.use('/auth', require('./auth.routes'));
 // router.use('/customers', require('./customer.routes'));
 // router.use('/enquiries', require('./enquiry.routes'));
 // router.use('/feedback', require('./feedback.routes'));
@@ -49,9 +49,9 @@ router.use('/hall-reservations', require('./hallReservation.routes'));
 // router.use('/facilities', require('./facility.routes'));
 //
 // Member 7 — Staff Dashboard & Reports:
-// router.use('/staff', require('./staff.routes'));
-// router.use('/roles', require('./role.routes'));
-// router.use('/reports', require('./report.routes'));
+router.use('/staff', require('./staff.routes'));
+router.use('/roles', require('./role.routes'));
+router.use('/reports', require('./report.routes'));
 //
 // Member 8 — Notifications & Digital Marketing:
 router.use('/notifications', require('./notification.routes'));
