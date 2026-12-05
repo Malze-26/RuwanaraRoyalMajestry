@@ -52,7 +52,7 @@ async function sendOfferCampaign(offerId) {
     });
   }
 
-  return { recipients: users.length, emailed, failed, smtpConfigured: emailed > 0 || users.length === 0 };
+  return { recipients: users.length, emailed, failed };
 }
 
 module.exports = { sendOfferCampaign, countOptedInCustomers };
