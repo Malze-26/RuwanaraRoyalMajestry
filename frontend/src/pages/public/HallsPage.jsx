@@ -148,7 +148,7 @@ export default function HallsPage() {
                     src={getHallImageUrl(hall)}
                     alt={hall.name}
                     onError={(e) => {
-                      e.currentTarget.src = '/assets/halls/banquet-hall-stage.jpg';
+                      e.currentTarget.src = '/assets/halls/kings-court.jpg';
                     }}
                     className="h-full w-full object-cover"
                   />

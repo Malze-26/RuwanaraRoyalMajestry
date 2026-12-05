@@ -247,7 +247,7 @@ export default function ManageHallsPage() {
                 type="text"
                 value={hallForm.name}
                 onChange={(e) => setHallForm({ ...hallForm, name: e.target.value })}
-                placeholder="e.g. Main Ballroom"
+                placeholder="e.g. King's Court"
                 required
                 className="mt-1 w-full rounded border border-stone-300 px-3 py-1.5 text-sm"
               />
@@ -309,7 +309,7 @@ export default function ManageHallsPage() {
                 type="text"
                 value={hallForm.imageUrl}
                 onChange={(e) => setHallForm({ ...hallForm, imageUrl: e.target.value })}
-                placeholder="/assets/halls/banquet-hall-stage.jpg"
+                placeholder="/assets/halls/kings-court.jpg"
                 className="mt-1 w-full rounded border border-stone-300 px-3 py-1.5 text-sm"
               />
               <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -333,7 +333,7 @@ export default function ManageHallsPage() {
                   src={hallForm.imageUrl}
                   alt="Selected hall preview"
                   onError={(e) => {
-                    e.currentTarget.src = '/assets/halls/banquet-hall-stage.jpg';
+                    e.currentTarget.src = '/assets/halls/kings-court.jpg';
                   }}
                   className="mt-2 h-28 w-full rounded border border-stone-200 object-cover"
                 />
@@ -403,7 +403,7 @@ export default function ManageHallsPage() {
                       src={getHallImageUrl(h)}
                       alt={h.name}
                       onError={(e) => {
-                        e.currentTarget.src = '/assets/halls/banquet-hall-stage.jpg';
+                        e.currentTarget.src = '/assets/halls/kings-court.jpg';
                       }}
                       className="h-20 w-28 shrink-0 rounded-md border border-stone-200 object-cover"
                     />

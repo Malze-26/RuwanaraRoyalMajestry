@@ -70,19 +70,19 @@ export const HALL_STATUS_STYLES = {
 
 export const HALL_GALLERY_PHOTOS = [
   {
-    url: '/assets/halls/banquet-hall-stage.jpg',
-    label: 'Banquet Hall Stage & Ring Chandeliers',
+    url: '/assets/halls/kings-court.jpg',
+    label: "King's Court Stage & Ring Chandeliers",
     caption: 'Bridal settee dais, LED ring chandeliers, and gold Chiavari banquet seating',
   },
   {
-    url: '/assets/halls/banquet-hall-tables.jpg',
-    label: 'Banquet Hall Reception Layout',
+    url: '/assets/halls/queens-court.jpg',
+    label: "Queen's Court Reception Layout",
     caption: 'Round banquet tables with gold-draped linens and floral hoop installations',
   },
   {
     url: '/assets/halls/ceremony-decor.jpg',
-    label: 'Main Ballroom Kandyan Welcoming',
-    caption: 'Ves dancers welcoming couples inside the crystal-chandelier main ballroom',
+    label: 'Traditional Kandyan Welcoming',
+    caption: 'Ves dancers welcoming couples inside the crystal-chandelier ballroom',
   },
   {
     url: '/assets/halls/banquet-dining.jpg',
@@ -118,6 +118,9 @@ export function formatHallType(type) {
 
 export function getHallImageUrl(hall) {
   if (hall?.imageUrl) return hall.imageUrl;
+  const name = String(hall?.name || '').toLowerCase();
+  if (name.includes('king')) return '/assets/halls/kings-court.jpg';
+  if (name.includes('queen')) return '/assets/halls/queens-court.jpg';
   if (hall?.type === 'WEDDING') return '/assets/halls/grand-ballroom.jpg';
-  return '/assets/halls/banquet-hall-tables.jpg';
+  return '/assets/halls/queens-court.jpg';
 }
