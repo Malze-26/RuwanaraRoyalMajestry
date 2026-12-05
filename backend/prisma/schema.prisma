@@ -1,7 +1,7 @@
 // ============================================================================
 // Prisma Schema — Ruwanara Royal Majesty Hotel Website & Booking System
 // Database: PostgreSQL
-// Total Models: 22 (mapped to the 22 required tables)
+// Total Models: 31 (22 core tables + 9 public website tables)
 // ============================================================================
 
 generator client {
@@ -123,6 +123,16 @@ enum ComplaintStatus {
   CLOSED
 }
 
+enum GalleryCategory {
+  HOTEL
+  ROOMS
+  BANQUET_HALLS
+  RESTAURANT
+  POOLS
+  FACILITIES
+  EVENTS
+}
+
 // ============================================================================
 // 1. AUTHENTICATION, ROLES & PROFILES (4 Tables)
 // ============================================================================
@@ -164,6 +174,11 @@ model User {
   enquiriesHandled        Enquiry[]         @relation("EnquiryHandledBy")
   complaintsHandled       Complaint[]       @relation("ComplaintHandledBy")
   offersCreated           Offer[]           @relation("OfferCreatedBy")
+
+  // Public website content tracking (Member 01)
+  hotelInfoUpdates      HotelInfo[]
+  aboutContentUpdates   AboutContent[]
+  galleryImagesUploaded GalleryImages[]
 
   @@index([roleId])
   @@map("Users")
@@ -467,6 +482,13 @@ model Facility {
   createdAt    DateTime         @default(now())
   updatedAt    DateTime         @updatedAt
 
+  // Added for public website (Member 01)
+  iconUrl      String?
+  displayOrder Int              @default(0)
+
+  hours  FacilityHours[]
+  images FacilityImages[]
+
   @@map("Facilities")
 }
 
@@ -574,6 +596,7 @@ model Feedback {
   rating            Int      // 1 to 5 (validated on backend)
   comment           String   @db.Text
   isPublished       Boolean  @default(false)
+  isFeatured        Boolean  @default(false) // Member 01: show on Home page testimonials
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
@@ -607,4 +630,131 @@ model Complaint {
 
   @@index([customerId, status])
   @@map("Complaints")
+}
+
+// ============================================================================
+// 6. PUBLIC WEBSITE & HOTEL INFORMATION (9 Tables) — Member 01
+// ============================================================================
+
+/// DB enforces CHECK (id = 1): single row only
+model HotelInfo {
+  id           Int      @id @default(1)
+  name         String   @db.VarChar(150)
+  tagline      String?  @db.VarChar(255)
+  address      String
+  city         String?  @db.VarChar(100)
+  country      String?  @db.VarChar(100)
+  phone1       String   @db.VarChar(30)
+  phone2       String?  @db.VarChar(30)
+  email        String   @db.VarChar(150)
+  mapEmbedUrl  String?
+  checkInTime  String?  @db.VarChar(10)
+  checkOutTime String?  @db.VarChar(10)
+  logoUrl      String?
+  updatedById  Int?     @map("updatedBy")
+  updatedAt    DateTime @default(now()) @updatedAt
+
+  updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+}
+
+/// DB enforces CHECK (id = 1): single row only
+model AboutContent {
+  id          Int      @id @default(1)
+  title       String   @db.VarChar(200)
+  overview    String
+  history     String?
+  vision      String?
+  mission     String?
+  imageUrl    String?
+  updatedById Int?     @map("updatedBy")
+  updatedAt   DateTime @default(now()) @updatedAt
+
+  updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+}
+
+model HeroSlides {
+  id           Int      @id @default(autoincrement())
+  title        String   @db.VarChar(200)
+  subtitle     String?  @db.VarChar(300)
+  imageUrl     String
+  buttonText   String?  @db.VarChar(50)
+  buttonLink   String?  @db.VarChar(255)
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now()) @updatedAt
+}
+
+model HomeHighlights {
+  id           Int      @id @default(autoincrement())
+  title        String   @db.VarChar(150)
+  description  String
+  icon         String?  @db.VarChar(100)
+  imageUrl     String?
+  linkUrl      String?  @db.VarChar(255)
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now()) @updatedAt
+}
+
+model GalleryImages {
+  id           Int             @id @default(autoincrement())
+  title        String?         @db.VarChar(150)
+  imageUrl     String
+  altText      String?         @db.VarChar(255)
+  category     GalleryCategory
+  displayOrder Int             @default(0)
+  isActive     Boolean         @default(true)
+  uploadedById Int?            @map("uploadedBy")
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @default(now()) @updatedAt
+
+  uploadedBy User? @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([category])
+}
+
+model FacilityImages {
+  id           Int     @id @default(autoincrement())
+  facilityId   Int
+  imageUrl     String
+  altText      String? @db.VarChar(255)
+  isPrimary    Boolean @default(false)
+  displayOrder Int     @default(0)
+
+  facility Facility @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+
+  @@index([facilityId])
+}
+
+/// DB enforces CHECK (dayOfWeek BETWEEN 0 AND 6), 0 = Sunday
+model FacilityHours {
+  id         Int     @id @default(autoincrement())
+  facilityId Int
+  dayOfWeek  Int     @db.SmallInt
+  openTime   String? @db.VarChar(10)
+  closeTime  String? @db.VarChar(10)
+  isClosed   Boolean @default(false)
+
+  facility Facility @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+
+  @@unique([facilityId, dayOfWeek])
+}
+
+model SocialLinks {
+  id       Int     @id @default(autoincrement())
+  platform String  @unique @db.VarChar(50)
+  url      String
+  isActive Boolean @default(true)
+}
+
+model Faqs {
+  id           Int      @id @default(autoincrement())
+  question     String   @db.VarChar(300)
+  answer       String
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now()) @updatedAt
 }
