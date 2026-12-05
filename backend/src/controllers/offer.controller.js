@@ -1,5 +1,6 @@
 const svc = require('../services/offer.service');
 const { validateOfferPayload, TARGETS } = require('../validators/offer.validator');
+const { validatePromoQuery } = require('../validators/promo.validator');
 const { sendSuccess, AppError } = require('../utils/apiResponse');
 
 const toId = (v) => {
@@ -48,4 +49,9 @@ exports.setStatus = async (req, res, next) => {
 
 exports.remove = async (req, res, next) => {
   try { await svc.deleteOffer(toId(req.params.id)); return sendSuccess(res, { message: 'Offer deleted' }); } catch (e) { return next(e); }
+};
+
+// ---- customer (logged in): price a promo code ----
+exports.validateCode = async (req, res, next) => {
+  try { return sendSuccess(res, { data: await svc.validatePromoCode(validatePromoQuery(req.query)) }); } catch (e) { return next(e); }
 };

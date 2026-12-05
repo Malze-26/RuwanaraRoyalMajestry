@@ -8,6 +8,9 @@ const staff = [authenticate, authorize('STAFF', 'ADMIN')];
 // Public
 router.get('/', c.listPublic);
 
+// Logged-in customers: check a promo code (login required so codes cannot be guessed anonymously)
+router.get('/validate-code', authenticate, c.validateCode);
+
 // Staff / Admin (declared before /:id)
 router.get('/manage', ...staff, c.listManage);
 router.post('/', ...staff, c.create);

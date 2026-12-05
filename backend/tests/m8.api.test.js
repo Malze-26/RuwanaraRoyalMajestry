@@ -12,6 +12,7 @@ const fakePrisma = {
   user: { findUnique: async ({ where }) => (where.id === 5 ? user(5, 'CUSTOMER') : where.id === 9 ? user(9, 'STAFF') : null), count: async () => 2, findMany: async () => [] },
   offer: {
     findMany: async () => db.offers,
+    findFirst: async ({ where }) => db.offers.find((o) => o.promoCode === where.promoCode) || null,
     create: async ({ data }) => { const o = { id: 1, ...data }; db.offers.push(o); return o; },
   },
   notification: {
@@ -56,4 +57,15 @@ test('customer cannot create offers (403); staff can; invalid -> 400', async () 
   assert.strictEqual((await fetch(`${base}/offers`, { method: 'POST', headers: tok(5), body })).status, 403);
   assert.strictEqual((await fetch(`${base}/offers`, { method: 'POST', headers: tok(9), body })).status, 201);
   assert.strictEqual((await fetch(`${base}/offers`, { method: 'POST', headers: tok(9), body: '{}' })).status, 400);
+});
+
+test('validate-code needs login, prices a live code, and 404s unknown / wrong service', async () => {
+  db.offers.push({ id: 7, title: 'Xmas', promoCode: 'XMAS25', discountType: 'PERCENTAGE', discountValue: 25, applicableTo: 'ROOMS' });
+  const q = (code, service) => fetch(`${base}/offers/validate-code?code=${code}&service=${service}&amount=40000`, { headers: tok(5) });
+  assert.strictEqual((await fetch(`${base}/offers/validate-code?code=XMAS25&service=ROOMS&amount=1`)).status, 401);
+  const ok = await (await q('XMAS25', 'ROOMS')).json();
+  assert.strictEqual(ok.data.finalAmount, 30000);
+  assert.strictEqual((await q('NOPE99', 'ROOMS')).status, 404);
+  assert.strictEqual((await q('XMAS25', 'HALLS')).status, 404);
+  assert.strictEqual((await fetch(`${base}/offers/validate-code?code=XMAS25&service=SPA&amount=1`, { headers: tok(5) })).status, 400);
 });
