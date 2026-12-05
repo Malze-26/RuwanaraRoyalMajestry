@@ -135,14 +135,23 @@ export default function ManageHallReservationsPage() {
     if (!depositModal) return;
     setError('');
     try {
-      await hallApi.recordDeposit(depositModal.id, {
+      const res = await hallApi.recordDeposit(depositModal.id, {
         amount: Number(depositForm.amount),
         paymentType: depositForm.paymentType,
         paymentMethod: depositForm.paymentMethod,
         referenceNo: depositForm.referenceNo,
         notes: depositForm.notes,
       });
-      setNotice(`Deposit recorded for ${depositModal.reservationReference}.`);
+      const result = res.data?.data || {};
+      if (result.warning) {
+        setError(result.warning);
+      } else if (result.autoConfirmed) {
+        setNotice(
+          `Deposit recorded. ${depositModal.reservationReference} is now CONFIRMED and the date is locked.`
+        );
+      } else {
+        setNotice(`Deposit recorded for ${depositModal.reservationReference}.`);
+      }
       setDepositModal(null);
       setDepositForm({
         amount: '',
