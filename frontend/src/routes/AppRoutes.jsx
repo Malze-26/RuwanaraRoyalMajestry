@@ -5,6 +5,8 @@ import StaffLayout from '../components/layout/StaffLayout';
 import ProtectedRoute from './ProtectedRoute';
 import PlaceholderPage from '../components/common/PlaceholderPage';
 import HomePage from '../pages/public/HomePage';
+import RoomsPage from '../pages/public/RoomsPage';
+import RoomManagementPage from '../pages/staff/RoomManagementPage';
 import HallsPage from '../pages/public/HallsPage';
 import HallDetailsPage from '../pages/public/HallDetailsPage';
 import MyHallReservationsPage from '../pages/customer/MyHallReservationsPage';
@@ -20,8 +22,8 @@ import ManageStaffPage from '../pages/staff/ManageStaffPage';
 import LoginPage from '../pages/auth/LoginPage';
 
 /**
- * Central Route Registry (Owned by Member 9).
- * Teammates: replace <PlaceholderPage /> elements with your implemented page imports.
+- Central Route Registry (Owned by Member 9).
+- Teammates: replace <PlaceholderPage /> elements with your implemented page imports.
  */
 export default function AppRoutes() {
   return (
@@ -31,7 +33,7 @@ export default function AppRoutes() {
         <Route path="/" element={<HomePage />} />
         <Route path="/about" element={<PlaceholderPage title="About Ruwanara Royal Majesty" owner="Member 1" />} />
         <Route path="/contact" element={<PlaceholderPage title="Contact & Google Maps" owner="Member 1" />} />
-        <Route path="/rooms" element={<PlaceholderPage title="Rooms & Availability Search" owner="Member 3 & Member 4" />} />
+        <Route path="/rooms" element={<RoomsPage />} />
         <Route path="/rooms/:id" element={<PlaceholderPage title="Room Details & Booking Form" owner="Member 3 & Member 4" />} />
         <Route path="/halls" element={<HallsPage />} />
         <Route path="/halls/:id" element={<HallDetailsPage />} />
@@ -62,7 +64,7 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute allowedRoles={['STAFF', 'ADMIN']} />}>
         <Route path="/staff" element={<StaffLayout />}>
           <Route index element={<DashboardOverviewPage />} />
-          <Route path="rooms" element={<PlaceholderPage title="Manage Rooms & Images" owner="Member 3" />} />
+          <Route path="rooms" element={<RoomManagementPage />} />
           <Route path="room-bookings" element={<PlaceholderPage title="Manage Room Bookings & Assignments" owner="Member 4" />} />
           <Route path="payments" element={<PlaceholderPage title="Record Payments & Balances" owner="Member 4" />} />
           <Route path="halls" element={<ManageHallsPage />} />

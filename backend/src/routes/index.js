@@ -24,6 +24,9 @@ router.get('/health', async (req, res, next) => {
 // ============================================================================
 // Module Route Mount Points (Uncomment & mount as each member completes work)
 // ============================================================================
+// Member 1 - Public Website & Hotel Information:
+router.use('/public', require('./public.routes'));
+//
 // Member 2 — Customer Accounts & CRM (minimal /auth mounted for login/me):
 router.use('/auth', require('./auth.routes'));
 // router.use('/customers', require('./customer.routes'));
@@ -31,8 +34,8 @@ router.use('/auth', require('./auth.routes'));
 // router.use('/feedback', require('./feedback.routes'));
 // router.use('/complaints', require('./complaint.routes'));
 //
-// Member 3 — Room Information & Management:
-// router.use('/rooms', require('./room.routes'));
+//Member 3 — Room Information & Management:
+router.use('/rooms', require('./room.routes'));
 //
 // Member 4 — Room Booking & Payment Management:
 // router.use('/room-bookings', require('./roomBooking.routes'));
