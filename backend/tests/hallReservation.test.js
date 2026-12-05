@@ -82,7 +82,7 @@ test('validators enforce date/time ordering and required reservation fields', ()
   assert.throws(() => validateRecordDeposit({ amount: '0' }), /greater than zero/);
 
   const hall = validateCreateHall({
-    name: "King's Court",
+    name: 'Main Ballroom',
     type: 'WEDDING',
     capacity: 350,
     basePrice: 250000,

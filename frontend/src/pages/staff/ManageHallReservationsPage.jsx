@@ -272,7 +272,7 @@ export default function ManageHallReservationsPage() {
                         src={getHallImageUrl(item.hall)}
                         alt={item.hall?.name || 'Hall'}
                         onError={(e) => {
-                          e.currentTarget.src = '/assets/halls/kings-court.jpg';
+                          e.currentTarget.src = '/assets/halls/banquet-hall-stage.jpg';
                         }}
                         className="h-11 w-16 shrink-0 rounded border border-stone-200 object-cover"
                       />
