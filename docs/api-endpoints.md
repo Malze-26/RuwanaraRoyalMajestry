@@ -98,5 +98,8 @@ Errors should return consistent HTTP status codes (`400`, `401`, `403`, `404`, `
 | `DELETE` | `/offers/:id` | Staff / Admin | Delete offer |
 | `GET` | `/marketing/audience` | Staff / Admin | Number of customers with `marketingOptIn = true` |
 | `POST` | `/marketing/offers/:id/send-email` | Staff / Admin | Email + in-app `PROMOTION` notification for a **live** offer, opted-in customers only |
+| `GET` | `/offers/validate-code?code=XMAS25&service=ROOMS&amount=40000` | Customer (login) | Validate a promo code for `ROOMS` / `HALLS` / `DINING` and price it: `{ valid, offer, originalAmount, discountAmount, finalAmount }` (404 if invalid, expired or wrong service) |
 
 **Trigger contract for Members 2, 4, 5:** `notifyUser({ userId, title, message, type, referenceId, referenceType, sendEmailNotification })` from `services/notification.service.js` (unchanged signature). It never throws on email failure.
+
+**Promo codes in bookings (Members 4 & 5):** call `validatePromoCode({ code, service, amount })` from `services/offer.service.js` on the backend when computing the final price (never trust a client-side total). In the UI, drop in `<PromoCodeInput service="ROOMS" amount={total} onChange={...} />`.

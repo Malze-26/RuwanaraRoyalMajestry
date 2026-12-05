@@ -1,6 +1,7 @@
 const prisma = require('../config/db');
 const { AppError } = require('../utils/apiResponse');
 const { computeOfferStatus, liveOfferWhere } = require('../validators/offer.validator');
+const { calculateDiscount, appliesTo } = require('../validators/promo.validator');
 
 const withStatus = (o) => ({ ...o, status: computeOfferStatus(o) });
 
@@ -52,4 +53,22 @@ async function deleteOffer(id) {
   await prisma.offer.delete({ where: { id } }); // P2025 -> 404 via error middleware
 }
 
-module.exports = { listLiveOffers, getLiveOffer, listAllOffers, createOffer, updateOffer, setOfferActive, deleteOffer };
+/**
+ * Validate a promo code for a service and price it.
+ * Also importable by Members 4 / 5 so booking prices are recalculated on the backend:
+ *   const { validatePromoCode } = require('./offer.service');
+ *   const { discountAmount, finalAmount } = await validatePromoCode({ code, service: 'ROOMS', amount });
+ */
+async function validatePromoCode({ code, service, amount }) {
+  const offer = await prisma.offer.findFirst({ where: { promoCode: code, ...liveOfferWhere() } });
+  if (!offer || !appliesTo(offer, service)) {
+    throw new AppError('This promo code is invalid, expired or not applicable to this service.', 404);
+  }
+  return {
+    valid: true,
+    offer: { id: offer.id, title: offer.title, promoCode: offer.promoCode, discountType: offer.discountType, discountValue: offer.discountValue, applicableTo: offer.applicableTo },
+    ...calculateDiscount(offer, amount),
+  };
+}
+
+module.exports = { validatePromoCode, listLiveOffers, getLiveOffer, listAllOffers, createOffer, updateOffer, setOfferActive, deleteOffer };

@@ -3,6 +3,8 @@ import axiosClient from './axiosClient';
 export const offerApi = {
   // public
   listLive: (params = {}) => axiosClient.get('/offers', { params }).then((r) => r.data.data),
+  // logged-in customer: price a promo code
+  validateCode: (code, service, amount) => axiosClient.get('/offers/validate-code', { params: { code, service, amount } }).then((r) => r.data.data),
   // staff / admin
   listManage: () => axiosClient.get('/offers/manage').then((r) => r.data.data),
   create: (payload) => axiosClient.post('/offers', payload).then((r) => r.data.data),
