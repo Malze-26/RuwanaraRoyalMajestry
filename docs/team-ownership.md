@@ -16,7 +16,7 @@ This document maps each of the **9 team members** to their assigned module, data
 | **Member 6** | Restaurant, Bar & Facilities | `Restaurants`, `MenuCategories`, `MenuItems`, `Facilities` | `/restaurants/*`, `/menus/*`, `/facilities/*` | `restaurant.*`, `menu.*`, `facility.*` | `pages/public/{RestaurantBar,PoolFacilities}*`; `pages/staff/{ManageMenus,ManageFacilities}*`; `api/restaurantApi*`, `facilityApi*` |
 | **Member 7** | Staff Dashboard & Reports | `Roles`, `Staff` *(aggregates `RoomBookings`, `HallReservations`, `Payments` for reports)* | `/staff/*`, `/roles/*`, `/reports/*` | `staff.*`, `role.*`, `report.*` | `components/layout/StaffLayout*`, `StaffSidebar*`; `routes/RoleGuard*`; `pages/staff/{DashboardOverview,ManageStaff,Reports}*`; `api/staffApi*`, `reportApi*` |
 | **Member 8** | Notifications & Digital Marketing | `Notifications`, `Offers` *(uses `Customers.marketingOptIn`)* | `/notifications/*`, `/offers/*`, `/marketing/*` | `notification.*`, `email.service.*`, `offer.*` | `context/NotificationContext*`; `components/public/OfferBanner*`; `pages/public/Offers*`; `pages/customer/Notifications*`; `pages/staff/ManageOffers*`; `api/notificationApi*`, `offerApi*` |
-| **Member 9** | System Integration, Testing & Deployment | **Owns `prisma/schema.prisma` & `migrations/`** (all 22 tables) | `/health` + integration across `/api/v1/*` | `config/*`, `constants/*`, `middlewares/*`, `utils/*`, `app.js`, `server.js`, `prisma/seed.js`, `tests/*` | Base `App.jsx`, `main.jsx`, `api/axiosClient*`, `routes/*` setup, `.env.example`, build & deployment config |
+| **Member 9** | System Integration, Testing & Deployment | **Owns `prisma/schema.prisma` & `migrations/`** (all 22 models and their generated join table) | `/health` + integration across `/api/v1/*` | `config/*`, `constants/*`, `middlewares/*`, `utils/*`, `app.js`, `server.js`, `prisma/seed.js`, `tests/*` | Base `App.jsx`, `main.jsx`, `api/axiosClient*`, `routes/*` setup, `.env.example`, build & deployment config |
 
 > **File Naming Convention:** Keep one file per domain in `controllers/`, `services/`, `routes/`, and `validators/` (e.g., `roomBooking.controller.js`, `roomBooking.service.js`, `roomBooking.routes.js`, `roomBooking.validator.js`) so teammates never edit each other's files.
 
@@ -88,7 +88,7 @@ To avoid blocking other members during parallel development:
   - `feat/m8-notifications-marketing`
 
 ### Recommended Integration Order (Phase 1 MVP First)
-1. **Baseline (Member 9):** Base `package.json`, full 22-table `schema.prisma`, seed script, auth/RBAC middleware, and frontend layouts.
+1. **Baseline (Member 9):** Base `package.json`, full 22-model `schema.prisma`, seed script, auth/RBAC middleware, and frontend layouts.
 2. **Wave 1:** Member 2 (Auth & Customer Accounts) + Member 1 (Public Layout/Pages) + Member 7 (Staff Dashboard Shell & Roles).
 3. **Wave 2:** Member 3 (Rooms) → Member 4 (Room Bookings & Conflict Checks) & Member 5 (Hall Reservations & Conflict Checks).
 4. **Wave 3:** Member 6 (Restaurant, Bar & Facilities), Member 8 (Notifications, Emails & Offers), and Member 4/7 (Payments & Reports).

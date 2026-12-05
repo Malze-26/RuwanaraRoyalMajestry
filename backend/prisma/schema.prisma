@@ -1,7 +1,7 @@
 // ============================================================================
 // Prisma Schema — Ruwanara Royal Majesty Hotel Website & Booking System
 // Database: PostgreSQL
-// Total Models: 31 (22 core tables + 9 public website tables)
+// Total Models: 32 (22 core tables + 1 M3 room audit table + 9 M1 public website tables)
 // ============================================================================
 
 generator client {
@@ -22,6 +22,8 @@ enum RoomStatus {
   OCCUPIED
   MAINTENANCE
   INACTIVE
+  CLEANING
+  OUT_OF_SERVICE
 }
 
 enum BookingStatus {
@@ -167,13 +169,14 @@ model User {
   staff    Staff?
 
   notifications           Notification[]
-  decidedRoomBookings     RoomBooking[]     @relation("RoomBookingDecidedBy")
-  decidedHallReservations HallReservation[] @relation("HallReservationDecidedBy")
-  roomAssignmentsMade     RoomAssignment[]  @relation("RoomAssignedBy")
-  paymentsRecorded        Payment[]         @relation("PaymentRecordedBy")
-  enquiriesHandled        Enquiry[]         @relation("EnquiryHandledBy")
-  complaintsHandled       Complaint[]       @relation("ComplaintHandledBy")
-  offersCreated           Offer[]           @relation("OfferCreatedBy")
+  decidedRoomBookings     RoomBooking[]        @relation("RoomBookingDecidedBy")
+  decidedHallReservations HallReservation[]    @relation("HallReservationDecidedBy")
+  roomAssignmentsMade     RoomAssignment[]     @relation("RoomAssignedBy")
+  roomStatusAudits        RoomStatusAuditLog[] @relation("RoomStatusChangedBy")
+  paymentsRecorded        Payment[]            @relation("PaymentRecordedBy")
+  enquiriesHandled        Enquiry[]            @relation("EnquiryHandledBy")
+  complaintsHandled       Complaint[]          @relation("ComplaintHandledBy")
+  offersCreated           Offer[]              @relation("OfferCreatedBy")
 
   // Public website content tracking (Member 01)
   hotelInfoUpdates      HotelInfo[]
@@ -227,7 +230,7 @@ model Staff {
 }
 
 // ============================================================================
-// 2. ROOMS & ROOM BOOKINGS (4 Tables)
+// 2. ROOMS & ROOM BOOKINGS (4 Base Tables + RoomStatusAuditLog)
 // ============================================================================
 
 model Room {
@@ -248,6 +251,7 @@ model Room {
   images          RoomImage[]
   roomBookings    RoomBooking[]
   roomAssignments RoomAssignment[]
+  statusAudits    RoomStatusAuditLog[]
 
   @@index([category, status, isActive])
   @@map("Rooms")
@@ -320,6 +324,23 @@ model RoomAssignment {
 
   @@index([roomId])
   @@map("RoomAssignments")
+}
+
+model RoomStatusAuditLog {
+  id             Int        @id @default(autoincrement())
+  roomId         Int
+  previousStatus RoomStatus
+  newStatus      RoomStatus
+  reason         String?    @db.VarChar(255)
+  changedById    Int
+  changedAt      DateTime   @default(now())
+
+  room      Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  changedBy User @relation("RoomStatusChangedBy", fields: [changedById], references: [id], onDelete: Restrict)
+
+  @@index([roomId, changedAt])
+  @@index([changedById])
+  @@map("RoomStatusAuditLogs")
 }
 
 // ============================================================================

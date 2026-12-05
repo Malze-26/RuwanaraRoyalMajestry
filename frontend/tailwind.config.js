@@ -4,14 +4,24 @@ export default {
   theme: {
     extend: {
       colors: {
-        royal: {
-          50: '#fdf9ef',
-          100: '#faf0d6',
-          600: '#b4832c',
-          700: '#946722',
-          800: '#78521f',
-          900: '#1f2937',
+        brand: {
+          primary: '#123D35', // Deep Emerald
+          accent: '#C5A46D',  // Champagne Gold
+          ivory: '#F7F4ED',   // Background
+          ink: '#26332F',     // Text
+          line: '#E8E2D6',    // Borders
         },
+        royal: {
+          50: '#F7F4ED',
+          100: '#E8E2D6',
+          600: '#1B5247',
+          700: '#123D35',
+          800: '#0E2F29',
+          900: '#26332F',
+        },
+      },
+      fontFamily: {
+        serif: ['"Playfair Display"', 'Georgia', 'serif'],
       },
     },
   },

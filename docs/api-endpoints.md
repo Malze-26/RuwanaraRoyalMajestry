@@ -49,13 +49,21 @@ Errors should return consistent HTTP status codes (`400`, `401`, `403`, `404`, `
 | :--- | :--- | :--- | :--- |
 | `POST` | `/room-bookings` | Customer | Submit new room booking request (`PENDING`) |
 | `GET` | `/room-bookings/my` | Customer | View own room bookings |
-| `PATCH` | `/room-bookings/:id/change-request` | Customer | Request date/guest/detail change for own booking |
+| `PATCH` | `/room-bookings/:id/change-request` | Customer | Update own pending booking dates/guest details; confirmed changes require staff review |
 | `PATCH` | `/room-bookings/:id/cancel` | Customer | Cancel own booking (if allowed) |
+| `GET` | `/room-bookings` | Staff | List/filter all room bookings |
+| `PATCH` | `/room-bookings/:id/confirm` | Staff | Re-check availability in a transaction and confirm |
+| `PATCH` | `/room-bookings/:id/reject` | Staff | Reject a pending booking with a reason |
+| `POST` | `/room-assignments` | Staff | Assign the confirmed booking's room |
+| `PATCH` | `/room-assignments/:id/check-in` | Staff | Record guest check-in and update booking status |
+| `PATCH` | `/room-assignments/:id/check-out` | Staff | Record guest check-out and update booking status |
 | `POST` | `/hall-reservations` | Customer | Submit new hall reservation request (`PENDING`) |
 | `GET` | `/hall-reservations/my` | Customer | View own hall reservations |
 | `PATCH` | `/hall-reservations/:id/change-request` | Customer | Request change for own hall reservation |
 | `PATCH` | `/hall-reservations/:id/cancel` | Customer | Cancel own hall reservation |
 | `GET` | `/payments/my` | Customer | View own payment records & balances |
+| `GET` | `/payments` | Staff | View recorded payments (optionally filter by booking/reservation) |
+| `POST` | `/payments` | Staff | Record a deposit/partial/full payment against one reservation |
 | `GET` | `/notifications` | Authenticated | List own notifications & mark as read |
 | `POST` | `/feedback` | Customer | Submit feedback/review |
 | `POST` | `/complaints` | Customer | Submit complaint |
@@ -77,3 +85,29 @@ Errors should return consistent HTTP status codes (`400`, `401`, `403`, `404`, `
 | `GET` | `/enquiries`, `/complaints`, `/feedback` | Staff | Review and respond to customer communications |
 | `GET` | `/reports/summary` | Staff / Admin | Generate basic occupancy, booking, and revenue reports |
 | `GET/POST/PATCH` | `/staff`, `/roles` | Admin | Manage staff users, roles, and permissions |
+
+---
+
+## 5. Notifications & Marketing (Member 8)
+
+| Method | Endpoint | Access | Purpose |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/notifications?page=1&limit=20&unread=true` | Authenticated | List **own** notifications (`{ items, total, unread, page, pages }`) |
+| `GET` | `/notifications/unread-count` | Authenticated | Unread badge counter (`{ count }`) |
+| `PATCH` | `/notifications/read-all` | Authenticated | Mark all own notifications as read |
+| `PATCH` | `/notifications/:id/read` | Authenticated | Mark one own notification as read (404 if not yours) |
+| `DELETE` | `/notifications/:id` | Authenticated | Delete one own notification |
+| `GET` | `/offers?applicableTo=ROOMS` | Public | **Live** offers only (`isActive` and inside `validFrom`–`validTo`) |
+| `GET` | `/offers/:id` | Public | One live offer |
+| `GET` | `/offers/manage` | Staff / Admin | All offers with computed `status` (`LIVE`, `SCHEDULED`, `INACTIVE`, `EXPIRED`) |
+| `POST` | `/offers` | Staff / Admin | Create offer |
+| `PATCH` | `/offers/:id` | Staff / Admin | Update offer (partial) |
+| `PATCH` | `/offers/:id/status` | Staff / Admin | Activate / deactivate `{ isActive }` |
+| `DELETE` | `/offers/:id` | Staff / Admin | Delete offer |
+| `GET` | `/marketing/audience` | Staff / Admin | Number of customers with `marketingOptIn = true` |
+| `POST` | `/marketing/offers/:id/send-email` | Staff / Admin | Email + in-app `PROMOTION` notification for a **live** offer, opted-in customers only |
+| `GET` | `/offers/validate-code?code=XMAS25&service=ROOMS&amount=40000` | Customer (login) | Validate a promo code for `ROOMS` / `HALLS` / `DINING` and price it: `{ valid, offer, originalAmount, discountAmount, finalAmount }` (404 if invalid, expired or wrong service) |
+
+**Trigger contract for Members 2, 4, 5:** `notifyUser({ userId, title, message, type, referenceId, referenceType, sendEmailNotification })` from `services/notification.service.js` (unchanged signature). It never throws on email failure.
+
+**Promo codes in bookings (Members 4 & 5):** call `validatePromoCode({ code, service, amount })` from `services/offer.service.js` on the backend when computing the final price (never trust a client-side total). In the UI, drop in `<PromoCodeInput service="ROOMS" amount={total} onChange={...} />`.

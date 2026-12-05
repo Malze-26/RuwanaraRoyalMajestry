@@ -8,9 +8,9 @@ REST API powering the public hotel website, customer account portal, booking/res
    ```bash
    npm install
    ```
-2. Copy `.env.example` to `.env` and set your local PostgreSQL connection string and secrets.
+2. Copy `.env.example` to `.env` and set your PostgreSQL connection string and secrets. For shared team development, use the team's Neon PostgreSQL connection string as `DATABASE_URL`; keep it in your local `.env` only and never commit or post it in chat.
 3. Review the 22 models in `prisma/schema.prisma` (already scaffolded from [docs/database-schema.md](../docs/database-schema.md)).
-4. Validate, generate Prisma Client, migrate, and seed:
+4. Validate and generate Prisma Client. Apply migrations only to a local development database; for the shared Neon database, Member 9 coordinates and applies migrations after merging schema changes into `dev`:
    ```bash
    npx prisma validate
    npx prisma generate
@@ -21,6 +21,12 @@ REST API powering the public hotel website, customer account portal, booking/res
    ```bash
    npm run dev
    ```
+
+### Shared Neon Database
+
+Create one Neon PostgreSQL project for the team and give each developer access through Neon. Each member stores the connection string in their own `backend/.env`; never commit it. Use the direct connection string with SSL enabled (`sslmode=require`) for Prisma migrations and local development.
+
+The Prisma schema and migrations are owned by Member 9. Do not create tables manually or run `prisma db push` against the shared database. If a feature needs a new table or schema change, coordinate it with Member 9 and include the Prisma schema/migration change in the agreed integration PR. Only the schema owner should apply shared-database migrations after the related PR is merged into `dev`.
 
 ## Folder Responsibilities
 
