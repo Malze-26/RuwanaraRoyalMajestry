@@ -8,10 +8,20 @@ import HomePage from '../pages/public/HomePage';
 import DiningPage from '../pages/public/DiningPage';
 import FacilitiesPage from '../pages/public/FacilitiesPage';
 import ManageMenusPage from '../pages/staff/ManageMenusPage';
+import RoomsPage from '../pages/public/RoomsPage';
+import RoomManagementPage from '../pages/staff/RoomManagementPage';
+import HallsPage from '../pages/public/HallsPage';
+import HallDetailsPage from '../pages/public/HallDetailsPage';
+import MyHallReservationsPage from '../pages/customer/MyHallReservationsPage';
+import ManageHallsPage from '../pages/staff/ManageHallsPage';
+import ManageHallReservationsPage from '../pages/staff/ManageHallReservationsPage';
+import OffersPage from '../pages/public/OffersPage';
+import NotificationsPage from '../pages/customer/NotificationsPage';
+import ManageOffersPage from '../pages/staff/ManageOffersPage';
 
 /**
- * Central Route Registry (Owned by Member 9).
- * Teammates: replace <PlaceholderPage /> elements with your implemented page imports.
+- Central Route Registry (Owned by Member 9).
+- Teammates: replace <PlaceholderPage /> elements with your implemented page imports.
  */
 export default function AppRoutes() {
   return (
@@ -21,14 +31,13 @@ export default function AppRoutes() {
         <Route path="/" element={<HomePage />} />
         <Route path="/about" element={<PlaceholderPage title="About Ruwanara Royal Majesty" owner="Member 1" />} />
         <Route path="/contact" element={<PlaceholderPage title="Contact & Google Maps" owner="Member 1" />} />
-        <Route path="/rooms" element={<PlaceholderPage title="Rooms & Availability Search" owner="Member 3 & Member 4" />} />
+        <Route path="/rooms" element={<RoomsPage />} />
         <Route path="/rooms/:id" element={<PlaceholderPage title="Room Details & Booking Form" owner="Member 3 & Member 4" />} />
-        <Route path="/halls" element={<PlaceholderPage title="Wedding & Conference Halls" owner="Member 5" />} />
-        <Route path="/halls/:id" element={<PlaceholderPage title="Hall Details, Packages & Reservation Form" owner="Member 5" />} />
+        <Route path="/halls" element={<HallsPage />} />
+        <Route path="/halls/:id" element={<HallDetailsPage />} />
         <Route path="/dining" element={<DiningPage />} />
         <Route path="/facilities" element={<FacilitiesPage />} />
-        <Route path="/offers" element={<PlaceholderPage title="Promotional Offers" owner="Member 8" />} />
-        <Route path="/staff/menus" element={<ManageMenusPage />} />
+        <Route path="/offers" element={<OffersPage />} />
 
         {/* Auth Routes (Member 2) */}
         <Route path="/login" element={<PlaceholderPage title="Login" owner="Member 2" />} />
@@ -58,7 +67,7 @@ export default function AppRoutes() {
           <Route path="payments" element={<PlaceholderPage title="Record Payments & Balances" owner="Member 4" />} />
           <Route path="halls" element={<PlaceholderPage title="Manage Halls, Packages & Services" owner="Member 5" />} />
           <Route path="hall-reservations" element={<PlaceholderPage title="Manage Hall Reservations" owner="Member 5" />} />
-          <Route path="menus" element={<PlaceholderPage title="Manage Menus & Facilities" owner="Member 6" />} />
+          <Route path="menus" element={<ManageMenusPage />} />
           <Route path="offers" element={<PlaceholderPage title="Manage Offers & Marketing" owner="Member 8" />} />
           <Route path="enquiries" element={<PlaceholderPage title="Manage Enquiries, Feedback & Complaints" owner="Member 2" />} />
           <Route path="reports" element={<PlaceholderPage title="Business Reports" owner="Member 7" />} />

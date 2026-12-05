@@ -1,3 +1,19 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  --color-primary: #123D35;
+  --color-accent: #C5A46D;
+  --color-bg: #F7F4ED;
+  --color-card: #FFFFFF;
+  --color-text: #26332F;
+  --color-border: #E8E2D6;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+  }
+}

@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
+import NotificationBell from '../common/NotificationBell';
 
 const CUSTOMER_LINKS = [
   { to: '/customer/profile', label: 'My Profile' },
@@ -21,6 +22,7 @@ export default function CustomerLayout() {
             Ruwanara Royal Majesty — Customer Portal
           </Link>
           <div className="flex items-center gap-4 text-sm">
+            <NotificationBell />
             <span className="text-stone-600">{user?.email}</span>
             <button
               type="button"
