@@ -1,4 +1,6 @@
-const BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+import axiosClient from './axiosClient';
+
+const BASE = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
 
 async function request(path, method = 'GET', body) {
   const token = localStorage.getItem('staff_token') || localStorage.getItem('token');
@@ -27,6 +29,7 @@ const crud = (resource) => ({
   remove: (id) => request(`/${resource}/${id}`, 'DELETE'),
 });
 
+// Member 6 — Restaurant, Menu & Facility staff management APIs
 export const restaurantsApi = crud('restaurants');
 export const facilitiesApi = crud('facilities');
 
@@ -38,4 +41,13 @@ export const menuApi = {
   createItem: (data) => request('/menus/items', 'POST', data),
   updateItem: (id, data) => request(`/menus/items/${id}`, 'PUT', data),
   deleteItem: (id) => request(`/menus/items/${id}`, 'DELETE'),
+};
+
+// Member 7 — Staff user management APIs
+export const staffApi = {
+  getAll: (params = {}) => axiosClient.get('/staff', { params }),
+  getById: (id) => axiosClient.get(`/staff/${id}`),
+  create: (payload) => axiosClient.post('/staff', payload),
+  update: (id, payload) => axiosClient.patch(`/staff/${id}`, payload),
+  resetPassword: (id, password) => axiosClient.patch(`/staff/${id}/password`, { password }),
 };
