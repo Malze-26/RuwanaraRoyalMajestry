@@ -17,6 +17,9 @@ import HallDetailsPage from '../pages/public/HallDetailsPage';
 import MyHallReservationsPage from '../pages/customer/MyHallReservationsPage';
 import ManageHallsPage from '../pages/staff/ManageHallsPage';
 import ManageHallReservationsPage from '../pages/staff/ManageHallReservationsPage';
+import DiningPage from '../pages/public/DiningPage';
+import FacilitiesPage from '../pages/public/FacilitiesPage';
+import ManageMenusPage from '../pages/staff/ManageMenusPage';
 import OffersPage from '../pages/public/OffersPage';
 import NotificationsPage from '../pages/customer/NotificationsPage';
 import ManageOffersPage from '../pages/staff/ManageOffersPage';
@@ -38,8 +41,8 @@ export default function AppRoutes() {
         <Route path="/rooms/:id/book" element={<RoomBookingPage />} />
         <Route path="/halls" element={<HallsPage />} />
         <Route path="/halls/:id" element={<HallDetailsPage />} />
-        <Route path="/dining" element={<PlaceholderPage title="Restaurant & Bar" owner="Member 6" />} />
-        <Route path="/facilities" element={<PlaceholderPage title="Pool & Hotel Facilities" owner="Member 6 & Member 1" />} />
+        <Route path="/dining" element={<DiningPage />} />
+        <Route path="/facilities" element={<FacilitiesPage />} />
         <Route path="/offers" element={<OffersPage />} />
 
         {/* Auth Routes (Member 2) */}
@@ -70,7 +73,7 @@ export default function AppRoutes() {
           <Route path="payments" element={<ManagePayments />} />
           <Route path="halls" element={<ManageHallsPage />} />
           <Route path="hall-reservations" element={<ManageHallReservationsPage />} />
-          <Route path="menus" element={<PlaceholderPage title="Manage Menus & Facilities" owner="Member 6" />} />
+          <Route path="menus" element={<ManageMenusPage />} />
           <Route path="offers" element={<ManageOffersPage />} />
           <Route path="enquiries" element={<PlaceholderPage title="Manage Enquiries, Feedback & Complaints" owner="Member 2" />} />
           <Route path="reports" element={<PlaceholderPage title="Business Reports" owner="Member 7" />} />
