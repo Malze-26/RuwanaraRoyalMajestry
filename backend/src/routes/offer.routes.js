@@ -1,0 +1,21 @@
+const express = require('express');
+const c = require('../controllers/offer.controller');
+const { authenticate, authorize } = require('../middlewares/auth.middleware');
+
+const router = express.Router();
+const staff = [authenticate, authorize('STAFF', 'ADMIN')];
+
+// Public
+router.get('/', c.listPublic);
+
+// Staff / Admin (declared before /:id)
+router.get('/manage', ...staff, c.listManage);
+router.post('/', ...staff, c.create);
+router.patch('/:id/status', ...staff, c.setStatus);
+router.patch('/:id', ...staff, c.update);
+router.delete('/:id', ...staff, c.remove);
+
+// Public detail (live offers only)
+router.get('/:id', c.getPublic);
+
+module.exports = router;

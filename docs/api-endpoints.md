@@ -77,3 +77,26 @@ Errors should return consistent HTTP status codes (`400`, `401`, `403`, `404`, `
 | `GET` | `/enquiries`, `/complaints`, `/feedback` | Staff | Review and respond to customer communications |
 | `GET` | `/reports/summary` | Staff / Admin | Generate basic occupancy, booking, and revenue reports |
 | `GET/POST/PATCH` | `/staff`, `/roles` | Admin | Manage staff users, roles, and permissions |
+
+---
+
+## 5. Notifications & Marketing (Member 8)
+
+| Method | Endpoint | Access | Purpose |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/notifications?page=1&limit=20&unread=true` | Authenticated | List **own** notifications (`{ items, total, unread, page, pages }`) |
+| `GET` | `/notifications/unread-count` | Authenticated | Unread badge counter (`{ count }`) |
+| `PATCH` | `/notifications/read-all` | Authenticated | Mark all own notifications as read |
+| `PATCH` | `/notifications/:id/read` | Authenticated | Mark one own notification as read (404 if not yours) |
+| `DELETE` | `/notifications/:id` | Authenticated | Delete one own notification |
+| `GET` | `/offers?applicableTo=ROOMS` | Public | **Live** offers only (`isActive` and inside `validFrom`–`validTo`) |
+| `GET` | `/offers/:id` | Public | One live offer |
+| `GET` | `/offers/manage` | Staff / Admin | All offers with computed `status` (`LIVE`, `SCHEDULED`, `INACTIVE`, `EXPIRED`) |
+| `POST` | `/offers` | Staff / Admin | Create offer |
+| `PATCH` | `/offers/:id` | Staff / Admin | Update offer (partial) |
+| `PATCH` | `/offers/:id/status` | Staff / Admin | Activate / deactivate `{ isActive }` |
+| `DELETE` | `/offers/:id` | Staff / Admin | Delete offer |
+| `GET` | `/marketing/audience` | Staff / Admin | Number of customers with `marketingOptIn = true` |
+| `POST` | `/marketing/offers/:id/send-email` | Staff / Admin | Email + in-app `PROMOTION` notification for a **live** offer, opted-in customers only |
+
+**Trigger contract for Members 2, 4, 5:** `notifyUser({ userId, title, message, type, referenceId, referenceType, sendEmailNotification })` from `services/notification.service.js` (unchanged signature). It never throws on email failure.
