@@ -246,6 +246,21 @@ async function submitCustomerChangeRequest(user, reservationId, updates) {
     throw new AppError('endTime must be later than startTime.', 400);
   }
 
+  const nextDate = updates.eventDate || existing.eventDate;
+  const conflicts = await findOverlappingConfirmed(prisma, {
+    hallId: existing.hallId,
+    eventDate: nextDate,
+    startTime: nextStart,
+    endTime: nextEnd,
+    excludeId: existing.id,
+  });
+  if (conflicts.length > 0) {
+    throw new AppError(
+      `${existing.hall.name} already has a confirmed reservation overlapping this date and time window.`,
+      409
+    );
+  }
+
   const nextGuestCount = updates.guestCount !== undefined ? updates.guestCount : existing.guestCount;
   if (nextGuestCount > existing.hall.capacity) {
     throw new AppError(
@@ -312,10 +327,11 @@ async function submitCustomerChangeRequest(user, reservationId, updates) {
   await safeNotify({
     userId: user.id,
     title: 'Hall Reservation Change Updated',
-    message: `Your change request for ${updated.reservationReference} has been saved.`,
+    message: `Your change request for ${updated.reservationReference} at ${existing.hall.name} on ${updated.eventDate.toISOString().slice(0, 10)} has been saved and is pending staff confirmation.`,
     type: NOTIFICATION_TYPES.HALL_RESERVATION,
     referenceId: updated.id,
     referenceType: 'HallReservation',
+    sendEmailNotification: true,
   });
 
   return summarizeReservationPayments(updated);
@@ -355,7 +371,7 @@ async function cancelCustomerHallReservation(user, reservationId) {
   await safeNotify({
     userId: user.id,
     title: 'Hall Reservation Cancelled',
-    message: `Your reservation ${cancelled.reservationReference} for ${existing.hall.name} has been cancelled.`,
+    message: `Your reservation ${cancelled.reservationReference} for ${existing.hall.name} on ${cancelled.eventDate.toISOString().slice(0, 10)} has been cancelled.`,
     type: NOTIFICATION_TYPES.HALL_RESERVATION,
     referenceId: cancelled.id,
     referenceType: 'HallReservation',
