@@ -7,6 +7,7 @@ import PlaceholderPage from '../components/common/PlaceholderPage';
 import HomePage from '../pages/public/HomePage';
 import DiningPage from '../pages/public/DiningPage';
 import FacilitiesPage from '../pages/public/FacilitiesPage';
+import ManageMenusPage from '../pages/staff/ManageMenusPage';
 
 /**
  * Central Route Registry (Owned by Member 9).
@@ -27,6 +28,7 @@ export default function AppRoutes() {
         <Route path="/dining" element={<DiningPage />} />
         <Route path="/facilities" element={<FacilitiesPage />} />
         <Route path="/offers" element={<PlaceholderPage title="Promotional Offers" owner="Member 8" />} />
+        <Route path="/staff/menus" element={<ManageMenusPage />} />
 
         {/* Auth Routes (Member 2) */}
         <Route path="/login" element={<PlaceholderPage title="Login" owner="Member 2" />} />
