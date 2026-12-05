@@ -24,6 +24,9 @@ router.get('/health', async (req, res, next) => {
 // ============================================================================
 // Module Route Mount Points (Uncomment & mount as each member completes work)
 // ============================================================================
+// Member 1 - Public Website & Hotel Information:
+router.use('/public', require('./public.routes'));
+//
 // Member 2 — Customer Accounts & CRM:
 // router.use('/auth', require('./auth.routes'));
 // router.use('/customers', require('./customer.routes'));
