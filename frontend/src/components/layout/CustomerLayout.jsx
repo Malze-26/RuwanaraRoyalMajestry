@@ -3,6 +3,7 @@ import { useAuth } from '../../hooks/useAuth';
 import NotificationBell from '../common/NotificationBell';
 
 const CUSTOMER_LINKS = [
+  { to: '/customer/dashboard', label: 'Dashboard' },
   { to: '/customer/profile', label: 'My Profile' },
   { to: '/customer/room-bookings', label: 'Room Bookings' },
   { to: '/customer/hall-reservations', label: 'Hall Reservations' },
