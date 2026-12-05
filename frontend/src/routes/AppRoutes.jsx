@@ -15,6 +15,11 @@ import ManageHallReservationsPage from '../pages/staff/ManageHallReservationsPag
 import OffersPage from '../pages/public/OffersPage';
 import NotificationsPage from '../pages/customer/NotificationsPage';
 import ManageOffersPage from '../pages/staff/ManageOffersPage';
+import RoleGuard from './RoleGuard';
+import DashboardOverviewPage from '../pages/staff/DashboardOverviewPage';
+import ReportsPage from '../pages/staff/ReportsPage';
+import ManageStaffPage from '../pages/staff/ManageStaffPage';
+import LoginPage from '../pages/auth/LoginPage';
 
 /**
 - Central Route Registry (Owned by Member 9).
@@ -36,8 +41,8 @@ export default function AppRoutes() {
         <Route path="/facilities" element={<PlaceholderPage title="Pool & Hotel Facilities" owner="Member 6 & Member 1" />} />
         <Route path="/offers" element={<OffersPage />} />
 
-        {/* Auth Routes (Member 2) */}
-        <Route path="/login" element={<PlaceholderPage title="Login" owner="Member 2" />} />
+        {/* Auth Routes (Member 2; /login enabled for Staff/Admin portal access) */}
+        <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<PlaceholderPage title="Customer Registration" owner="Member 2" />} />
         <Route path="/forgot-password" element={<PlaceholderPage title="Password Reset" owner="Member 2" />} />
       </Route>
@@ -58,7 +63,7 @@ export default function AppRoutes() {
       {/* Staff & Admin Dashboard Routes */}
       <Route element={<ProtectedRoute allowedRoles={['STAFF', 'ADMIN']} />}>
         <Route path="/staff" element={<StaffLayout />}>
-          <Route index element={<PlaceholderPage title="Staff Dashboard Overview" owner="Member 7" />} />
+          <Route index element={<DashboardOverviewPage />} />
           <Route path="rooms" element={<RoomManagementPage />} />
           <Route path="room-bookings" element={<PlaceholderPage title="Manage Room Bookings & Assignments" owner="Member 4" />} />
           <Route path="payments" element={<PlaceholderPage title="Record Payments & Balances" owner="Member 4" />} />
@@ -67,8 +72,22 @@ export default function AppRoutes() {
           <Route path="menus" element={<PlaceholderPage title="Manage Menus & Facilities" owner="Member 6" />} />
           <Route path="offers" element={<ManageOffersPage />} />
           <Route path="enquiries" element={<PlaceholderPage title="Manage Enquiries, Feedback & Complaints" owner="Member 2" />} />
-          <Route path="reports" element={<PlaceholderPage title="Business Reports" owner="Member 7" />} />
-          <Route path="team" element={<PlaceholderPage title="Manage Staff & Roles" owner="Member 7 (Admin)" />} />
+          <Route
+            path="reports"
+            element={
+              <RoleGuard requiredPermission="viewReports">
+                <ReportsPage />
+              </RoleGuard>
+            }
+          />
+          <Route
+            path="team"
+            element={
+              <RoleGuard requiredPermission="manageStaff">
+                <ManageStaffPage />
+              </RoleGuard>
+            }
+          />
         </Route>
       </Route>
 
