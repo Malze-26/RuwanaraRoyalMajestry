@@ -1,7 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Building2, Camera, Check, Sparkles, Users } from 'lucide-react';
-import { formatLkr, getHallImageUrl, HALL_GALLERY_PHOTOS, hallApi } from '../../api/hallApi';
+import {
+  formatHallType,
+  formatLkr,
+  getHallImageUrl,
+  HALL_GALLERY_PHOTOS,
+  hallApi,
+} from '../../api/hallApi';
 
 const HALL_TYPES = ['ALL', 'WEDDING', 'CONFERENCE', 'BANQUET', 'MULTI_PURPOSE'];
 
@@ -82,7 +88,7 @@ export default function HallsPage() {
                     : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
                 }`}
               >
-                {type.replace('_', ' ')}
+                {formatHallType(type)}
               </button>
             ))}
           </div>
@@ -147,7 +153,7 @@ export default function HallsPage() {
                     className="h-full w-full object-cover"
                   />
                   <span className="absolute left-3 top-3 rounded bg-stone-900/85 px-2.5 py-1 text-xs font-semibold text-royal-100">
-                    {hall.type}
+                    {formatHallType(hall.type)}
                   </span>
                 </div>
 

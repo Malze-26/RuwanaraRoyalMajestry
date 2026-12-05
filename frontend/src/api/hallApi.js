@@ -97,9 +97,24 @@ export const HALL_GALLERY_PHOTOS = [
   {
     url: '/assets/halls/hotel-facade.jpg',
     label: 'Ruwanara Royal Majesty Exterior',
-    caption: 'Illuminated colonnaded main entrance on Negombo-Kurunegala Road, Narammala',
+    caption: 'Illuminated colonnaded main entrance on Negombo Road, Dampelessa, Narammala',
   },
 ];
+
+// grand-ballroom.jpg (seed default) is the same photograph as kings-court.jpg.
+const SAME_PHOTO_AS = {
+  '/assets/halls/grand-ballroom.jpg': '/assets/halls/kings-court.jpg',
+};
+
+export function isSamePhoto(urlA, urlB) {
+  const a = SAME_PHOTO_AS[urlA] || urlA;
+  const b = SAME_PHOTO_AS[urlB] || urlB;
+  return a === b;
+}
+
+export function formatHallType(type) {
+  return String(type || '').replace(/_/g, ' ');
+}
 
 export function getHallImageUrl(hall) {
   if (hall?.imageUrl) return hall.imageUrl;

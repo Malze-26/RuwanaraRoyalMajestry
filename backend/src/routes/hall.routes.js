@@ -5,6 +5,12 @@ const { ROLES } = require('../constants');
 
 const router = express.Router();
 
+// Public routes stay public, but a valid staff token lets staff see inactive halls.
+function optionalAuthenticate(req, res, next) {
+  if (!(req.headers.authorization || '').startsWith('Bearer ')) return next();
+  return authenticate(req, res, () => next());
+}
+
 // Public & Staff service endpoints (registered before /:id)
 router.get('/services', hallController.getServices);
 router.post('/services', authenticate, authorize(ROLES.STAFF, ROLES.ADMIN), hallController.createService);
@@ -22,8 +28,8 @@ router.delete(
 );
 
 // Public hall catalog & availability routes
-router.get('/', hallController.getAllHalls);
-router.get('/:id', hallController.getHallDetails);
+router.get('/', optionalAuthenticate, hallController.getAllHalls);
+router.get('/:id', optionalAuthenticate, hallController.getHallDetails);
 router.get('/:id/availability', hallController.getHallAvailability);
 
 // Staff & Admin hall and package management

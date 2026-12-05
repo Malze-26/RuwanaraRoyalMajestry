@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Package, Plus, Sparkles, Trash2, Building2 } from 'lucide-react';
-import { formatLkr, getHallImageUrl, HALL_GALLERY_PHOTOS, hallApi } from '../../api/hallApi';
+import {
+  formatHallType,
+  formatLkr,
+  getHallImageUrl,
+  HALL_GALLERY_PHOTOS,
+  hallApi,
+} from '../../api/hallApi';
 
 const HALL_TYPES = ['WEDDING', 'CONFERENCE', 'BANQUET', 'MULTI_PURPOSE'];
 
@@ -78,6 +84,7 @@ export default function ManageHallsPage() {
           .map((s) => s.trim())
           .filter(Boolean),
         imageUrl: hallForm.imageUrl || null,
+        isActive: hallForm.isActive !== false,
       };
 
       if (hallForm.id) {
@@ -342,6 +349,15 @@ export default function ManageHallsPage() {
                 className="mt-1 w-full rounded border border-stone-300 px-3 py-1.5 text-sm"
               />
             </div>
+            <label className="flex items-center gap-2 text-xs font-semibold text-stone-700">
+              <input
+                type="checkbox"
+                checked={hallForm.isActive !== false}
+                onChange={(e) => setHallForm({ ...hallForm, isActive: e.target.checked })}
+                className="h-4 w-4 rounded border-stone-300"
+              />
+              Active (visible to customers)
+            </label>
             <div className="flex gap-2">
               <button
                 type="submit"
@@ -395,7 +411,7 @@ export default function ManageHallsPage() {
                       <div className="flex items-center gap-2">
                         <h3 className="font-bold text-stone-900">{h.name}</h3>
                         <span className="rounded bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-700">
-                          {h.type}
+                          {formatHallType(h.type)}
                         </span>
                         {!h.isActive && (
                           <span className="rounded bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-700">
@@ -423,6 +439,7 @@ export default function ManageHallsPage() {
                           description: h.description,
                           amenities: (h.amenities || []).join(', '),
                           imageUrl: h.imageUrl || '',
+                          isActive: h.isActive,
                         })
                       }
                       className="rounded border border-stone-300 px-3 py-1 text-xs font-semibold text-stone-700 hover:bg-stone-50"

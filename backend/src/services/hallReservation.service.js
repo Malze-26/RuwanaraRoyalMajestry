@@ -511,6 +511,9 @@ async function confirmHallReservation(staffUser, reservationId) {
       );
     }
 
+    // Lock the hall row so two staff confirmations for the same hall run one at a time.
+    await tx.$queryRaw`SELECT "id" FROM "Halls" WHERE "id" = ${reservation.hallId} FOR UPDATE`;
+
     const overlaps = await findOverlappingConfirmed(tx, {
       hallId: reservation.hallId,
       eventDate: reservation.eventDate,

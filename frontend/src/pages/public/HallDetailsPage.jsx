@@ -9,7 +9,15 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react';
-import { formatLkr, formatTimeOnly, getHallImageUrl, HALL_GALLERY_PHOTOS, hallApi } from '../../api/hallApi';
+import {
+  formatHallType,
+  formatLkr,
+  formatTimeOnly,
+  getHallImageUrl,
+  HALL_GALLERY_PHOTOS,
+  hallApi,
+  isSamePhoto,
+} from '../../api/hallApi';
 import { useAuth } from '../../hooks/useAuth';
 
 const EVENT_TYPES = ['Wedding', 'Homecoming', 'Corporate Conference', 'Private Event', 'Banquet'];
@@ -87,7 +95,7 @@ export default function HallDetailsPage() {
     const primaryUrl = getHallImageUrl(hall);
     const merged = [
       { url: primaryUrl, label: hall.name },
-      ...HALL_GALLERY_PHOTOS.filter((item) => item.url !== primaryUrl),
+      ...HALL_GALLERY_PHOTOS.filter((item) => !isSamePhoto(item.url, primaryUrl)),
     ];
     return merged;
   }, [hall]);
@@ -246,7 +254,7 @@ export default function HallDetailsPage() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <span className="rounded bg-royal-50 px-2.5 py-1 text-xs font-semibold text-royal-800">
-                      {hall.type}
+                      {formatHallType(hall.type)}
                     </span>
                     <h1 className="mt-2 text-2xl font-bold text-stone-900 sm:text-3xl">
                       {hall.name}
