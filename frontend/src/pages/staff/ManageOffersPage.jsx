@@ -65,7 +65,7 @@ export default function ManageOffersPage() {
             {offers.length === 0 && <tr><td colSpan="6" className="p-6 text-center text-stone-500">No offers yet.</td></tr>}
             {offers.map((o) => (
               <tr key={o.id}>
-                <td className="px-4 py-3"><p className="font-medium text-stone-900">{o.title}</p>{o.promoCode && <p className="font-mono text-xs text-stone-500">{o.promoCode}</p>}</td>
+                <td className="px-4 py-3"><div className="flex items-center gap-3">{o.bannerImageUrl ? <img src={o.bannerImageUrl} alt="" className="h-10 w-14 rounded object-cover" /> : <span className="h-10 w-14 rounded bg-stone-200" />}<div><p className="font-medium text-stone-900">{o.title}</p>{o.promoCode && <p className="font-mono text-xs text-stone-500">{o.promoCode}</p>}</div></div></td>
                 <td className="px-4 py-3">{discountLabel(o)}</td>
                 <td className="px-4 py-3">{o.applicableTo}</td>
                 <td className="whitespace-nowrap px-4 py-3">{fmtDate(o.validFrom)} – {fmtDate(o.validTo)}</td>
@@ -91,7 +91,7 @@ export default function ManageOffersPage() {
             {formError && <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
             <input className="w-full rounded border border-stone-300 px-3 py-2 text-sm" placeholder="Title" value={form.title} onChange={set('title')} required />
             <textarea className="w-full rounded border border-stone-300 px-3 py-2 text-sm" rows="3" placeholder="Description" value={form.description} onChange={set('description')} required />
-            <input className="w-full rounded border border-stone-300 px-3 py-2 text-sm" placeholder="Banner image URL (https://...)" value={form.bannerImageUrl} onChange={set('bannerImageUrl')} />
+            <input className="w-full rounded border border-stone-300 px-3 py-2 text-sm" placeholder="Banner image: https://... or /assets/halls/kings-court.jpg" value={form.bannerImageUrl} onChange={set('bannerImageUrl')} />
             <div className="grid grid-cols-2 gap-3">
               <select className="rounded border border-stone-300 px-3 py-2 text-sm" value={form.discountType} onChange={set('discountType')}><option value="PERCENTAGE">Percentage %</option><option value="FIXED_AMOUNT">Fixed amount (LKR)</option></select>
               <input className="rounded border border-stone-300 px-3 py-2 text-sm" type="number" min="0" step="0.01" placeholder="Discount value" value={form.discountValue} onChange={set('discountValue')} required />

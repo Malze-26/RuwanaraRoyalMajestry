@@ -28,3 +28,10 @@ test('status computation', () => {
   assert.strictEqual(computeOfferStatus({ isActive: true, validFrom: day(-9), validTo: day(-1) }), 'EXPIRED');
   assert.strictEqual(liveOfferWhere().isActive, true);
 });
+
+test('bannerImageUrl accepts http(s) and site paths, rejects protocol-relative and js', () => {
+  assert.strictEqual(validateOfferPayload({ ...base, bannerImageUrl: '/assets/halls/kings-court.jpg' }).bannerImageUrl, '/assets/halls/kings-court.jpg');
+  assert.strictEqual(validateOfferPayload({ ...base, bannerImageUrl: 'https://x.lk/a.jpg' }).bannerImageUrl, 'https://x.lk/a.jpg');
+  assert.throws(() => validateOfferPayload({ ...base, bannerImageUrl: '//evil.com/x.jpg' }), /Validation failed/);
+  assert.throws(() => validateOfferPayload({ ...base, bannerImageUrl: 'javascript:alert(1)' }), /Validation failed/);
+});
