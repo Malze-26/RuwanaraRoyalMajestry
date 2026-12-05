@@ -1,0 +1,131 @@
+const { AppError } = require('../utils/apiResponse');
+
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const PAYMENT_METHODS = ['CASH', 'CARD', 'BANK_TRANSFER', 'ONLINE'];
+const PAYMENT_TYPES = ['DEPOSIT', 'PARTIAL', 'FULL'];
+
+function positiveInteger(value, field) {
+  if (typeof value === 'string' && !/^\d+$/.test(value)) {
+    throw new AppError(`${field} must be a positive integer.`, 400);
+  }
+  const parsed = Number(value);
+  if (!Number.isSafeInteger(parsed) || parsed < 1) {
+    throw new AppError(`${field} must be a positive integer.`, 400);
+  }
+  return parsed;
+}
+
+function validDate(value, field) {
+  if (typeof value !== 'string' || !DATE_PATTERN.test(value)) {
+    throw new AppError(`${field} must be a date in YYYY-MM-DD format.`, 400);
+  }
+  const date = new Date(`${value}T00:00:00.000Z`);
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) {
+    throw new AppError(`${field} must be a valid calendar date.`, 400);
+  }
+  return date;
+}
+
+function validateRoomBooking(payload) {
+  const checkInDate = validDate(payload.checkInDate, 'checkInDate');
+  const checkOutDate = validDate(payload.checkOutDate, 'checkOutDate');
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+
+  if (checkInDate < today) {
+    throw new AppError('checkInDate cannot be in the past.', 400);
+  }
+  if (checkOutDate <= checkInDate) {
+    throw new AppError('checkOutDate must be after checkInDate.', 400);
+  }
+
+  if (
+    payload.specialRequests !== undefined &&
+    (typeof payload.specialRequests !== 'string' || payload.specialRequests.length > 2000)
+  ) {
+    throw new AppError('specialRequests must be a string of at most 2000 characters.', 400);
+  }
+
+  return {
+    roomId: positiveInteger(payload.roomId, 'roomId'),
+    checkInDate,
+    checkOutDate,
+    guestCount: positiveInteger(payload.guestCount, 'guestCount'),
+    specialRequests: payload.specialRequests?.trim() || null,
+  };
+}
+
+function validateDecision(payload) {
+  if (payload.reason !== undefined && typeof payload.reason !== 'string') {
+    throw new AppError('reason must be a string.', 400);
+  }
+  const reason = payload.reason?.trim();
+  if (!reason) {
+    throw new AppError('A reason is required.', 400);
+  }
+  if (reason.length > 2000) {
+    throw new AppError('reason must be at most 2000 characters.', 400);
+  }
+  return reason;
+}
+
+function validatePayment(payload) {
+  const hasRoomBooking = payload.roomBookingId !== undefined && payload.roomBookingId !== null;
+  const hasHallReservation = payload.hallReservationId !== undefined && payload.hallReservationId !== null;
+  if (hasRoomBooking === hasHallReservation) {
+    throw new AppError('Provide exactly one roomBookingId or hallReservationId.', 400);
+  }
+
+  const amountString = String(payload.amount ?? '');
+  if (!/^\d{1,10}(\.\d{1,2})?$/.test(amountString) || Number(amountString) <= 0) {
+    throw new AppError('amount must be a positive value with at most two decimal places.', 400);
+  }
+  if (!PAYMENT_METHODS.includes(payload.paymentMethod)) {
+    throw new AppError('paymentMethod is invalid.', 400);
+  }
+  if (!PAYMENT_TYPES.includes(payload.paymentType)) {
+    throw new AppError('paymentType is invalid.', 400);
+  }
+  if (payload.referenceNo !== undefined && payload.referenceNo !== null &&
+      (typeof payload.referenceNo !== 'string' || payload.referenceNo.length > 80)) {
+    throw new AppError('referenceNo must be at most 80 characters.', 400);
+  }
+  if (payload.notes !== undefined && payload.notes !== null &&
+      (typeof payload.notes !== 'string' || payload.notes.length > 2000)) {
+    throw new AppError('notes must be at most 2000 characters.', 400);
+  }
+
+  return {
+    roomBookingId: hasRoomBooking ? positiveInteger(payload.roomBookingId, 'roomBookingId') : null,
+    hallReservationId: hasHallReservation ? positiveInteger(payload.hallReservationId, 'hallReservationId') : null,
+    amount: amountString,
+    paymentType: payload.paymentType,
+    paymentMethod: payload.paymentMethod,
+    referenceNo: payload.referenceNo?.trim() || null,
+    notes: payload.notes?.trim() || null,
+  };
+}
+
+function validateAssignment(payload) {
+  const notes = payload.notes ?? null;
+  if (notes !== null && (typeof notes !== 'string' || notes.length > 2000)) {
+    throw new AppError('notes must be at most 2000 characters.', 400);
+  }
+  return {
+    roomBookingId: positiveInteger(payload.roomBookingId, 'roomBookingId'),
+    roomId: payload.roomId === undefined ? undefined : positiveInteger(payload.roomId, 'roomId'),
+    notes: notes?.trim() || null,
+  };
+}
+
+function validateId(value, field = 'id') {
+  return positiveInteger(value, field);
+}
+
+module.exports = {
+  validateRoomBooking,
+  validateDecision,
+  validatePayment,
+  validateAssignment,
+  validateId,
+};
