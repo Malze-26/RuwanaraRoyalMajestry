@@ -5,6 +5,8 @@ import StaffLayout from '../components/layout/StaffLayout';
 import ProtectedRoute from './ProtectedRoute';
 import PlaceholderPage from '../components/common/PlaceholderPage';
 import HomePage from '../pages/public/HomePage';
+import DiningPage from '../pages/public/DiningPage';
+import FacilitiesPage from '../pages/public/FacilitiesPage';
 
 /**
  * Central Route Registry (Owned by Member 9).
@@ -22,8 +24,8 @@ export default function AppRoutes() {
         <Route path="/rooms/:id" element={<PlaceholderPage title="Room Details & Booking Form" owner="Member 3 & Member 4" />} />
         <Route path="/halls" element={<PlaceholderPage title="Wedding & Conference Halls" owner="Member 5" />} />
         <Route path="/halls/:id" element={<PlaceholderPage title="Hall Details, Packages & Reservation Form" owner="Member 5" />} />
-        <Route path="/dining" element={<PlaceholderPage title="Restaurant & Bar" owner="Member 6" />} />
-        <Route path="/facilities" element={<PlaceholderPage title="Pool & Hotel Facilities" owner="Member 6 & Member 1" />} />
+        <Route path="/dining" element={<DiningPage />} />
+        <Route path="/facilities" element={<FacilitiesPage />} />
         <Route path="/offers" element={<PlaceholderPage title="Promotional Offers" owner="Member 8" />} />
 
         {/* Auth Routes (Member 2) */}
