@@ -31,8 +31,8 @@ router.get('/health', async (req, res, next) => {
 // router.use('/feedback', require('./feedback.routes'));
 // router.use('/complaints', require('./complaint.routes'));
 //
-// Member 3 — Room Information & Management:
-// router.use('/rooms', require('./room.routes'));
+//Member 3 — Room Information & Management:
+router.use('/rooms', require('./room.routes'));
 //
 // Member 4 — Room Booking & Payment Management:
 // router.use('/room-bookings', require('./roomBooking.routes'));
