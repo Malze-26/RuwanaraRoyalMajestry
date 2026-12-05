@@ -42,7 +42,7 @@ function validateOfferPayload(body = {}, { partial = false } = {}) {
   if (has('bannerImageUrl')) {
     const v = str(body.bannerImageUrl);
     if (!v) out.bannerImageUrl = null;
-    else if (!/^https?:\/\/\S+$/i.test(v) || v.length > 500) errors.push('bannerImageUrl must be a valid http(s) URL');
+    else if (!/^(https?:\/\/|\/(?!\/))\S+$/i.test(v) || v.length > 500) errors.push('bannerImageUrl must be an http(s) URL or a site path like /assets/...');
     else out.bannerImageUrl = v;
   }
   if (!partial || has('discountType')) {

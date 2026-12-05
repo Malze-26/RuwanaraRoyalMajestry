@@ -10,3 +10,13 @@ export function timeAgo(date) {
   if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
   return new Date(date).toLocaleDateString('en-GB');
 }
+
+/** Whole days left until the offer ends (0 = last day). */
+export const daysLeft = (validTo) => Math.max(0, Math.ceil((new Date(validTo).getTime() - Date.now()) / 86400000));
+
+export const TARGET = {
+  ALL: { label: 'All services', cta: 'Explore the hotel', to: '/rooms' },
+  ROOMS: { label: 'Rooms & Stays', cta: 'Book a room', to: '/rooms' },
+  HALLS: { label: 'Halls & Events', cta: 'Reserve a hall', to: '/halls' },
+  DINING: { label: 'Dining', cta: 'View dining', to: '/dining' },
+};
