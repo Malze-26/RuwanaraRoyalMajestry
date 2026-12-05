@@ -7,6 +7,9 @@ import PlaceholderPage from '../components/common/PlaceholderPage';
 import HomePage from '../pages/public/HomePage';
 import RoomsPage from '../pages/public/RoomsPage';
 import RoomManagementPage from '../pages/staff/RoomManagementPage';
+import OffersPage from '../pages/public/OffersPage';
+import NotificationsPage from '../pages/customer/NotificationsPage';
+import ManageOffersPage from '../pages/staff/ManageOffersPage';
 
 /**
 - Central Route Registry (Owned by Member 9).
@@ -26,7 +29,7 @@ export default function AppRoutes() {
         <Route path="/halls/:id" element={<PlaceholderPage title="Hall Details, Packages & Reservation Form" owner="Member 5" />} />
         <Route path="/dining" element={<PlaceholderPage title="Restaurant & Bar" owner="Member 6" />} />
         <Route path="/facilities" element={<PlaceholderPage title="Pool & Hotel Facilities" owner="Member 6 & Member 1" />} />
-        <Route path="/offers" element={<PlaceholderPage title="Promotional Offers" owner="Member 8" />} />
+        <Route path="/offers" element={<OffersPage />} />
 
         {/* Auth Routes (Member 2) */}
         <Route path="/login" element={<PlaceholderPage title="Login" owner="Member 2" />} />
@@ -42,7 +45,7 @@ export default function AppRoutes() {
           <Route path="room-bookings" element={<PlaceholderPage title="My Room Bookings" owner="Member 4 & Member 2" />} />
           <Route path="hall-reservations" element={<PlaceholderPage title="My Hall Reservations" owner="Member 5" />} />
           <Route path="payments" element={<PlaceholderPage title="My Payment History" owner="Member 4" />} />
-          <Route path="notifications" element={<PlaceholderPage title="Notifications" owner="Member 8" />} />
+          <Route path="notifications" element={<NotificationsPage />} />
           <Route path="feedback" element={<PlaceholderPage title="Feedback & Enquiries" owner="Member 2" />} />
         </Route>
       </Route>
@@ -57,7 +60,7 @@ export default function AppRoutes() {
           <Route path="halls" element={<PlaceholderPage title="Manage Halls, Packages & Services" owner="Member 5" />} />
           <Route path="hall-reservations" element={<PlaceholderPage title="Manage Hall Reservations" owner="Member 5" />} />
           <Route path="menus" element={<PlaceholderPage title="Manage Menus & Facilities" owner="Member 6" />} />
-          <Route path="offers" element={<PlaceholderPage title="Manage Offers & Marketing" owner="Member 8" />} />
+          <Route path="offers" element={<ManageOffersPage />} />
           <Route path="enquiries" element={<PlaceholderPage title="Manage Enquiries, Feedback & Complaints" owner="Member 2" />} />
           <Route path="reports" element={<PlaceholderPage title="Business Reports" owner="Member 7" />} />
           <Route path="team" element={<PlaceholderPage title="Manage Staff & Roles" owner="Member 7 (Admin)" />} />
