@@ -11,6 +11,7 @@ const {
   PAYMENT_STATUS,
 } = require('../constants');
 const { calculateHallEstimateDecimal } = require('./hall.service');
+const { packageFitsEventType } = require('../validators/hallReservation.validator');
 
 const RESERVATION_INCLUDE = {
   hall: {
@@ -116,6 +117,38 @@ async function createHallReservation(user, payload) {
     throw new AppError('Only registered customer profiles can submit hall reservations.', 403);
   }
 
+  return createReservationRecord({
+    customerId: user.customer.id,
+    customerUserId: user.id,
+    actorUserId: user.id,
+    payload,
+  });
+}
+
+// Staff create the reservation for a customer after their hall visit.
+async function createReservationFromVisit(staffUser, visitId, payload) {
+  const visit = await prisma.hallVisit.findUnique({
+    where: { id: visitId },
+    include: { customer: { select: { id: true, userId: true } } },
+  });
+  if (!visit) {
+    throw new AppError('Hall visit not found.', 404);
+  }
+  if (!['CONFIRMED', 'VISITED'].includes(visit.status)) {
+    throw new AppError(`A reservation can only be created from a CONFIRMED or VISITED visit (this one is ${visit.status}).`, 400);
+  }
+
+  return createReservationRecord({
+    customerId: visit.customer.id,
+    customerUserId: visit.customer.userId,
+    actorUserId: staffUser.id,
+    payload: { ...payload, hallId: visit.hallId },
+    createdByStaff: true,
+    visitReference: visit.visitReference,
+  });
+}
+
+async function createReservationRecord({ customerId, customerUserId, actorUserId, payload, createdByStaff = false, visitReference = null }) {
   const hall = await prisma.hall.findUnique({ where: { id: payload.hallId } });
   if (!hall || !hall.isActive) {
     throw new AppError('Selected hall is not available.', 404);
@@ -135,6 +168,9 @@ async function createHallReservation(user, payload) {
     });
     if (!selectedPackage) {
       throw new AppError('Selected package is invalid or inactive for this hall.', 400);
+    }
+    if (!packageFitsEventType(selectedPackage.name, payload.eventType)) {
+      throw new AppError(`${selectedPackage.name} does not suit a ${payload.eventType} event. Pick a matching package or venue only.`, 400);
     }
   }
 
@@ -171,7 +207,7 @@ async function createHallReservation(user, payload) {
   const created = await prisma.hallReservation.create({
     data: {
       reservationReference: generateReservationReference(payload.eventDate),
-      customerId: user.customer.id,
+      customerId,
       hallId: hall.id,
       packageId: selectedPackage ? selectedPackage.id : null,
       eventType: payload.eventType,
@@ -184,7 +220,7 @@ async function createHallReservation(user, payload) {
       specialRequests: payload.specialRequests,
       status: HALL_RESERVATION_STATUS.PENDING,
       statusUpdatedAt: new Date(),
-      statusUpdatedById: user.id,
+      statusUpdatedById: actorUserId,
       ...(selectedServices.length > 0
         ? { services: { connect: selectedServices.map((s) => ({ id: s.id })) } }
         : {}),
@@ -192,10 +228,13 @@ async function createHallReservation(user, payload) {
     include: RESERVATION_INCLUDE,
   });
 
+  const eventDay = payload.eventDate.toISOString().slice(0, 10);
   await safeNotify({
-    userId: user.id,
-    title: 'Hall Reservation Request Received',
-    message: `Your ${created.eventType} reservation request (${created.reservationReference}) for ${hall.name} on ${payload.eventDate.toISOString().slice(0, 10)} has been received and is pending staff confirmation.`,
+    userId: customerUserId,
+    title: createdByStaff ? 'Hall Reservation Created' : 'Hall Reservation Request Received',
+    message: createdByStaff
+      ? `Following your hall visit${visitReference ? ` (${visitReference})` : ''}, our staff created your ${created.eventType} reservation (${created.reservationReference}) for ${hall.name} on ${eventDay}. We will send your quotation and deposit details soon.`
+      : `Your ${created.eventType} reservation request (${created.reservationReference}) for ${hall.name} on ${eventDay} has been received and is pending staff confirmation.`,
     type: NOTIFICATION_TYPES.HALL_RESERVATION,
     referenceId: created.id,
     referenceType: 'HallReservation',
@@ -281,6 +320,10 @@ async function submitCustomerChangeRequest(user, reservationId, updates) {
         throw new AppError('Selected package is invalid for this hall.', 400);
       }
     }
+  }
+  const nextEventType = updates.eventType !== undefined ? updates.eventType : existing.eventType;
+  if (nextPackage && !packageFitsEventType(nextPackage.name, nextEventType)) {
+    throw new AppError(`${nextPackage.name} does not suit a ${nextEventType} event.`, 400);
   }
 
   let nextServices = existing.services;
@@ -447,6 +490,9 @@ async function updateStaffQuotation(staffUser, reservationId, payload) {
       });
       if (!nextPackage) {
         throw new AppError('Package does not belong to this reservation hall.', 400);
+      }
+      if (!packageFitsEventType(nextPackage.name, existing.eventType)) {
+        throw new AppError(`${nextPackage.name} does not suit a ${existing.eventType} event.`, 400);
       }
     }
   }
@@ -769,6 +815,7 @@ async function recordHallDeposit(staffUser, reservationId, payload) {
 module.exports = {
   summarizeReservationPayments,
   createHallReservation,
+  createReservationFromVisit,
   listMyHallReservations,
   submitCustomerChangeRequest,
   cancelCustomerHallReservation,

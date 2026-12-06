@@ -95,15 +95,15 @@ export default function MyHallReservationsPage() {
         <div>
           <h1 className="text-xl font-bold text-stone-900">My Hall Reservations</h1>
           <p className="mt-0.5 text-sm text-stone-600">
-            Track your wedding, banquet, and conference requests, quotation totals, and payment
-            balances.
+            Track your hall visits, your wedding, banquet, and conference reservations, quotation
+            totals, and payment balances.
           </p>
         </div>
         <Link
           to="/halls"
           className="rounded-md bg-royal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-royal-800"
         >
-          New Hall Reservation
+          Book a Hall Visit
         </Link>
       </div>
 
@@ -132,7 +132,8 @@ export default function MyHallReservationsPage() {
           <Calendar className="mx-auto h-10 w-10 text-stone-400" />
           <h2 className="mt-3 text-base font-semibold text-stone-900">No Hall Reservations Yet</h2>
           <p className="mt-1 text-sm text-stone-600">
-            Explore our event halls to submit your first wedding or conference reservation request.
+            Book a visit to see a hall first. After your visit, our events team creates your
+            reservation and it will show here.
           </p>
         </div>
       ) : (

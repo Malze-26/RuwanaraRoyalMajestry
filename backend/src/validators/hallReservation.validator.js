@@ -30,6 +30,26 @@ function parseServiceIdList(raw) {
   return [...unique];
 }
 
+// Packages have no category column, so the group comes from the package name.
+function packageGroup(name) {
+  if (/wedding|homecoming|poruwa/i.test(name || '')) return 'WEDDING';
+  if (/corporate|conference|business|meeting|seminar/i.test(name || '')) return 'CORPORATE';
+  return 'ANY';
+}
+
+function eventGroup(eventType) {
+  if (/wedding|homecoming/i.test(eventType || '')) return 'WEDDING';
+  if (/corporate|conference/i.test(eventType || '')) return 'CORPORATE';
+  return 'ANY';
+}
+
+/** Wedding events get wedding packages, conferences get corporate ones; other events can use any. */
+function packageFitsEventType(packageName, eventType) {
+  const pkg = packageGroup(packageName);
+  const event = eventGroup(eventType);
+  return pkg === 'ANY' || event === 'ANY' || pkg === event;
+}
+
 function validateEventType(raw) {
   const clean = typeof raw === 'string' ? raw.trim() : '';
   if (!clean || clean.length > 100) {
@@ -236,6 +256,7 @@ function validateRecordDeposit(body) {
 
 module.exports = {
   ALLOWED_EVENT_TYPES,
+  packageFitsEventType,
   validateCreateHallReservation,
   validateChangeRequest,
   validateStaffListQuery,

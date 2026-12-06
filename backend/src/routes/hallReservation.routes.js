@@ -38,6 +38,12 @@ router.get(
   authorize(ROLES.STAFF, ROLES.ADMIN), requirePermission('manageReservations'),
   hallReservationController.getAllReservations
 );
+router.post(
+  '/from-visit/:visitId',
+  authenticate,
+  authorize(ROLES.STAFF, ROLES.ADMIN), requirePermission('manageReservations'),
+  hallReservationController.createReservationFromVisit
+);
 router.patch(
   '/:id/quotation',
   authenticate,
