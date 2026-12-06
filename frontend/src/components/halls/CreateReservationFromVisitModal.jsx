@@ -1,6 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, CheckCircle2, Clock } from 'lucide-react';
-import { colomboDateIso, formatLkr, formatTimeOnly, hallApi, hallVisitApi } from '../../api/hallApi';
+import {
+  colomboDateIso,
+  formatLkr,
+  formatTimeOnly,
+  hallApi,
+  hallVisitApi,
+  packageFitsEventType,
+} from '../../api/hallApi';
 import TimeSelect from './TimeSelect';
 
 const EVENT_TYPES = ['Wedding', 'Homecoming', 'Corporate Conference', 'Private Event', 'Banquet'];
@@ -43,6 +50,19 @@ export default function CreateReservationFromVisitModal({ visit, onClose, onCrea
       })
       .catch((err) => setLoadError(err.response?.data?.message || 'Could not load hall details.'));
   }, [visit.hallId]);
+
+  const matchingPackages = useMemo(
+    () =>
+      (hall?.packages || []).filter((p) => p.isActive !== false && packageFitsEventType(p.name, eventType)),
+    [hall, eventType]
+  );
+
+  // Changing the event type drops a package that no longer fits.
+  useEffect(() => {
+    if (packageId && !matchingPackages.some((p) => String(p.id) === String(packageId))) {
+      setPackageId('');
+    }
+  }, [matchingPackages, packageId]);
 
   const estimate = useMemo(() => {
     if (!hall) return 0;
@@ -260,14 +280,13 @@ export default function CreateReservationFromVisitModal({ visit, onClose, onCrea
             className="mt-1 w-full rounded border border-stone-300 px-3 py-1.5 text-sm"
           >
             <option value="">Venue only ({hall ? formatLkr(hall.basePrice) : '...'})</option>
-            {(hall?.packages || [])
-              .filter((p) => p.isActive !== false)
-              .map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name} ({formatLkr(p.price)})
-                </option>
-              ))}
+            {matchingPackages.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name} ({formatLkr(p.price)})
+              </option>
+            ))}
           </select>
+          <p className="mt-1 text-[11px] text-stone-500">Showing packages that suit a {eventType} event.</p>
         </div>
 
         {services.length > 0 && (

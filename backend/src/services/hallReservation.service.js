@@ -11,6 +11,7 @@ const {
   PAYMENT_STATUS,
 } = require('../constants');
 const { calculateHallEstimateDecimal } = require('./hall.service');
+const { packageFitsEventType } = require('../validators/hallReservation.validator');
 
 const RESERVATION_INCLUDE = {
   hall: {
@@ -168,6 +169,9 @@ async function createReservationRecord({ customerId, customerUserId, actorUserId
     if (!selectedPackage) {
       throw new AppError('Selected package is invalid or inactive for this hall.', 400);
     }
+    if (!packageFitsEventType(selectedPackage.name, payload.eventType)) {
+      throw new AppError(`${selectedPackage.name} does not suit a ${payload.eventType} event. Pick a matching package or venue only.`, 400);
+    }
   }
 
   let selectedServices = [];
@@ -316,6 +320,10 @@ async function submitCustomerChangeRequest(user, reservationId, updates) {
         throw new AppError('Selected package is invalid for this hall.', 400);
       }
     }
+  }
+  const nextEventType = updates.eventType !== undefined ? updates.eventType : existing.eventType;
+  if (nextPackage && !packageFitsEventType(nextPackage.name, nextEventType)) {
+    throw new AppError(`${nextPackage.name} does not suit a ${nextEventType} event.`, 400);
   }
 
   let nextServices = existing.services;
@@ -482,6 +490,9 @@ async function updateStaffQuotation(staffUser, reservationId, payload) {
       });
       if (!nextPackage) {
         throw new AppError('Package does not belong to this reservation hall.', 400);
+      }
+      if (!packageFitsEventType(nextPackage.name, existing.eventType)) {
+        throw new AppError(`${nextPackage.name} does not suit a ${existing.eventType} event.`, 400);
       }
     }
   }

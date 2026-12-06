@@ -200,6 +200,25 @@ export const hallVisitApi = {
     axiosClient.post(`/hall-reservations/from-visit/${visitId}`, payload),
 };
 
+// Same rule as the backend: packages are grouped by name, wedding events get wedding packages, etc.
+function packageGroup(name) {
+  if (/wedding|homecoming|poruwa/i.test(name || '')) return 'WEDDING';
+  if (/corporate|conference|business|meeting|seminar/i.test(name || '')) return 'CORPORATE';
+  return 'ANY';
+}
+
+function eventGroup(eventType) {
+  if (/wedding|homecoming/i.test(eventType || '')) return 'WEDDING';
+  if (/corporate|conference/i.test(eventType || '')) return 'CORPORATE';
+  return 'ANY';
+}
+
+export function packageFitsEventType(packageName, eventType) {
+  const pkg = packageGroup(packageName);
+  const event = eventGroup(eventType);
+  return pkg === 'ANY' || event === 'ANY' || pkg === event;
+}
+
 export const HALL_VISIT_STATUS_STYLES = {
   REQUESTED: 'bg-amber-100 text-amber-800 border-amber-200',
   CONFIRMED: 'bg-emerald-100 text-emerald-800 border-emerald-200',
