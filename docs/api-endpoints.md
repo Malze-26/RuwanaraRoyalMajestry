@@ -24,10 +24,16 @@ Errors should return consistent HTTP status codes (`400`, `401`, `403`, `404`, `
 | :--- | :--- | :--- | :--- |
 | `POST` | `/auth/register` | Public | Register new customer account |
 | `POST` | `/auth/login` | Public | Login (customer or staff) and return JWT |
+| `POST` | `/auth/logout` | Public | Logout confirmation |
 | `POST` | `/auth/forgot-password` | Public | Request password reset email |
 | `POST` | `/auth/reset-password` | Public | Reset password with token |
+| `POST` | `/auth/change-password` | Authenticated | Change password with current password |
 | `GET` | `/auth/me` | Authenticated | Get current authenticated user profile |
+| `GET` | `/customers/profile` | Customer | Get own customer profile |
 | `PATCH` | `/customers/profile` | Customer | Update own profile & email opt-in |
+| `GET` | `/customers/dashboard` | Customer | Get unified bookings, reservations, payments & counts |
+| `GET` | `/customers` | Staff (`manageEnquiries`) | Search & list registered customers (CRM) |
+| `GET` | `/customers/:id` | Staff (`manageEnquiries`) | View customer CRM profile & history |
 
 ## 2. Public Hotel Content (`/api/v1/public` or domain routes)
 
@@ -65,8 +71,12 @@ Errors should return consistent HTTP status codes (`400`, `401`, `403`, `404`, `
 | `GET` | `/payments` | Staff | View recorded payments (optionally filter by booking/reservation) |
 | `POST` | `/payments` | Staff | Record a deposit/partial/full payment against one reservation |
 | `GET` | `/notifications` | Authenticated | List own notifications & mark as read |
+| `GET` | `/enquiries/my` | Customer | List own submitted enquiries and staff replies |
 | `POST` | `/feedback` | Customer | Submit feedback/review |
+| `GET` | `/feedback/my` | Customer | List own submitted feedback |
+| `GET` | `/feedback/public` | Public | List published guest feedback |
 | `POST` | `/complaints` | Customer | Submit complaint |
+| `GET` | `/complaints/my` | Customer | List own complaints and resolution notes |
 
 ## 4. Staff & Admin Dashboard (`/api/v1/staff/...` or role-guarded routes)
 
@@ -82,7 +92,8 @@ Errors should return consistent HTTP status codes (`400`, `401`, `403`, `404`, `
 | `PATCH` | `/hall-reservations/:id/reject` | Staff | Reject reservation with reason & notify customer |
 | `POST/PATCH/DELETE` | `/rooms`, `/halls`, `/menus`, `/facilities`, `/offers` | Staff / Admin | Manage hotel catalog and content |
 | `POST` | `/payments` | Staff | Record deposit/payment & update balance |
-| `GET` | `/enquiries`, `/complaints`, `/feedback` | Staff | Review and respond to customer communications |
+| `GET` | `/enquiries`, `/complaints`, `/feedback` | Staff | Review and filter customer communications |
+| `PATCH` | `/enquiries/:id/respond`, `/feedback/:id/moderation`, `/complaints/:id` | Staff | Reply to enquiries, publish/feature feedback, and resolve complaints |
 | `GET` | `/reports/summary` | Staff / Admin | Generate basic occupancy, booking, and revenue reports |
 | `GET/POST/PATCH` | `/staff`, `/roles` | Admin | Manage staff users, roles, and permissions |
 

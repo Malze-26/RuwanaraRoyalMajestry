@@ -34,6 +34,7 @@ export const hallApi = {
   confirmReservation: (id) => axiosClient.patch(`/hall-reservations/${id}/confirm`),
   rejectReservation: (id, rejectionReason) =>
     axiosClient.patch(`/hall-reservations/${id}/reject`, { rejectionReason }),
+  completeReservation: (id) => axiosClient.patch(`/hall-reservations/${id}/complete`),
   recordDeposit: (id, payload) => axiosClient.post(`/hall-reservations/${id}/deposits`, payload),
 };
 
@@ -68,38 +69,61 @@ export const HALL_STATUS_STYLES = {
   COMPLETED: 'bg-sky-100 text-sky-800 border-sky-200',
 };
 
+// `hall` says which banquet hall a photo was taken in ('king' / 'queen'); null = shared hotel photo.
+// The photos show two different rooms. Assumed (confirm with the hotel): the carpeted crystal-chandelier
+// ballroom is King's Court and the wood-floor hall with ring chandeliers is Queen's Court.
 export const HALL_GALLERY_PHOTOS = [
   {
-    url: '/assets/halls/kings-court.jpg',
-    label: "King's Court Stage & Ring Chandeliers",
-    caption: 'Bridal settee dais, LED ring chandeliers, and gold Chiavari banquet seating',
+    url: '/assets/halls/ceremony-decor.jpg',
+    hall: 'king',
+    label: "King's Court Kandyan Welcome",
+    caption: 'Wes dancers welcoming the couple inside the crystal-chandelier ballroom',
+  },
+  {
+    url: '/assets/halls/buffet-setup.jpg',
+    hall: 'king',
+    label: "King's Court Buffet Counter",
+    caption: 'Curated Sri Lankan and international buffet dining presentation',
   },
   {
     url: '/assets/halls/queens-court.jpg',
+    hall: 'queen',
     label: "Queen's Court Reception Layout",
     caption: 'Round banquet tables with gold-draped linens and floral hoop installations',
   },
   {
-    url: '/assets/halls/ceremony-decor.jpg',
-    label: 'Traditional Kandyan Welcoming',
-    caption: 'Ves dancers welcoming couples inside the crystal-chandelier ballroom',
+    url: '/assets/halls/kings-court.jpg',
+    hall: 'queen',
+    label: "Queen's Court Bridal Dais",
+    caption: 'Bridal settee dais, LED ring chandeliers, and gold Chiavari banquet seating',
   },
   {
     url: '/assets/halls/banquet-dining.jpg',
-    label: 'Table Setting & Centerpieces',
+    hall: 'queen',
+    label: "Queen's Court Table Setting",
     caption: 'Formal glassware, floral ring centerpieces, and ambient hall lighting',
   },
   {
-    url: '/assets/halls/buffet-setup.jpg',
-    label: 'Grand Banquet Buffet Counter',
-    caption: 'Curated Sri Lankan and international buffet dining presentation',
-  },
-  {
     url: '/assets/halls/hotel-facade.jpg',
+    hall: null,
     label: 'Ruwanara Royal Majesty Exterior',
     caption: 'Illuminated colonnaded main entrance on Negombo Road, Dampelessa, Narammala',
   },
 ];
+
+function hallPhotoKey(hall) {
+  const name = String(hall?.name || '').toLowerCase();
+  if (name.includes('king')) return 'king';
+  if (name.includes('queen')) return 'queen';
+  return null;
+}
+
+/** Photos for one hall's detail page: its own photos plus shared hotel photos, never another hall's. */
+export function getHallGalleryPhotos(hall) {
+  const key = hallPhotoKey(hall);
+  if (!key) return HALL_GALLERY_PHOTOS;
+  return HALL_GALLERY_PHOTOS.filter((photo) => photo.hall === key || photo.hall === null);
+}
 
 // grand-ballroom.jpg (seed default) is the same main-ballroom photograph as ceremony-decor.jpg.
 const SAME_PHOTO_AS = {
@@ -119,7 +143,7 @@ export function formatHallType(type) {
 export function getHallImageUrl(hall) {
   if (hall?.imageUrl) return hall.imageUrl;
   const name = String(hall?.name || '').toLowerCase();
-  if (name.includes('king')) return '/assets/halls/kings-court.jpg';
+  if (name.includes('king')) return '/assets/halls/ceremony-decor.jpg';
   if (name.includes('queen')) return '/assets/halls/queens-court.jpg';
   if (hall?.type === 'WEDDING') return '/assets/halls/grand-ballroom.jpg';
   return '/assets/halls/queens-court.jpg';

@@ -121,6 +121,19 @@ async function rejectReservation(req, res, next) {
   }
 }
 
+async function completeReservation(req, res, next) {
+  try {
+    const id = parsePositiveInt(req.params.id, 'reservationId');
+    const reservation = await hallReservationService.completeHallReservation(req.user, id);
+    return sendSuccess(res, {
+      message: 'Hall reservation marked as completed.',
+      data: { reservation },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 async function addDeposit(req, res, next) {
   try {
     const id = parsePositiveInt(req.params.id, 'reservationId');
@@ -145,5 +158,6 @@ module.exports = {
   updateQuotation,
   confirmReservation,
   rejectReservation,
+  completeReservation,
   addDeposit,
 };

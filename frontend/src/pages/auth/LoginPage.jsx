@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Lock, LogIn, Mail } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { authApi } from '../../api/authApi';
 import { extractApiError } from '../../api/reportApi';
 import { useAuth } from '../../hooks/useAuth';
@@ -49,9 +49,11 @@ export default function LoginPage() {
     <div className="mx-auto flex min-h-[70vh] max-w-md items-center px-4 py-12">
       <div className="w-full rounded-2xl border border-stone-200 bg-white p-8 shadow-sm">
         <div className="text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-royal-50 text-royal-700">
-            <LogIn className="h-6 w-6" />
-          </div>
+          <img
+            src="/assets/logo.png"
+            alt="Ruwanara Royal Majesty logo"
+            className="mx-auto h-16 w-16 rounded-full object-cover shadow-md ring-2 ring-[#C5A46D]/60"
+          />
           <h1 className="mt-4 text-2xl font-bold text-stone-900">Sign In</h1>
           <p className="mt-1 text-sm text-stone-500">
             Ruwanara Royal Majesty — Customer, Staff &amp; Admin Portal

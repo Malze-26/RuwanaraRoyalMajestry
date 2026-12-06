@@ -13,8 +13,8 @@ import {
   formatHallType,
   formatLkr,
   formatTimeOnly,
+  getHallGalleryPhotos,
   getHallImageUrl,
-  HALL_GALLERY_PHOTOS,
   hallApi,
   isSamePhoto,
 } from '../../api/hallApi';
@@ -91,11 +91,11 @@ export default function HallDetailsPage() {
   }, [hall, selectedPackageId]);
 
   const galleryImages = useMemo(() => {
-    if (!hall) return HALL_GALLERY_PHOTOS;
+    if (!hall) return [];
     const primaryUrl = getHallImageUrl(hall);
     const merged = [
       { url: primaryUrl, label: hall.name },
-      ...HALL_GALLERY_PHOTOS.filter((item) => !isSamePhoto(item.url, primaryUrl)),
+      ...getHallGalleryPhotos(hall).filter((item) => !isSamePhoto(item.url, primaryUrl)),
     ];
     return merged;
   }, [hall]);

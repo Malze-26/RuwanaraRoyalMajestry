@@ -48,17 +48,24 @@ export default function StaffLayout() {
 
   const navContent = (
     <>
-      <div className="flex items-center justify-between border-b border-stone-800 px-5 py-4">
-        <div>
-          <Link to="/" className="block text-base font-bold text-white">
-            Ruwanara Royal Majesty
-          </Link>
-          <p className="mt-0.5 text-xs text-stone-400">Staff &amp; Admin Dashboard</p>
-        </div>
+      <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
+        <Link to="/" className="flex items-center gap-2.5">
+          <img
+            src="/assets/logo.png"
+            alt="Ruwanara Royal Majesty logo"
+            className="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-[#C5A46D]/60"
+          />
+          <div>
+            <span className="block text-sm font-bold leading-tight text-[#F7F4ED]">
+              Ruwanara Royal Majesty
+            </span>
+            <p className="mt-0.5 text-[11px] text-[#C5A46D]">Staff &amp; Admin Dashboard</p>
+          </div>
+        </Link>
         <button
           type="button"
           onClick={() => setSidebarOpen(false)}
-          className="rounded p-1 text-stone-400 hover:bg-stone-800 hover:text-white lg:hidden"
+          className="rounded p-1 text-[#F7F4ED]/70 hover:bg-[#0E2F29] hover:text-white lg:hidden"
           aria-label="Close sidebar"
         >
           <X className="h-5 w-5" />
@@ -75,10 +82,10 @@ export default function StaffLayout() {
               end={Boolean(item.end)}
               onClick={() => setSidebarOpen(false)}
               className={({ isActive }) =>
-                `flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition ${
+                `flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition ${
                   isActive
-                    ? 'bg-royal-700 text-white'
-                    : 'text-stone-300 hover:bg-stone-800 hover:text-white'
+                    ? 'bg-[#C5A46D] font-semibold text-[#123D35] shadow-sm'
+                    : 'text-[#F7F4ED]/80 hover:bg-[#0E2F29] hover:text-white'
                 }`
               }
             >
@@ -92,9 +99,9 @@ export default function StaffLayout() {
   );
 
   return (
-    <div className="flex min-h-screen bg-stone-100">
+    <div className="flex min-h-screen bg-[#F7F4ED] text-[#26332F]">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-stone-200 bg-stone-900 text-stone-200 lg:flex">
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-[#0E2F29] bg-[#123D35] text-[#F7F4ED] lg:flex">
         {navContent}
       </aside>
 
@@ -102,33 +109,33 @@ export default function StaffLayout() {
       {sidebarOpen && (
         <div className="fixed inset-0 z-40 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-black/50"
+            className="fixed inset-0 bg-[#0E2F29]/60"
             onClick={() => setSidebarOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative z-50 flex w-64 flex-col bg-stone-900 text-stone-200 shadow-xl">
+          <aside className="relative z-50 flex w-64 flex-col bg-[#123D35] text-[#F7F4ED] shadow-xl">
             {navContent}
           </aside>
         </div>
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 bg-white px-4 py-3 sm:px-6">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8E2D6] bg-white px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="rounded-md border border-stone-300 p-1.5 text-stone-700 hover:bg-stone-100 lg:hidden"
+              className="rounded-lg border border-[#E8E2D6] p-1.5 text-[#123D35] hover:bg-[#F7F4ED] lg:hidden"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
             </button>
             <div className="flex items-center gap-2 text-sm">
-              <span className="rounded-full bg-stone-900 px-2.5 py-0.5 text-xs font-semibold text-white">
+              <span className="rounded-full border border-[#C5A46D]/60 bg-[#123D35] px-2.5 py-0.5 text-xs font-semibold text-[#F7F4ED]">
                 {user?.role?.name || 'STAFF'}
               </span>
               {user?.staff?.position && (
-                <span className="hidden text-stone-500 sm:inline">
+                <span className="hidden text-[#26332F]/70 sm:inline">
                   {user.staff.position} · {user.staff.department}
                 </span>
               )}
@@ -137,15 +144,15 @@ export default function StaffLayout() {
 
           <div className="flex items-center gap-4 text-sm">
             <div className="text-right">
-              <p className="font-medium text-stone-900">{staffName}</p>
-              <p className="hidden text-xs text-stone-500 sm:block">{user?.email}</p>
+              <p className="font-semibold text-[#123D35]">{staffName}</p>
+              <p className="hidden text-xs text-[#26332F]/65 sm:block">{user?.email}</p>
             </div>
             <button
               type="button"
               onClick={logout}
-              className="inline-flex items-center gap-1.5 rounded-md border border-stone-300 px-3 py-1.5 text-stone-700 transition hover:bg-stone-100"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8E2D6] bg-[#F7F4ED] px-3 py-1.5 font-medium text-[#26332F] transition hover:border-[#C5A46D] hover:bg-white"
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-4 w-4 text-[#123D35]" />
               <span>Logout</span>
             </button>
           </div>

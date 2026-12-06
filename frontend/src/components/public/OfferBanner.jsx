@@ -29,16 +29,16 @@ export default function OfferBanner() {
           <img src={o.bannerImageUrl} alt={o.title} className="h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-stone-900/90 via-stone-900/40 to-transparent" />
           <div className="absolute bottom-8 left-6 right-6 max-w-xl text-white md:left-16">
-            <span className="rounded-full bg-royal-600 px-3 py-1 text-xs font-bold">{discountLabel(o)}</span>
+            <span className="rounded-full bg-[#C5A46D] px-3 py-1 text-xs font-bold text-[#123D35]">{discountLabel(o)}</span>
             <h2 className="mt-3 text-3xl font-bold md:text-4xl">{o.title}</h2>
-            <Link to="/offers" className="mt-4 inline-block rounded-md bg-royal-600 px-5 py-2 text-sm font-semibold hover:bg-royal-700">View offer</Link>
+            <Link to="/offers" className="mt-4 inline-block rounded-xl bg-[#C5A46D] px-5 py-2 text-sm font-semibold text-[#123D35] hover:bg-[#d4b782]">View offer</Link>
           </div>
         </div>
       ))}
       {slides.length > 1 && (
         <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2">
           {slides.map((o, idx) => (
-            <button key={o.id} type="button" onClick={() => setI(idx)} aria-label={`Slide ${idx + 1}`} className={`h-2 rounded-full transition-all ${idx === i ? 'w-6 bg-royal-600' : 'w-2 bg-white/60'}`} />
+            <button key={o.id} type="button" onClick={() => setI(idx)} aria-label={`Slide ${idx + 1}`} className={`h-2 rounded-full transition-all ${idx === i ? 'w-6 bg-[#C5A46D]' : 'w-2 bg-white/60'}`} />
           ))}
         </div>
       )}

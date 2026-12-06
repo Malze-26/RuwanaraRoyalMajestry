@@ -27,12 +27,12 @@ router.get('/health', async (req, res, next) => {
 // Member 1 - Public Website & Hotel Information:
 router.use('/public', require('./public.routes'));
 //
-// Member 2 — Customer Accounts & CRM (minimal /auth mounted for login/me):
+// Member 2 — Customer Accounts & CRM:
 router.use('/auth', require('./auth.routes'));
-// router.use('/customers', require('./customer.routes'));
-// router.use('/enquiries', require('./enquiry.routes'));
-// router.use('/feedback', require('./feedback.routes'));
-// router.use('/complaints', require('./complaint.routes'));
+router.use('/customers', require('./customer.routes'));
+router.use('/enquiries', require('./enquiry.routes'));
+router.use('/feedback', require('./feedback.routes'));
+router.use('/complaints', require('./complaint.routes'));
 //
 //Member 3 — Room Information & Management:
 router.use('/rooms', require('./room.routes'));

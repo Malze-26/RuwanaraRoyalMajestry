@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, DollarSign, FileText, Search, X } from 'lucide-react';
+import { Check, CheckCheck, DollarSign, FileText, Search, X } from 'lucide-react';
 import {
   formatDateOnly,
   formatLkr,
@@ -44,6 +44,11 @@ export default function ManageHallReservationsPage() {
     notes: '',
   });
 
+  const now = new Date();
+  const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
+    now.getDate()
+  ).padStart(2, '0')}`;
+
   async function loadData() {
     setLoading(true);
     setError('');
@@ -82,6 +87,18 @@ export default function ManageHallReservationsPage() {
       setError(
         err.response?.data?.message || 'Could not confirm reservation due to a scheduling conflict.'
       );
+    }
+  }
+
+  async function handleComplete(item) {
+    setError('');
+    setNotice('');
+    try {
+      await hallApi.completeReservation(item.id);
+      setNotice(`Reservation ${item.reservationReference} marked as completed.`);
+      await loadData();
+    } catch (err) {
+      setError(err.response?.data?.message || 'Could not mark the reservation as completed.');
     }
   }
 
@@ -135,14 +152,23 @@ export default function ManageHallReservationsPage() {
     if (!depositModal) return;
     setError('');
     try {
-      await hallApi.recordDeposit(depositModal.id, {
+      const res = await hallApi.recordDeposit(depositModal.id, {
         amount: Number(depositForm.amount),
         paymentType: depositForm.paymentType,
         paymentMethod: depositForm.paymentMethod,
         referenceNo: depositForm.referenceNo,
         notes: depositForm.notes,
       });
-      setNotice(`Deposit recorded for ${depositModal.reservationReference}.`);
+      const result = res.data?.data || {};
+      if (result.warning) {
+        setError(result.warning);
+      } else if (result.autoConfirmed) {
+        setNotice(
+          `Deposit recorded. ${depositModal.reservationReference} is now CONFIRMED and the date is locked.`
+        );
+      } else {
+        setNotice(`Deposit recorded for ${depositModal.reservationReference}.`);
+      }
       setDepositModal(null);
       setDepositForm({
         amount: '',
@@ -330,6 +356,17 @@ export default function ManageHallReservationsPage() {
                           </button>
                         </>
                       )}
+
+                      {item.status === 'CONFIRMED' &&
+                        String(item.eventDate).slice(0, 10) <= todayIso && (
+                          <button
+                            type="button"
+                            onClick={() => handleComplete(item)}
+                            className="inline-flex items-center gap-1 rounded bg-sky-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-sky-800"
+                          >
+                            <CheckCheck className="h-3.5 w-3.5" /> Complete
+                          </button>
+                        )}
 
                       {item.status !== 'REJECTED' && item.status !== 'CANCELLED' && (
                         <>

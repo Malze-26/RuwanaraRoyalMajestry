@@ -18,6 +18,29 @@ export default function HallsPage() {
   const [minCapacity, setMinCapacity] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [availableTypes, setAvailableTypes] = useState([]);
+
+  // Only offer type filters that have at least one active hall, so a filter never shows an empty list.
+  useEffect(() => {
+    let active = true;
+    hallApi
+      .getHalls({})
+      .then((res) => {
+        if (!active) return;
+        const allHalls = res.data?.data?.halls || [];
+        setAvailableTypes([...new Set(allHalls.map((hall) => hall.type))]);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // The API also returns MULTI_PURPOSE halls for every type filter, so one of those keeps every button useful.
+  const hasMultiPurpose = availableTypes.includes('MULTI_PURPOSE');
+  const visibleTypes = HALL_TYPES.filter(
+    (type) => type === 'ALL' || hasMultiPurpose || availableTypes.includes(type),
+  );
 
   useEffect(() => {
     let active = true;
@@ -60,7 +83,7 @@ export default function HallsPage() {
         />
         <div className="absolute inset-0 bg-gradient-to-r from-stone-950/90 via-stone-900/80 to-stone-900/65" />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
-          <p className="text-xs font-semibold uppercase tracking-widest text-royal-100">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#C5A46D]">
             Weddings, Banquets &amp; Corporate Conferences
           </p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
@@ -77,7 +100,7 @@ export default function HallsPage() {
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
         <div className="flex flex-col justify-between gap-4 rounded-lg border border-stone-200 bg-white p-4 sm:flex-row sm:items-center">
           <div className="flex flex-wrap gap-2">
-            {HALL_TYPES.map((type) => (
+            {visibleTypes.map((type) => (
               <button
                 key={type}
                 type="button"

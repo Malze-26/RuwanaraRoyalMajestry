@@ -16,14 +16,14 @@ function Featured({ offer }) {
       <div className="relative grid gap-6 p-8 md:grid-cols-2 md:p-14">
         <div className="text-white">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="rounded-full bg-royal-600 px-3 py-1 text-xs font-bold uppercase tracking-widest">Featured offer</span>
+            <span className="rounded-full bg-[#C5A46D] px-3 py-1 text-xs font-bold uppercase tracking-widest text-[#123D35]">Featured offer</span>
             <EndsBadge validTo={offer.validTo} />
           </div>
           <h2 className="mt-5 text-3xl font-extrabold leading-tight md:text-5xl">{offer.title}</h2>
           <p className="mt-4 max-w-lg text-base leading-relaxed text-stone-200">{offer.description}</p>
-          <p className="mt-5 text-5xl font-black text-royal-100">{discountLabel(offer)}</p>
+          <p className="mt-5 text-5xl font-black text-[#C5A46D]">{discountLabel(offer)}</p>
           <div className="mt-6 flex flex-wrap items-center gap-4">
-            <Link to={t.to} className="rounded-lg bg-royal-600 px-6 py-3 text-sm font-semibold text-white hover:bg-royal-700">{t.cta}</Link>
+            <Link to={t.to} className="rounded-xl bg-[#C5A46D] px-6 py-3 text-sm font-semibold text-[#123D35] hover:bg-[#d4b782]">{t.cta}</Link>
             {offer.promoCode && <CopyCode code={offer.promoCode} dark />}
           </div>
           <p className="mt-4 text-xs text-stone-300">Valid {fmtDate(offer.validFrom)} – {fmtDate(offer.validTo)}</p>
@@ -55,7 +55,7 @@ export default function OffersPage() {
         <img src="/assets/halls/hotel-facade.jpg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" />
         <div className="absolute inset-0 bg-gradient-to-b from-stone-900/40 to-stone-900" />
         <div className="relative mx-auto max-w-3xl px-4">
-          <p className="text-sm font-semibold uppercase tracking-[0.3em] text-royal-100">Ruwanara Royal Majesty</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.3em] text-[#C5A46D]">Ruwanara Royal Majesty</p>
           <h1 className="mt-3 text-4xl font-extrabold md:text-6xl">Celebrate Every Season</h1>
           <p className="mt-4 text-lg text-stone-300">Christmas, Avurudu, weddings, batch parties and more – exclusive Sri Lankan celebration offers for your stay, your event and your table.</p>
         </div>
