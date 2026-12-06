@@ -628,25 +628,72 @@ async function recordHallDeposit(staffUser, reservationId, payload) {
     throw new AppError(`Cannot record payments for a ${reservation.status} reservation.`, 400);
   }
 
-  const payment = await prisma.payment.create({
-    data: {
-      customerId: reservation.customerId,
-      hallReservationId: reservation.id,
-      amount: payload.amount,
-      paymentType: payload.paymentType,
-      paymentMethod: payload.paymentMethod,
-      paymentStatus: PAYMENT_STATUS.COMPLETED,
-      referenceNo: payload.referenceNo,
-      notes: payload.notes,
-      recordedById: staffUser.id,
-      paidAt: new Date(),
-    },
+  // A deposit on a PENDING (pencil note) request locks the date: the reservation is confirmed
+  // in the same transaction unless another confirmed booking already overlaps it.
+  const { payment, autoConfirmed, conflict } = await prisma.$transaction(async (tx) => {
+    const created = await tx.payment.create({
+      data: {
+        customerId: reservation.customerId,
+        hallReservationId: reservation.id,
+        amount: payload.amount,
+        paymentType: payload.paymentType,
+        paymentMethod: payload.paymentMethod,
+        paymentStatus: PAYMENT_STATUS.COMPLETED,
+        referenceNo: payload.referenceNo,
+        notes: payload.notes,
+        recordedById: staffUser.id,
+        paidAt: new Date(),
+      },
+    });
+
+    if (reservation.status !== HALL_RESERVATION_STATUS.PENDING) {
+      return { payment: created, autoConfirmed: false, conflict: null };
+    }
+
+    await tx.$queryRaw`SELECT "id" FROM "Halls" WHERE "id" = ${reservation.hallId} FOR UPDATE`;
+
+    const overlaps = await findOverlappingConfirmed(tx, {
+      hallId: reservation.hallId,
+      eventDate: reservation.eventDate,
+      startTime: reservation.startTime,
+      endTime: reservation.endTime,
+      excludeId: reservation.id,
+    });
+
+    if (overlaps.length > 0) {
+      return { payment: created, autoConfirmed: false, conflict: overlaps[0] };
+    }
+
+    // Conditional update so a reservation cancelled or rejected meanwhile is not confirmed.
+    const { count } = await tx.hallReservation.updateMany({
+      where: { id: reservation.id, status: HALL_RESERVATION_STATUS.PENDING },
+      data: {
+        status: HALL_RESERVATION_STATUS.CONFIRMED,
+        rejectionReason: null,
+        statusUpdatedAt: new Date(),
+        statusUpdatedById: staffUser.id,
+      },
+    });
+
+    return { payment: created, autoConfirmed: count === 1, conflict: null };
   });
 
   const refreshed = await prisma.hallReservation.findUnique({
     where: { id: reservationId },
     include: RESERVATION_INCLUDE,
   });
+
+  if (autoConfirmed) {
+    await safeNotify({
+      userId: reservation.customer.userId,
+      title: 'Hall Reservation Confirmed',
+      message: `Your ${refreshed.eventType} reservation (${refreshed.reservationReference}) at ${refreshed.hall.name} on ${refreshed.eventDate.toISOString().slice(0, 10)} is now CONFIRMED after your advance payment.`,
+      type: NOTIFICATION_TYPES.HALL_RESERVATION,
+      referenceId: refreshed.id,
+      referenceType: 'HallReservation',
+      sendEmailNotification: true,
+    });
+  }
 
   await safeNotify({
     userId: reservation.customer.userId,
@@ -661,6 +708,10 @@ async function recordHallDeposit(staffUser, reservationId, payload) {
   return {
     payment,
     reservation: summarizeReservationPayments(refreshed),
+    autoConfirmed,
+    warning: conflict
+      ? `Deposit saved, but ${reservation.hall.name} already has a confirmed reservation (${conflict.reservationReference}) overlapping this date and time, so this request stays PENDING.`
+      : null,
   };
 }
 
