@@ -26,6 +26,7 @@ async function seedHotelAndAbout(adminUserId) {
         'https://www.google.com/maps?q=Ruwanara+Royal+Majestry,+Negombo+Road,+Dampelessa,+Narammala,+Sri+Lanka&output=embed',
       checkInTime: '12:00',
       checkOutTime: '11:00',
+      logoUrl: '/assets/logo.png',
       updatedById: adminUserId,
     },
     create: {
@@ -42,6 +43,7 @@ async function seedHotelAndAbout(adminUserId) {
         'https://www.google.com/maps?q=Ruwanara+Royal+Majestry,+Negombo+Road,+Dampelessa,+Narammala,+Sri+Lanka&output=embed',
       checkInTime: '12:00',
       checkOutTime: '11:00',
+      logoUrl: '/assets/logo.png',
       updatedById: adminUserId,
     },
   });

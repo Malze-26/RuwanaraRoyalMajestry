@@ -48,14 +48,20 @@ export default function StaffLayout() {
 
   const navContent = (
     <>
-      <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-        <div>
-          <Link to="/" className="flex items-center gap-2 text-base font-bold text-[#F7F4ED]">
-            <span className="h-2 w-2 rounded-full bg-[#C5A46D]" aria-hidden="true" />
-            <span>Ruwanara Royal Majesty</span>
-          </Link>
-          <p className="mt-0.5 text-xs text-[#C5A46D]">Staff &amp; Admin Dashboard</p>
-        </div>
+      <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
+        <Link to="/" className="flex items-center gap-2.5">
+          <img
+            src="/assets/logo.png"
+            alt="Ruwanara Royal Majesty logo"
+            className="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-[#C5A46D]/60"
+          />
+          <div>
+            <span className="block text-sm font-bold leading-tight text-[#F7F4ED]">
+              Ruwanara Royal Majesty
+            </span>
+            <p className="mt-0.5 text-[11px] text-[#C5A46D]">Staff &amp; Admin Dashboard</p>
+          </div>
+        </Link>
         <button
           type="button"
           onClick={() => setSidebarOpen(false)}

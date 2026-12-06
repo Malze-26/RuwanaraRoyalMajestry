@@ -38,10 +38,12 @@ export default function PublicHeader({ hotelInfo }) {
     return (
         <header className="sticky top-0 z-40 border-b border-hotel-beige bg-white/95 backdrop-blur">
             <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-                <Link to="/" className="flex items-center gap-2">
-                    {hotelInfo?.logoUrl && (
-                        <img src={hotelInfo.logoUrl} alt={`${hotelName} logo`} className="h-9 w-auto" />
-                    )}
+                <Link to="/" className="flex items-center gap-2.5">
+                    <img
+                        src={hotelInfo?.logoUrl || '/assets/logo.png'}
+                        alt={`${hotelName} logo`}
+                        className="h-10 w-10 rounded-full object-cover shadow-sm"
+                    />
                     <span className="font-display text-lg font-semibold tracking-wide text-hotel-emerald">
                         {hotelName}
                     </span>

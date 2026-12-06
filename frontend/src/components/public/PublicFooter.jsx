@@ -27,7 +27,14 @@ export default function PublicFooter({ hotelInfo, socialLinks }) {
         <footer className="bg-hotel-emerald text-white/80">
             <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-3">
                 <div>
-                    <h3 className="font-display text-xl font-semibold text-white">{hotelName}</h3>
+                    <Link to="/" className="inline-flex items-center gap-3">
+                        <img
+                            src={hotelInfo?.logoUrl || '/assets/logo.png'}
+                            alt={`${hotelName} logo`}
+                            className="h-12 w-12 rounded-full object-cover ring-2 ring-hotel-gold/50"
+                        />
+                        <h3 className="font-display text-xl font-semibold text-white">{hotelName}</h3>
+                    </Link>
                     {hotelInfo?.tagline && <p className="mt-3 text-sm">{hotelInfo.tagline}</p>}
 
                     {socialLinks.length > 0 && (
