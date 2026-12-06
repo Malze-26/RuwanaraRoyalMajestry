@@ -19,6 +19,7 @@ import {
   isSamePhoto,
 } from '../../api/hallApi';
 import { useAuth } from '../../hooks/useAuth';
+import HallVisitBooking from '../../components/halls/HallVisitBooking';
 
 const EVENT_TYPES = ['Wedding', 'Homecoming', 'Corporate Conference', 'Private Event', 'Banquet'];
 
@@ -400,7 +401,10 @@ export default function HallDetailsPage() {
 
           {/* Right Column: Availability Checker + Reservation Form */}
           <div className="space-y-6">
+            <HallVisitBooking hall={hall} />
+
             <div className="rounded-lg border border-stone-200 bg-white p-6 shadow-sm">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-stone-500">Step 2</p>
               <h2 className="text-lg font-bold text-stone-900">Request Hall Reservation</h2>
               <p className="mt-1 text-xs text-stone-600">
                 All new requests start as <strong>PENDING</strong> until confirmed by hotel staff.
@@ -554,8 +558,7 @@ export default function HallDetailsPage() {
                           <ul className="mt-1 space-y-0.5">
                             {availabilityResult.conflictingSlots.map((c) => (
                               <li key={c.id}>
-                                Booked: {formatTimeOnly(c.startTime)} - {formatTimeOnly(c.endTime)} (
-                                {c.eventType})
+                                Already booked: {formatTimeOnly(c.startTime)} - {formatTimeOnly(c.endTime)}
                               </li>
                             ))}
                           </ul>

@@ -8,10 +8,39 @@ import {
   HALL_STATUS_STYLES,
   hallApi,
 } from '../../api/hallApi';
+import StaffHallVisitsPanel from '../../components/halls/StaffHallVisitsPanel';
 
 const STATUS_OPTIONS = ['ALL', 'PENDING', 'CONFIRMED', 'REJECTED', 'CANCELLED', 'COMPLETED'];
 
+const PAGE_TABS = [
+  { id: 'reservations', label: 'Reservations' },
+  { id: 'visits', label: 'Hall Visits' },
+];
+
 export default function ManageHallReservationsPage() {
+  const [tab, setTab] = useState('reservations');
+  return (
+    <div className="space-y-5">
+      <div className="inline-flex rounded-lg border border-stone-200 bg-white p-1">
+        {PAGE_TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setTab(t.id)}
+            className={`rounded-md px-4 py-1.5 text-sm font-semibold transition ${
+              tab === t.id ? 'bg-royal-700 text-white' : 'text-stone-600 hover:bg-stone-100'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      {tab === 'visits' ? <StaffHallVisitsPanel /> : <HallReservationsPanel />}
+    </div>
+  );
+}
+
+function HallReservationsPanel() {
   const [reservations, setReservations] = useState([]);
   const [halls, setHalls] = useState([]);
   const [statusFilter, setStatusFilter] = useState('ALL');

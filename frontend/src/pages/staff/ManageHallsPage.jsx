@@ -324,7 +324,7 @@ export default function ManageHallsPage() {
                         : 'border-stone-200 bg-stone-50 text-stone-600 hover:bg-stone-100'
                     }`}
                   >
-                    {preset.label.split(' ').slice(0, 2).join(' ')}
+                    {preset.label}
                   </button>
                 ))}
               </div>

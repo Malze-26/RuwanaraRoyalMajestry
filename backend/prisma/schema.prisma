@@ -50,6 +50,15 @@ enum HallReservationStatus {
   COMPLETED
 }
 
+// Member 5: a customer books a time slot to visit and see a hall before reserving it.
+enum HallVisitStatus {
+  REQUESTED
+  CONFIRMED
+  VISITED
+  CANCELLED
+  NO_SHOW
+}
+
 enum RestaurantType {
   RESTAURANT
   BAR
@@ -171,6 +180,7 @@ model User {
   notifications           Notification[]
   decidedRoomBookings     RoomBooking[]        @relation("RoomBookingDecidedBy")
   decidedHallReservations HallReservation[]    @relation("HallReservationDecidedBy")
+  handledHallVisits       HallVisit[]          @relation("HallVisitHandledBy")
   roomAssignmentsMade     RoomAssignment[]     @relation("RoomAssignedBy")
   roomStatusAudits        RoomStatusAuditLog[] @relation("RoomStatusChangedBy")
   paymentsRecorded        Payment[]            @relation("PaymentRecordedBy")
@@ -203,6 +213,7 @@ model Customer {
   user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   roomBookings     RoomBooking[]
   hallReservations HallReservation[]
+  hallVisits       HallVisit[]
   payments         Payment[]
   enquiries        Enquiry[]
   feedbacks        Feedback[]
@@ -362,6 +373,7 @@ model Hall {
 
   packages     HallPackage[]
   reservations HallReservation[]
+  visits       HallVisit[]
 
   @@map("Halls")
 }
@@ -433,6 +445,33 @@ model HallReservation {
   @@index([customerId, status])
   @@index([hallId, status, eventDate, startTime, endTime])
   @@map("HallReservations")
+}
+
+// Member 5: hall viewing appointment booked before a reservation.
+model HallVisit {
+  id              Int             @id @default(autoincrement())
+  visitReference  String          @unique @db.VarChar(30)
+  customerId      Int
+  hallId          Int
+  visitDate       DateTime        @db.Date
+  startTime       DateTime        @db.Time(0)
+  endTime         DateTime        @db.Time(0)
+  contactPhone    String?         @db.VarChar(30)
+  customerNote    String?         @db.Text
+  staffNote       String?         @db.Text
+  status          HallVisitStatus @default(REQUESTED)
+  statusUpdatedAt DateTime?
+  handledById     Int?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  customer  Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  hall      Hall     @relation(fields: [hallId], references: [id], onDelete: Restrict)
+  handledBy User?    @relation("HallVisitHandledBy", fields: [handledById], references: [id], onDelete: SetNull)
+
+  @@index([customerId, status])
+  @@index([hallId, visitDate, status])
+  @@map("HallVisits")
 }
 
 // ============================================================================
