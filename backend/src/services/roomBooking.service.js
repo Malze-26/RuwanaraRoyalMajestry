@@ -4,20 +4,62 @@ const prisma = require('../config/db');
 const { AppError } = require('../utils/apiResponse');
 const { ACTIVE_ROOM_BLOCKING_STATUSES } = require('../constants');
 const { notifyUser } = require('./notification.service');
+const { validatePromoCode } = require('./offer.service');
+
+// Keep SQL enum filter to baseline RoomStatus values so queries work even before optional enum migrations;
+// JS checks also guard against 'OUT_OF_SERVICE' if present on a room record.
+const SQL_NON_BOOKABLE_ROOM_STATUSES = ['MAINTENANCE', 'INACTIVE'];
+const NON_BOOKABLE_ROOM_STATUSES = ['MAINTENANCE', 'INACTIVE', 'OUT_OF_SERVICE'];
 
 const BOOKING_INCLUDE = {
   room: {
-    select: { id: true, roomNumber: true, title: true, category: true, pricePerNight: true },
+    select: {
+      id: true,
+      roomNumber: true,
+      title: true,
+      category: true,
+      capacity: true,
+      bedType: true,
+      pricePerNight: true,
+      status: true,
+      images: {
+        orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }, { id: 'asc' }],
+        take: 1,
+        select: { imageUrl: true, caption: true },
+      },
+    },
   },
   customer: {
     select: {
       id: true,
       firstName: true,
       lastName: true,
+      phone: true,
+      country: true,
       user: { select: { id: true, email: true } },
     },
   },
-  assignment: true,
+  offer: {
+    select: {
+      id: true,
+      title: true,
+      promoCode: true,
+      discountType: true,
+      discountValue: true,
+    },
+  },
+  statusUpdatedBy: {
+    select: {
+      id: true,
+      email: true,
+      staff: { select: { firstName: true, lastName: true } },
+    },
+  },
+  assignment: {
+    include: {
+      room: { select: { id: true, roomNumber: true, title: true } },
+    },
+  },
   payments: { orderBy: { paidAt: 'desc' } },
 };
 
@@ -26,7 +68,74 @@ function bookingReference() {
 }
 
 function nightCount(checkInDate, checkOutDate) {
-  return (checkOutDate.getTime() - checkInDate.getTime()) / 86400000;
+  return Math.max(1, Math.round((checkOutDate.getTime() - checkInDate.getTime()) / 86400000));
+}
+
+function sumNetPaid(payments = []) {
+  let paid = new Prisma.Decimal(0);
+  for (const item of payments) {
+    if (item.paymentStatus !== 'COMPLETED') continue;
+    const amt = new Prisma.Decimal(item.amount || 0);
+    paid = item.paymentType === 'REFUND' ? paid.minus(amt) : paid.plus(amt);
+  }
+  return paid.isNegative() ? new Prisma.Decimal(0) : paid;
+}
+
+function enrichBooking(booking) {
+  const nights = nightCount(new Date(booking.checkInDate), new Date(booking.checkOutDate));
+  const total = new Prisma.Decimal(booking.totalPrice || 0);
+  const paid = sumNetPaid(booking.payments);
+  const rawBalance = total.minus(paid);
+  const remaining = rawBalance.isNegative() ? new Prisma.Decimal(0) : rawBalance;
+
+  let paymentSummaryStatus = 'UNPAID';
+  if (['CANCELLED', 'REJECTED'].includes(booking.status)) {
+    paymentSummaryStatus = paid.greaterThan(0) ? 'REFUND_REVIEW' : 'CANCELLED';
+  } else if (remaining.equals(0) && total.greaterThan(0)) {
+    paymentSummaryStatus = 'PAID';
+  } else if (paid.greaterThan(0)) {
+    const hasDepositOnly = (booking.payments || []).every(
+      (p) => p.paymentStatus !== 'COMPLETED' || p.paymentType === 'DEPOSIT'
+    );
+    paymentSummaryStatus = hasDepositOnly ? 'DEPOSIT_PAID' : 'PARTIALLY_PAID';
+  }
+
+  return {
+    ...booking,
+    nights,
+    paidAmount: paid.toFixed(2),
+    remainingBalance: remaining.toFixed(2),
+    paymentSummaryStatus,
+  };
+}
+
+async function resolveBookingPricing(pricePerNight, checkInDate, checkOutDate, promoCode) {
+  const nights = nightCount(checkInDate, checkOutDate);
+  const subtotal = new Prisma.Decimal(pricePerNight).mul(nights);
+
+  if (!promoCode) {
+    return {
+      nights,
+      subtotal,
+      offerId: null,
+      discountAmount: new Prisma.Decimal(0),
+      totalPrice: subtotal,
+    };
+  }
+
+  const promo = await validatePromoCode({
+    code: promoCode,
+    service: 'ROOMS',
+    amount: subtotal.toFixed(2),
+  });
+
+  return {
+    nights,
+    subtotal,
+    offerId: promo.offer.id,
+    discountAmount: new Prisma.Decimal(promo.discountAmount),
+    totalPrice: new Prisma.Decimal(promo.finalAmount),
+  };
 }
 
 async function findBlockingBooking(client, { roomId, checkInDate, checkOutDate, excludeId }) {
@@ -38,21 +147,136 @@ async function findBlockingBooking(client, { roomId, checkInDate, checkOutDate, 
       checkOutDate: { gt: checkInDate },
       ...(excludeId ? { id: { not: excludeId } } : {}),
     },
-    select: { id: true },
+    select: { id: true, checkInDate: true, checkOutDate: true, status: true },
   });
   return conflict;
 }
 
+async function findAvailableRooms({ checkInDate, checkOutDate, guestCount, category }) {
+  const nights = nightCount(checkInDate, checkOutDate);
+  const rooms = (
+    await prisma.room.findMany({
+      where: {
+        isActive: true,
+        status: { notIn: SQL_NON_BOOKABLE_ROOM_STATUSES },
+        ...(guestCount ? { capacity: { gte: guestCount } } : {}),
+        ...(category ? { category: { equals: category, mode: 'insensitive' } } : {}),
+      },
+      include: {
+        images: {
+          orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }, { id: 'asc' }],
+        },
+      },
+      orderBy: [{ pricePerNight: 'asc' }, { roomNumber: 'asc' }],
+    })
+  ).filter((r) => !NON_BOOKABLE_ROOM_STATUSES.includes(r.status));
+
+  if (!rooms.length) {
+    return { checkInDate: checkInDate.toISOString().slice(0, 10), checkOutDate: checkOutDate.toISOString().slice(0, 10), nights, rooms: [] };
+  }
+
+  const roomIds = rooms.map((r) => r.id);
+  const overlapping = await prisma.roomBooking.findMany({
+    where: {
+      roomId: { in: roomIds },
+      status: { in: [...ACTIVE_ROOM_BLOCKING_STATUSES, 'PENDING'] },
+      checkInDate: { lt: checkOutDate },
+      checkOutDate: { gt: checkInDate },
+    },
+    select: { roomId: true, status: true },
+  });
+
+  const blockedIds = new Set();
+  const pendingCountByRoom = new Map();
+  for (const row of overlapping) {
+    if (ACTIVE_ROOM_BLOCKING_STATUSES.includes(row.status)) {
+      blockedIds.add(row.roomId);
+    } else if (row.status === 'PENDING') {
+      pendingCountByRoom.set(row.roomId, (pendingCountByRoom.get(row.roomId) || 0) + 1);
+    }
+  }
+
+  const availableRooms = rooms
+    .filter((room) => !blockedIds.has(room.id))
+    .map((room) => ({
+      ...room,
+      nights,
+      estimatedTotal: new Prisma.Decimal(room.pricePerNight).mul(nights).toFixed(2),
+      pendingRequestsCount: pendingCountByRoom.get(room.id) || 0,
+    }));
+
+  return {
+    checkInDate: checkInDate.toISOString().slice(0, 10),
+    checkOutDate: checkOutDate.toISOString().slice(0, 10),
+    nights,
+    rooms: availableRooms,
+  };
+}
+
+async function checkRoomAvailability({ roomId, checkInDate, checkOutDate }) {
+  const room = await prisma.room.findUnique({
+    where: { id: roomId },
+    include: {
+      images: { orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }, { id: 'asc' }] },
+    },
+  });
+  if (!room || !room.isActive) {
+    throw new AppError('Room was not found.', 404);
+  }
+
+  const nights = nightCount(checkInDate, checkOutDate);
+  const estimatedTotal = new Prisma.Decimal(room.pricePerNight).mul(nights).toFixed(2);
+  const roomInactive = NON_BOOKABLE_ROOM_STATUSES.includes(room.status);
+
+  const overlapping = await prisma.roomBooking.findMany({
+    where: {
+      roomId,
+      status: { in: [...ACTIVE_ROOM_BLOCKING_STATUSES, 'PENDING'] },
+      checkInDate: { lt: checkOutDate },
+      checkOutDate: { gt: checkInDate },
+    },
+    select: { id: true, checkInDate: true, checkOutDate: true, status: true },
+    orderBy: { checkInDate: 'asc' },
+  });
+
+  const conflicts = overlapping.filter((b) => ACTIVE_ROOM_BLOCKING_STATUSES.includes(b.status));
+  const pendingRequestsCount = overlapping.filter((b) => b.status === 'PENDING').length;
+
+  let unavailableReason = null;
+  if (roomInactive) {
+    unavailableReason = `Room is currently marked as ${room.status.replaceAll('_', ' ')}.`;
+  } else if (conflicts.length > 0) {
+    unavailableReason = 'Room already has a confirmed or checked-in reservation overlapping these dates.';
+  }
+
+  return {
+    available: !roomInactive && conflicts.length === 0,
+    unavailableReason,
+    room,
+    checkInDate: checkInDate.toISOString().slice(0, 10),
+    checkOutDate: checkOutDate.toISOString().slice(0, 10),
+    nights,
+    pricePerNight: new Prisma.Decimal(room.pricePerNight).toFixed(2),
+    estimatedTotal,
+    conflictingDates: conflicts.map((c) => ({
+      checkInDate: c.checkInDate.toISOString().slice(0, 10),
+      checkOutDate: c.checkOutDate.toISOString().slice(0, 10),
+      status: c.status,
+    })),
+    pendingRequestsCount,
+  };
+}
+
 async function createRoomBooking(customerId, input) {
   const room = await prisma.room.findFirst({
-    where: { id: input.roomId, isActive: true, status: { notIn: ['MAINTENANCE', 'INACTIVE'] } },
-    select: { id: true, capacity: true, pricePerNight: true },
+    where: { id: input.roomId, isActive: true, status: { notIn: SQL_NON_BOOKABLE_ROOM_STATUSES } },
+    select: { id: true, capacity: true, pricePerNight: true, status: true },
   });
-  if (!room) {
+  if (!room || NON_BOOKABLE_ROOM_STATUSES.includes(room.status)) {
     throw new AppError('The selected room is unavailable.', 404);
   }
   if (input.guestCount > room.capacity) {
-    throw new AppError('guestCount exceeds the room capacity.', 400);
+    throw new AppError(`guestCount exceeds the room capacity (${room.capacity} guests max).`, 400);
   }
 
   const conflict = await findBlockingBooking(prisma, {
@@ -64,18 +288,25 @@ async function createRoomBooking(customerId, input) {
     throw new AppError('The room is not available for the selected dates.', 409);
   }
 
-  const totalPrice = new Prisma.Decimal(room.pricePerNight).mul(nightCount(input.checkInDate, input.checkOutDate));
+  const pricing = await resolveBookingPricing(
+    room.pricePerNight,
+    input.checkInDate,
+    input.checkOutDate,
+    input.promoCode
+  );
+
   const booking = await prisma.roomBooking.create({
     data: {
       bookingReference: bookingReference(),
       customerId,
       roomId: room.id,
+      offerId: pricing.offerId,
       checkInDate: input.checkInDate,
       checkOutDate: input.checkOutDate,
       guestCount: input.guestCount,
       pricePerNight: room.pricePerNight,
-      discountAmount: new Prisma.Decimal(0),
-      totalPrice,
+      discountAmount: pricing.discountAmount,
+      totalPrice: pricing.totalPrice,
       specialRequests: input.specialRequests,
     },
     include: BOOKING_INCLUDE,
@@ -90,28 +321,43 @@ async function createRoomBooking(customerId, input) {
     referenceType: 'RoomBooking',
     sendEmailNotification: true,
   });
-  return booking;
+  return enrichBooking(booking);
 }
 
 async function listCustomerBookings(customerId) {
-  return prisma.roomBooking.findMany({
+  const bookings = await prisma.roomBooking.findMany({
     where: { customerId },
     include: BOOKING_INCLUDE,
     orderBy: { createdAt: 'desc' },
   });
+  return bookings.map(enrichBooking);
 }
 
-async function listStaffBookings({ status, from, to }) {
-  return prisma.roomBooking.findMany({
+async function listStaffBookings({ status, from, to, search }) {
+  const trimmedSearch = typeof search === 'string' ? search.trim() : '';
+  const bookings = await prisma.roomBooking.findMany({
     where: {
       ...(status ? { status } : {}),
       ...(from || to
         ? { checkInDate: { ...(from ? { gte: from } : {}), ...(to ? { lte: to } : {}) } }
         : {}),
+      ...(trimmedSearch
+        ? {
+            OR: [
+              { bookingReference: { contains: trimmedSearch, mode: 'insensitive' } },
+              { room: { roomNumber: { contains: trimmedSearch, mode: 'insensitive' } } },
+              { room: { title: { contains: trimmedSearch, mode: 'insensitive' } } },
+              { customer: { firstName: { contains: trimmedSearch, mode: 'insensitive' } } },
+              { customer: { lastName: { contains: trimmedSearch, mode: 'insensitive' } } },
+              { customer: { user: { email: { contains: trimmedSearch, mode: 'insensitive' } } } },
+            ],
+          }
+        : {}),
     },
     include: BOOKING_INCLUDE,
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
   });
+  return bookings.map(enrichBooking);
 }
 
 async function confirmRoomBooking(id, staffUserId) {
@@ -136,7 +382,7 @@ async function confirmRoomBooking(id, staffUserId) {
       where: { id: current.roomId },
       select: { isActive: true, status: true },
     });
-    if (!room || !room.isActive || ['MAINTENANCE', 'INACTIVE'].includes(room.status)) {
+    if (!room || !room.isActive || NON_BOOKABLE_ROOM_STATUSES.includes(room.status)) {
       throw new AppError('The selected room is not available for booking.', 409);
     }
     const conflict = await findBlockingBooking(tx, {
@@ -172,7 +418,7 @@ async function confirmRoomBooking(id, staffUserId) {
     referenceType: 'RoomBooking',
     sendEmailNotification: true,
   });
-  return booking;
+  return enrichBooking(booking);
 }
 
 async function rejectRoomBooking(id, staffUserId, reason) {
@@ -200,21 +446,48 @@ async function rejectRoomBooking(id, staffUserId, reason) {
     referenceType: 'RoomBooking',
     sendEmailNotification: true,
   });
-  return updated;
+  return enrichBooking(updated);
 }
 
 async function updatePendingRoomBooking(id, customerId, userId, input) {
-  const updated = await prisma.$transaction(async (tx) => {
-    const existing = await tx.roomBooking.findFirst({
-      where: { id, customerId },
-      select: { id: true, roomId: true, status: true },
-    });
-    if (!existing) throw new AppError('Room booking was not found.', 404);
-    if (existing.status !== 'PENDING') {
-      throw new AppError('Only pending bookings can be changed directly; confirmed-booking changes require staff review.', 409);
-    }
+  const existingMeta = await prisma.roomBooking.findFirst({
+    where: { id, customerId },
+    select: {
+      id: true,
+      roomId: true,
+      status: true,
+      offer: { select: { promoCode: true } },
+    },
+  });
+  if (!existingMeta) throw new AppError('Room booking was not found.', 404);
+  if (existingMeta.status !== 'PENDING') {
+    throw new AppError('Only pending bookings can be changed directly; confirmed-booking changes require staff review.', 409);
+  }
+  if (input.roomId !== existingMeta.roomId) {
+    throw new AppError('A pending booking cannot be moved to a different room.', 400);
+  }
 
-    await tx.$queryRaw`SELECT "id" FROM "Rooms" WHERE "id" = ${existing.roomId} FOR UPDATE`;
+  const roomForPricing = await prisma.room.findUnique({
+    where: { id: existingMeta.roomId },
+    select: { capacity: true, pricePerNight: true, isActive: true, status: true },
+  });
+  if (!roomForPricing || !roomForPricing.isActive || NON_BOOKABLE_ROOM_STATUSES.includes(roomForPricing.status)) {
+    throw new AppError('The selected room is unavailable.', 409);
+  }
+  if (input.guestCount > roomForPricing.capacity) {
+    throw new AppError(`guestCount exceeds the room capacity (${roomForPricing.capacity} guests max).`, 400);
+  }
+
+  const effectivePromo = input.promoCode !== undefined ? input.promoCode : existingMeta.offer?.promoCode || null;
+  const pricing = await resolveBookingPricing(
+    roomForPricing.pricePerNight,
+    input.checkInDate,
+    input.checkOutDate,
+    effectivePromo
+  );
+
+  const updated = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "Rooms" WHERE "id" = ${existingMeta.roomId} FOR UPDATE`;
     const current = await tx.roomBooking.findFirst({
       where: { id, customerId },
       select: { id: true, roomId: true, status: true },
@@ -222,20 +495,7 @@ async function updatePendingRoomBooking(id, customerId, userId, input) {
     if (!current || current.status !== 'PENDING') {
       throw new AppError('Only pending bookings can be changed directly; confirmed-booking changes require staff review.', 409);
     }
-    if (input.roomId !== current.roomId) {
-      throw new AppError('A pending booking cannot be moved to a different room.', 400);
-    }
 
-    const room = await tx.room.findUnique({
-      where: { id: current.roomId },
-      select: { capacity: true, pricePerNight: true, isActive: true, status: true },
-    });
-    if (!room || !room.isActive || ['MAINTENANCE', 'INACTIVE'].includes(room.status)) {
-      throw new AppError('The selected room is unavailable.', 409);
-    }
-    if (input.guestCount > room.capacity) {
-      throw new AppError('guestCount exceeds the room capacity.', 400);
-    }
     const conflict = await findBlockingBooking(tx, {
       roomId: current.roomId,
       checkInDate: input.checkInDate,
@@ -252,8 +512,10 @@ async function updatePendingRoomBooking(id, customerId, userId, input) {
         checkInDate: input.checkInDate,
         checkOutDate: input.checkOutDate,
         guestCount: input.guestCount,
-        pricePerNight: room.pricePerNight,
-        totalPrice: new Prisma.Decimal(room.pricePerNight).mul(nightCount(input.checkInDate, input.checkOutDate)),
+        offerId: pricing.offerId,
+        pricePerNight: roomForPricing.pricePerNight,
+        discountAmount: pricing.discountAmount,
+        totalPrice: pricing.totalPrice,
         specialRequests: input.specialRequests,
         statusUpdatedAt: new Date(),
         statusUpdatedById: userId,
@@ -272,7 +534,7 @@ async function updatePendingRoomBooking(id, customerId, userId, input) {
     referenceType: 'RoomBooking',
     sendEmailNotification: true,
   });
-  return updated;
+  return enrichBooking(updated);
 }
 
 async function cancelRoomBooking(id, customerId, userId) {
@@ -305,37 +567,115 @@ async function cancelRoomBooking(id, customerId, userId) {
     referenceType: 'RoomBooking',
     sendEmailNotification: true,
   });
-  return updated;
+  return enrichBooking(updated);
+}
+
+async function listAssignableRoomsForBooking(bookingId) {
+  const booking = await prisma.roomBooking.findUnique({
+    where: { id: bookingId },
+    select: { id: true, roomId: true, checkInDate: true, checkOutDate: true, guestCount: true },
+  });
+  if (!booking) throw new AppError('Room booking was not found.', 404);
+
+  const candidateRooms = (
+    await prisma.room.findMany({
+      where: {
+        isActive: true,
+        status: { notIn: SQL_NON_BOOKABLE_ROOM_STATUSES },
+        capacity: { gte: booking.guestCount },
+      },
+      select: { id: true, roomNumber: true, title: true, category: true, capacity: true, status: true },
+      orderBy: [{ roomNumber: 'asc' }],
+    })
+  ).filter((r) => !NON_BOOKABLE_ROOM_STATUSES.includes(r.status));
+
+  const blocking = await prisma.roomBooking.findMany({
+    where: {
+      id: { not: booking.id },
+      roomId: { in: candidateRooms.map((r) => r.id) },
+      status: { in: ACTIVE_ROOM_BLOCKING_STATUSES },
+      checkInDate: { lt: booking.checkOutDate },
+      checkOutDate: { gt: booking.checkInDate },
+    },
+    select: { roomId: true },
+  });
+  const blockedSet = new Set(blocking.map((b) => b.roomId));
+
+  return candidateRooms
+    .filter((room) => !blockedSet.has(room.id))
+    .map((room) => ({ ...room, isBookedRoom: room.id === booking.roomId }));
 }
 
 async function createRoomAssignment(staffUserId, input) {
-  const booking = await prisma.roomBooking.findUnique({
-    where: { id: input.roomBookingId },
-    select: { id: true, roomId: true, status: true },
-  });
-  if (!booking) throw new AppError('Room booking was not found.', 404);
-  if (booking.status !== 'CONFIRMED') {
-    throw new AppError('Only confirmed bookings can be assigned a room.', 409);
-  }
-  if (input.roomId !== undefined && input.roomId !== booking.roomId) {
-    throw new AppError('The assigned room must match the room on the booking.', 400);
-  }
-  return prisma.roomAssignment.create({
-    data: {
-      roomBookingId: booking.id,
-      roomId: booking.roomId,
-      assignedById: staffUserId,
-      notes: input.notes,
-    },
-    include: { roomBooking: { include: BOOKING_INCLUDE }, room: true },
-  });
+  return prisma.$transaction(async (tx) => {
+    const booking = await tx.roomBooking.findUnique({
+      where: { id: input.roomBookingId },
+      select: {
+        id: true,
+        roomId: true,
+        status: true,
+        checkInDate: true,
+        checkOutDate: true,
+        guestCount: true,
+        assignment: { select: { id: true } },
+      },
+    });
+    if (!booking) throw new AppError('Room booking was not found.', 404);
+    if (booking.status !== 'CONFIRMED') {
+      throw new AppError('Only confirmed bookings can be assigned a room.', 409);
+    }
+    if (booking.assignment) {
+      throw new AppError('A room has already been assigned to this booking.', 409);
+    }
+
+    const targetRoomId = input.roomId !== undefined ? input.roomId : booking.roomId;
+    await tx.$queryRaw`SELECT "id" FROM "Rooms" WHERE "id" = ${targetRoomId} FOR UPDATE`;
+
+    const targetRoom = await tx.room.findUnique({
+      where: { id: targetRoomId },
+      select: { id: true, isActive: true, status: true, capacity: true },
+    });
+    if (!targetRoom || !targetRoom.isActive || NON_BOOKABLE_ROOM_STATUSES.includes(targetRoom.status)) {
+      throw new AppError('The selected room is not available for assignment.', 409);
+    }
+    if (targetRoom.capacity < booking.guestCount) {
+      throw new AppError('The selected room capacity is smaller than the booking guest count.', 400);
+    }
+
+    const conflict = await findBlockingBooking(tx, {
+      roomId: targetRoomId,
+      checkInDate: booking.checkInDate,
+      checkOutDate: booking.checkOutDate,
+      excludeId: booking.id,
+    });
+    if (conflict) {
+      throw new AppError('The selected room already has an overlapping confirmed booking.', 409);
+    }
+
+    if (targetRoomId !== booking.roomId) {
+      await tx.roomBooking.update({
+        where: { id: booking.id },
+        data: { roomId: targetRoomId },
+      });
+    }
+
+    return tx.roomAssignment.create({
+      data: {
+        roomBookingId: booking.id,
+        roomId: targetRoomId,
+        assignedById: staffUserId,
+        notes: input.notes,
+      },
+      include: { roomBooking: { include: BOOKING_INCLUDE }, room: true },
+    });
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
 }
 
 async function updateRoomAssignment(id, action, staffUserId) {
   return prisma.$transaction(async (tx) => {
     const assignment = await tx.roomAssignment.findUnique({
       where: { id },
-      include: { roomBooking: true },
+      include: { roomBooking: true, room: { select: { id: true, status: true } } },
     });
     if (!assignment) throw new AppError('Room assignment was not found.', 404);
 
@@ -343,6 +683,9 @@ async function updateRoomAssignment(id, action, staffUserId) {
     if (action === 'check-in') {
       if (assignment.checkedInAt || assignment.checkedOutAt || assignment.roomBooking.status !== 'CONFIRMED') {
         throw new AppError('This assignment cannot be checked in.', 409);
+      }
+      if (NON_BOOKABLE_ROOM_STATUSES.includes(assignment.room?.status)) {
+        throw new AppError(`Room cannot be checked in while status is ${assignment.room.status}.`, 409);
       }
       const changed = await tx.roomAssignment.updateMany({
         where: { id, checkedInAt: null, checkedOutAt: null },
@@ -354,6 +697,19 @@ async function updateRoomAssignment(id, action, staffUserId) {
         data: { status: 'CHECKED_IN', statusUpdatedAt: now, statusUpdatedById: staffUserId },
       });
       if (!bookingChanged.count) throw new AppError('The booking status changed before check-in.', 409);
+
+      if (assignment.room && assignment.room.status !== 'OCCUPIED') {
+        await tx.room.update({ where: { id: assignment.roomId }, data: { status: 'OCCUPIED' } });
+        await tx.roomStatusAuditLog.create({
+          data: {
+            roomId: assignment.roomId,
+            previousStatus: assignment.room.status,
+            newStatus: 'OCCUPIED',
+            reason: `Guest checked in (${assignment.roomBooking.bookingReference})`,
+            changedById: staffUserId,
+          },
+        });
+      }
       return tx.roomAssignment.findUnique({ where: { id } });
     }
 
@@ -370,11 +726,26 @@ async function updateRoomAssignment(id, action, staffUserId) {
       data: { status: 'CHECKED_OUT', statusUpdatedAt: now, statusUpdatedById: staffUserId },
     });
     if (!bookingChanged.count) throw new AppError('The booking status changed before check-out.', 409);
+
+    if (assignment.room && assignment.room.status === 'OCCUPIED') {
+      await tx.room.update({ where: { id: assignment.roomId }, data: { status: 'AVAILABLE' } });
+      await tx.roomStatusAuditLog.create({
+        data: {
+          roomId: assignment.roomId,
+          previousStatus: 'OCCUPIED',
+          newStatus: 'AVAILABLE',
+          reason: `Guest checked out (${assignment.roomBooking.bookingReference})`,
+          changedById: staffUserId,
+        },
+      });
+    }
     return tx.roomAssignment.findUnique({ where: { id } });
   }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
 }
 
 module.exports = {
+  findAvailableRooms,
+  checkRoomAvailability,
   createRoomBooking,
   listCustomerBookings,
   listStaffBookings,
@@ -382,6 +753,7 @@ module.exports = {
   rejectRoomBooking,
   updatePendingRoomBooking,
   cancelRoomBooking,
+  listAssignableRoomsForBooking,
   createRoomAssignment,
   updateRoomAssignment,
 };

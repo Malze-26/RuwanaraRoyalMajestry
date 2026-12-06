@@ -42,7 +42,8 @@ export default function AppRoutes() {
         <Route path="/about" element={<PlaceholderPage title="About Ruwanara Royal Majesty" owner="Member 1" />} />
         <Route path="/contact" element={<PlaceholderPage title="Contact & Google Maps" owner="Member 1" />} />
         <Route path="/rooms" element={<RoomsPage />} />
-        <Route path="/rooms/:id" element={<PlaceholderPage title="Room Details & Booking Form" owner="Member 3 & Member 4" />} />
+        <Route path="/rooms/book" element={<RoomBookingPage />} />
+        <Route path="/rooms/:id" element={<RoomBookingPage />} />
         <Route path="/rooms/:id/book" element={<RoomBookingPage />} />
         <Route path="/halls" element={<HallsPage />} />
         <Route path="/halls/:id" element={<HallDetailsPage />} />

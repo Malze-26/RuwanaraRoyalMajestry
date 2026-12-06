@@ -2,7 +2,7 @@ const { AppError } = require('../utils/apiResponse');
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const PAYMENT_METHODS = ['CASH', 'CARD', 'BANK_TRANSFER', 'ONLINE'];
-const PAYMENT_TYPES = ['DEPOSIT', 'PARTIAL', 'FULL'];
+const PAYMENT_TYPES = ['DEPOSIT', 'PARTIAL', 'FULL', 'REFUND'];
 
 function positiveInteger(value, field) {
   if (typeof value === 'string' && !/^\d+$/.test(value)) {
@@ -26,7 +26,7 @@ function validDate(value, field) {
   return date;
 }
 
-function validateRoomBooking(payload) {
+function validateRoomBooking(payload = {}) {
   const checkInDate = validDate(payload.checkInDate, 'checkInDate');
   const checkOutDate = validDate(payload.checkOutDate, 'checkOutDate');
   const today = new Date();
@@ -41,10 +41,21 @@ function validateRoomBooking(payload) {
 
   if (
     payload.specialRequests !== undefined &&
+    payload.specialRequests !== null &&
     (typeof payload.specialRequests !== 'string' || payload.specialRequests.length > 2000)
   ) {
     throw new AppError('specialRequests must be a string of at most 2000 characters.', 400);
   }
+
+  if (
+    payload.promoCode !== undefined &&
+    payload.promoCode !== null &&
+    (typeof payload.promoCode !== 'string' || payload.promoCode.trim().length > 40)
+  ) {
+    throw new AppError('promoCode must be a string of at most 40 characters.', 400);
+  }
+
+  const promoCode = payload.promoCode?.trim() ? payload.promoCode.trim().toUpperCase() : null;
 
   return {
     roomId: positiveInteger(payload.roomId, 'roomId'),
@@ -52,7 +63,33 @@ function validateRoomBooking(payload) {
     checkOutDate,
     guestCount: positiveInteger(payload.guestCount, 'guestCount'),
     specialRequests: payload.specialRequests?.trim() || null,
+    promoCode,
   };
+}
+
+function validateAvailabilitySearch(query = {}) {
+  const checkInDate = validDate(query.checkInDate, 'checkInDate');
+  const checkOutDate = validDate(query.checkOutDate, 'checkOutDate');
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+
+  if (checkInDate < today) {
+    throw new AppError('checkInDate cannot be in the past.', 400);
+  }
+  if (checkOutDate <= checkInDate) {
+    throw new AppError('checkOutDate must be after checkInDate.', 400);
+  }
+
+  const guestCount =
+    query.guestCount !== undefined && query.guestCount !== ''
+      ? positiveInteger(query.guestCount, 'guestCount')
+      : undefined;
+  const category =
+    typeof query.category === 'string' && query.category.trim() && query.category.trim() !== 'ALL'
+      ? query.category.trim()
+      : undefined;
+
+  return { checkInDate, checkOutDate, guestCount, category };
 }
 
 function validateDecision(payload) {
@@ -124,6 +161,7 @@ function validateId(value, field = 'id') {
 
 module.exports = {
   validateRoomBooking,
+  validateAvailabilitySearch,
   validateDecision,
   validatePayment,
   validateAssignment,
