@@ -60,7 +60,7 @@ export default function HallsPage() {
         />
         <div className="absolute inset-0 bg-gradient-to-r from-stone-950/90 via-stone-900/80 to-stone-900/65" />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
-          <p className="text-xs font-semibold uppercase tracking-widest text-royal-100">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#C5A46D]">
             Weddings, Banquets &amp; Corporate Conferences
           </p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">

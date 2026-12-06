@@ -49,7 +49,7 @@ export default function LoginPage() {
     <div className="mx-auto flex min-h-[70vh] max-w-md items-center px-4 py-12">
       <div className="w-full rounded-2xl border border-stone-200 bg-white p-8 shadow-sm">
         <div className="text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-royal-50 text-royal-700">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#C5A46D]/60 bg-[#F7F4ED] text-[#123D35]">
             <LogIn className="h-6 w-6" />
           </div>
           <h1 className="mt-4 text-2xl font-bold text-stone-900">Sign In</h1>

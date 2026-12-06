@@ -5,19 +5,36 @@ export default {
     extend: {
       colors: {
         brand: {
-          primary: '#123D35', // Deep Emerald
-          accent: '#C5A46D',  // Champagne Gold
-          ivory: '#F7F4ED',   // Background
-          ink: '#26332F',     // Text
-          line: '#E8E2D6',    // Borders
+          primary: '#123D35', // Deep Emerald (Rooms theme primary)
+          accent: '#C5A46D',  // Champagne Gold (Rooms theme accent)
+          ivory: '#F7F4ED',   // Warm Ivory (Rooms theme canvas)
+          ink: '#26332F',     // Deep Ink (Rooms theme body text)
+          line: '#E8E2D6',    // Warm Sand (Rooms theme borders)
         },
         royal: {
           50: '#F7F4ED',
-          100: '#E8E2D6',
+          100: '#F3E7CC',
+          200: '#E8D5AA',
+          400: '#D4B782',
+          500: '#C5A46D',
           600: '#1B5247',
           700: '#123D35',
           800: '#0E2F29',
           900: '#26332F',
+        },
+        // Map neutral stone scale globally to the Rooms page ivory / sand / emerald-ink palette
+        stone: {
+          50: '#F7F4ED',
+          100: '#F2EDE2',
+          200: '#E8E2D6',
+          300: '#D6CCBC',
+          400: '#8F9B96',
+          500: '#5C6B66',
+          600: '#3D4D48',
+          700: '#26332F',
+          800: '#16463D',
+          900: '#123D35',
+          950: '#0E2F29',
         },
       },
       fontFamily: {

@@ -15,19 +15,20 @@ export default function CustomerLayout() {
   const { user, logout } = useAuth();
 
   return (
-    <div className="min-h-screen bg-stone-50">
-      <header className="border-b border-stone-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-          <Link to="/" className="font-semibold text-royal-800">
-            Ruwanara Royal Majesty — Customer Portal
+    <div className="min-h-screen bg-[#F7F4ED] text-[#26332F]">
+      <header className="border-b border-[#E8E2D6] bg-white">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6">
+          <Link to="/" className="flex items-center gap-2 font-bold text-[#123D35]">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#C5A46D]" aria-hidden="true" />
+            <span>Ruwanara Royal Majesty — Customer Portal</span>
           </Link>
           <div className="flex items-center gap-4 text-sm">
             <NotificationBell />
-            <span className="text-stone-600">{user?.email}</span>
+            <span className="text-[#26332F]/75">{user?.email}</span>
             <button
               type="button"
               onClick={logout}
-              className="rounded border border-stone-300 px-3 py-1 text-stone-700 hover:bg-stone-100"
+              className="rounded-xl border border-[#E8E2D6] bg-[#F7F4ED] px-3 py-1 font-medium text-[#26332F] transition hover:border-[#C5A46D] hover:bg-white"
             >
               Logout
             </button>
@@ -36,17 +37,17 @@ export default function CustomerLayout() {
       </header>
 
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-6 sm:px-6 md:grid-cols-4">
-        <aside className="rounded-lg border border-stone-200 bg-white p-4">
+        <aside className="rounded-2xl border border-[#E8E2D6] bg-white p-4 shadow-sm">
           <nav className="flex flex-col gap-1">
             {CUSTOMER_LINKS.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `rounded-md px-3 py-2 text-sm font-medium ${
+                  `rounded-xl px-3.5 py-2 text-sm font-medium transition ${
                     isActive
-                      ? 'bg-royal-50 text-royal-800'
-                      : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'
+                      ? 'border-l-4 border-[#C5A46D] bg-[#123D35] text-[#F7F4ED]'
+                      : 'text-[#26332F]/80 hover:bg-[#F7F4ED] hover:text-[#123D35]'
                   }`
                 }
               >
@@ -56,7 +57,7 @@ export default function CustomerLayout() {
           </nav>
         </aside>
 
-        <section className="rounded-lg border border-stone-200 bg-white p-6 md:col-span-3">
+        <section className="rounded-2xl border border-[#E8E2D6] bg-white p-6 shadow-sm md:col-span-3">
           <Outlet />
         </section>
       </div>
