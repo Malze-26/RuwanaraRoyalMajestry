@@ -6,9 +6,11 @@ function createPrismaClient() {
     log: env.nodeEnv === 'development' ? ['warn', 'error'] : ['error'],
   };
 
+  const isRealPrismaClient = typeof PrismaClient?.prototype?.$connect === 'function';
+
   // Use Neon's WebSocket driver adapter over port 443 when connecting to neon.tech
   // so networks/firewalls that block raw PostgreSQL port 5432 still work reliably.
-  if (env.databaseUrl && env.databaseUrl.includes('neon.tech')) {
+  if (isRealPrismaClient && env.databaseUrl && env.databaseUrl.includes('neon.tech')) {
     try {
       const { PrismaNeon } = require('@prisma/adapter-neon');
       const { neonConfig } = require('@neondatabase/serverless');
