@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import roomApi from '../../api/roomApi';
 import RoomCard from '../../components/rooms/RoomCard';
 
@@ -108,7 +109,7 @@ export default function RoomsPage() {
         {/* Header */}
         <div className="mb-8">
           <p className="text-xs font-semibold uppercase tracking-widest text-[#C5A46D]">
-            Ruwanara Royal Majesty
+            Ruwanara Royal Majestry
           </p>
           <h1 className="mt-1 text-3xl font-bold tracking-tight text-[#123D35]">
             Rooms & Suites
@@ -301,6 +302,22 @@ export default function RoomsPage() {
                       </div>
                     </div>
                   )}
+
+                <div className="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-[#E8E2D6] pt-4">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedRoom(null)}
+                    className="rounded-xl border border-[#E8E2D6] bg-white px-4 py-2 text-sm font-medium text-[#26332F] hover:bg-[#F7F4ED]"
+                  >
+                    Close
+                  </button>
+                  <Link
+                    to={`/rooms/${selectedRoom.id}/book`}
+                    className="rounded-xl bg-[#123D35] px-5 py-2 text-sm font-semibold text-[#F7F4ED] transition hover:bg-[#123D35]/90"
+                  >
+                    Check Dates &amp; Book Room
+                  </Link>
+                </div>
               </>
             )}
           </div>

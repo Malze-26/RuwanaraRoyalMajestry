@@ -1,5 +1,6 @@
 const roomBookingService = require('../services/roomBooking.service');
 const {
+  validateAvailabilitySearch,
   validateDecision,
   validateId,
   validateRoomBooking,
@@ -11,6 +12,31 @@ function customerId(req) {
     throw new AppError('A customer profile is required to use room booking.', 403);
   }
   return req.user.customer.id;
+}
+
+async function listAvailableRooms(req, res, next) {
+  try {
+    const query = validateAvailabilitySearch(req.query);
+    const result = await roomBookingService.findAvailableRooms(query);
+    return sendSuccess(res, { message: 'Available rooms retrieved.', data: result });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function checkAvailability(req, res, next) {
+  try {
+    const roomId = validateId(req.query.roomId, 'roomId');
+    const query = validateAvailabilitySearch(req.query);
+    const result = await roomBookingService.checkRoomAvailability({
+      roomId,
+      checkInDate: query.checkInDate,
+      checkOutDate: query.checkOutDate,
+    });
+    return sendSuccess(res, { message: 'Room availability checked.', data: result });
+  } catch (error) {
+    return next(error);
+  }
 }
 
 async function create(req, res, next) {
@@ -56,7 +82,8 @@ async function listAll(req, res, next) {
     if (from && to && from > to) {
       throw new AppError('from must be on or before to.', 400);
     }
-    const bookings = await roomBookingService.listStaffBookings({ status, from, to });
+    const search = typeof req.query.search === 'string' ? req.query.search : '';
+    const bookings = await roomBookingService.listStaffBookings({ status, from, to, search });
     return sendSuccess(res, { data: bookings });
   } catch (error) {
     return next(error);
@@ -116,6 +143,8 @@ async function cancel(req, res, next) {
 }
 
 module.exports = {
+  listAvailableRooms,
+  checkAvailability,
   create,
   listMine,
   listAll,

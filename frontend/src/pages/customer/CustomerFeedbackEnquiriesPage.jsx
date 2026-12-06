@@ -312,7 +312,7 @@ export default function CustomerFeedbackEnquiriesPage() {
                 rows={3}
                 value={feedbackForm.comment}
                 onChange={(e) => setFeedbackForm((p) => ({ ...p, comment: e.target.value }))}
-                placeholder="Share your experience at Ruwanara Royal Majesty..."
+                placeholder="Share your experience at Ruwanara Royal Majestry..."
                 className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm"
               />
             </div>

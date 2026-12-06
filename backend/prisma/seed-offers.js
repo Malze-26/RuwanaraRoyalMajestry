@@ -13,7 +13,7 @@ const OFFERS = [
   {
     promoCode: 'XMAS25',
     title: 'Christmas Celebration Getaway',
-    description: 'Celebrate Christmas with family at Ruwanara Royal Majesty. Festive buffet dinner, carols, Santa for the kids and 25% off all room stays from 20 to 27 December.',
+    description: 'Celebrate Christmas with family at Ruwanara Royal Majestry. Festive buffet dinner, carols, Santa for the kids and 25% off all room stays from 20 to 27 December.',
     bannerImageUrl: '/assets/halls/hotel-facade.jpg',
     discountType: 'PERCENTAGE', discountValue: 25, applicableTo: 'ROOMS',
     validFrom: d('2026-12-01'), validTo: d('2026-12-27'),

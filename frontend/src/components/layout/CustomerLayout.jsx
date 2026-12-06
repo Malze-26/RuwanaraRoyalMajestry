@@ -19,9 +19,13 @@ export default function CustomerLayout() {
     <div className="min-h-screen bg-[#F7F4ED] text-[#26332F]">
       <header className="border-b border-[#E8E2D6] bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6">
-          <Link to="/" className="flex items-center gap-2 font-bold text-[#123D35]">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#C5A46D]" aria-hidden="true" />
-            <span>Ruwanara Royal Majesty — Customer Portal</span>
+          <Link to="/" className="flex items-center gap-2.5 font-bold text-[#123D35]">
+            <img
+              src="/assets/logo.png"
+              alt="Ruwanara Royal Majestry logo"
+              className="h-9 w-9 rounded-full object-cover shadow-sm"
+            />
+            <span>Ruwanara Royal Majestry — Customer Portal</span>
           </Link>
           <div className="flex items-center gap-4 text-sm">
             <NotificationBell />

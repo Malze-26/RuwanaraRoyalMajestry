@@ -34,6 +34,7 @@ export const hallApi = {
   confirmReservation: (id) => axiosClient.patch(`/hall-reservations/${id}/confirm`),
   rejectReservation: (id, rejectionReason) =>
     axiosClient.patch(`/hall-reservations/${id}/reject`, { rejectionReason }),
+  completeReservation: (id) => axiosClient.patch(`/hall-reservations/${id}/complete`),
   recordDeposit: (id, payload) => axiosClient.post(`/hall-reservations/${id}/deposits`, payload),
 };
 
@@ -105,7 +106,7 @@ export const HALL_GALLERY_PHOTOS = [
   {
     url: '/assets/halls/hotel-facade.jpg',
     hall: null,
-    label: 'Ruwanara Royal Majesty Exterior',
+    label: 'Ruwanara Royal Majestry Exterior',
     caption: 'Illuminated colonnaded main entrance on Negombo Road, Dampelessa, Narammala',
   },
 ];

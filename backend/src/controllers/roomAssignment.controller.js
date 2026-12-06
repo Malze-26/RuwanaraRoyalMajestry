@@ -2,6 +2,17 @@ const roomBookingService = require('../services/roomBooking.service');
 const { validateAssignment, validateId } = require('../validators/roomBooking.validator');
 const { sendSuccess } = require('../utils/apiResponse');
 
+async function listAvailableForBooking(req, res, next) {
+  try {
+    const rooms = await roomBookingService.listAssignableRoomsForBooking(
+      validateId(req.params.bookingId, 'bookingId')
+    );
+    return sendSuccess(res, { data: rooms });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 async function create(req, res, next) {
   try {
     const assignment = await roomBookingService.createRoomAssignment(
@@ -40,4 +51,4 @@ async function checkOut(req, res, next) {
   }
 }
 
-module.exports = { create, checkIn, checkOut };
+module.exports = { listAvailableForBooking, create, checkIn, checkOut };

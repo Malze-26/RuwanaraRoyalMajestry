@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 
 const STATUS_STYLES = {
   AVAILABLE: 'bg-[#123D35]/10 text-[#123D35] border-[#123D35]/25',
@@ -99,13 +100,21 @@ export default function RoomCard({ room, onSelect }) {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onSelect?.(room)}
-            className="rounded-xl bg-[#123D35] px-4 py-2 text-sm font-semibold text-[#F7F4ED] transition hover:bg-[#123D35]/90 focus:outline-none focus:ring-2 focus:ring-[#C5A46D] focus:ring-offset-1"
-          >
-            View Details
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onSelect?.(room)}
+              className="rounded-xl border border-[#E8E2D6] bg-white px-3 py-2 text-xs font-semibold text-[#123D35] transition hover:bg-[#F7F4ED]"
+            >
+              Details
+            </button>
+            <Link
+              to={`/rooms/${room.id}/book`}
+              className="rounded-xl bg-[#123D35] px-3.5 py-2 text-xs font-semibold text-[#F7F4ED] transition hover:bg-[#123D35]/90 focus:outline-none focus:ring-2 focus:ring-[#C5A46D] focus:ring-offset-1"
+            >
+              Book Now
+            </Link>
+          </div>
         </div>
       </div>
     </div>

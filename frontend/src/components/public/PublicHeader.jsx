@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import AccountMenu from '../common/AccountMenu';
+import NotificationBell from '../common/NotificationBell';
 
 const PUBLIC_LINKS = [
     { to: '/', label: 'Home' },
@@ -19,7 +21,7 @@ export default function PublicHeader({ hotelInfo }) {
     const [open, setOpen] = useState(false);
     const { isAuthenticated, user, logout } = useAuth();
     const roleName = user?.role?.name;
-    const hotelName = hotelInfo?.name || 'Ruwanara Royal Majesty';
+    const hotelName = hotelInfo?.name || 'Ruwanara Royal Majestry';
 
     const desktopLinkClass = ({ isActive }) =>
         `text-sm font-medium transition ${isActive ? 'text-hotel-gold-dark' : 'text-hotel-charcoal hover:text-hotel-emerald'
@@ -27,21 +29,23 @@ export default function PublicHeader({ hotelInfo }) {
 
     const accountLink = (
         <Link
-            to={roleName === 'CUSTOMER' ? '/customer/profile' : '/staff'}
+            to={roleName === 'CUSTOMER' ? '/customer/dashboard' : '/staff'}
             onClick={() => setOpen(false)}
             className="rounded-md bg-hotel-emerald px-3 py-1.5 text-sm font-medium text-white transition hover:bg-hotel-emerald-dark"
         >
-            {roleName === 'CUSTOMER' ? 'My Account' : 'Staff Dashboard'}
+            {roleName === 'CUSTOMER' ? 'Account Dashboard' : 'Staff Dashboard'}
         </Link>
     );
 
     return (
         <header className="sticky top-0 z-40 border-b border-hotel-beige bg-white/95 backdrop-blur">
             <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-                <Link to="/" className="flex items-center gap-2">
-                    {hotelInfo?.logoUrl && (
-                        <img src={hotelInfo.logoUrl} alt={`${hotelName} logo`} className="h-9 w-auto" />
-                    )}
+                <Link to="/" className="flex items-center gap-2.5">
+                    <img
+                        src={hotelInfo?.logoUrl || '/assets/logo.png'}
+                        alt={`${hotelName} logo`}
+                        className="h-10 w-10 rounded-full object-cover shadow-sm"
+                    />
                     <span className="font-display text-lg font-semibold tracking-wide text-hotel-emerald">
                         {hotelName}
                     </span>
@@ -58,17 +62,12 @@ export default function PublicHeader({ hotelInfo }) {
                 <div className="hidden items-center gap-3 lg:flex">
                     {isAuthenticated ? (
                         <>
-                            {accountLink}
-                            <button
-                                type="button"
-                                onClick={logout}
-                                className="text-sm font-medium text-hotel-charcoal hover:text-hotel-emerald"
-                            >
-                                Logout
-                            </button>
+                            {roleName === 'CUSTOMER' && <NotificationBell />}
+                            <AccountMenu />
                         </>
                     ) : (
                         <>
+                            <AccountMenu />
                             <Link to="/login" className="text-sm font-medium text-hotel-charcoal hover:text-hotel-emerald">
                                 Login
                             </Link>
@@ -82,15 +81,18 @@ export default function PublicHeader({ hotelInfo }) {
                     )}
                 </div>
 
-                <button
-                    type="button"
-                    onClick={() => setOpen((value) => !value)}
-                    className="rounded-md p-2 text-hotel-emerald lg:hidden"
-                    aria-label={open ? 'Close menu' : 'Open menu'}
-                    aria-expanded={open}
-                >
-                    {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-                </button>
+                <div className="flex items-center gap-2 lg:hidden">
+                    <AccountMenu onAction={() => setOpen(false)} />
+                    <button
+                        type="button"
+                        onClick={() => setOpen((value) => !value)}
+                        className="rounded-md p-2 text-hotel-emerald"
+                        aria-label={open ? 'Close menu' : 'Open menu'}
+                        aria-expanded={open}
+                    >
+                        {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+                    </button>
+                </div>
             </div>
 
             {open && (
@@ -110,17 +112,26 @@ export default function PublicHeader({ hotelInfo }) {
                                 {link.label}
                             </NavLink>
                         ))}
-                        <div className="flex items-center gap-4 pt-4">
+                        <div className="flex flex-wrap items-center gap-4 pt-4">
                             {isAuthenticated ? (
                                 <>
                                     {accountLink}
+                                    {roleName === 'CUSTOMER' && (
+                                        <Link
+                                            to="/customer/profile"
+                                            onClick={() => setOpen(false)}
+                                            className="text-sm font-medium text-hotel-charcoal hover:text-hotel-emerald"
+                                        >
+                                            My Profile
+                                        </Link>
+                                    )}
                                     <button
                                         type="button"
                                         onClick={() => {
                                             setOpen(false);
                                             logout();
                                         }}
-                                        className="text-sm font-medium text-hotel-charcoal"
+                                        className="text-sm font-medium text-rose-700"
                                     >
                                         Logout
                                     </button>

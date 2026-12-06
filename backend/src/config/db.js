@@ -1,21 +1,30 @@
 const { PrismaClient } = require('@prisma/client');
-const { PrismaNeon } = require('@prisma/adapter-neon');
-const { neonConfig } = require('@neondatabase/serverless');
-const ws = require('ws');
 const env = require('./env');
 
-const log = env.nodeEnv === 'development' ? ['warn', 'error'] : ['error'];
-const isRealPrismaClient = typeof PrismaClient?.prototype?.$connect === 'function';
-const isNeonUrl = typeof env.databaseUrl === 'string' && env.databaseUrl.includes('neon.tech');
+function createPrismaClient() {
+  const options = {
+    log: env.nodeEnv === 'development' ? ['warn', 'error'] : ['error'],
+  };
 
-let prisma;
+  const isRealPrismaClient = typeof PrismaClient?.prototype?.$connect === 'function';
 
-if (isRealPrismaClient && isNeonUrl) {
-  neonConfig.webSocketConstructor = ws;
-  const adapter = new PrismaNeon({ connectionString: env.databaseUrl });
-  prisma = new PrismaClient({ adapter, log });
-} else {
-  prisma = new PrismaClient({ log });
+  // Use Neon's WebSocket driver adapter over port 443 when connecting to neon.tech
+  // so networks/firewalls that block raw PostgreSQL port 5432 still work reliably.
+  if (isRealPrismaClient && env.databaseUrl && env.databaseUrl.includes('neon.tech')) {
+    try {
+      const { PrismaNeon } = require('@prisma/adapter-neon');
+      const { neonConfig } = require('@neondatabase/serverless');
+      const ws = require('ws');
+      neonConfig.webSocketConstructor = ws;
+      options.adapter = new PrismaNeon({ connectionString: env.databaseUrl });
+    } catch (err) {
+      console.warn('[DB] Neon adapter unavailable, falling back to default Prisma TCP client:', err.message);
+    }
+  }
+
+  return new PrismaClient(options);
 }
+
+const prisma = createPrismaClient();
 
 module.exports = prisma;

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Lock, Mail, Phone, UserPlus } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail, Phone } from 'lucide-react';
 import { authApi } from '../../api/authApi';
 import { extractApiError } from '../../api/reportApi';
 import { useAuth } from '../../hooks/useAuth';
@@ -74,9 +74,11 @@ export default function RegisterPage() {
     <div className="mx-auto flex min-h-[75vh] max-w-xl items-center px-4 py-10">
       <div className="w-full rounded-2xl border border-stone-200 bg-white p-8 shadow-sm">
         <div className="text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-royal-50 text-royal-700">
-            <UserPlus className="h-6 w-6" />
-          </div>
+          <img
+            src="/assets/logo.png"
+            alt="Ruwanara Royal Majestry logo"
+            className="mx-auto h-16 w-16 rounded-full object-cover shadow-md ring-2 ring-[#C5A46D]/60"
+          />
           <h1 className="mt-4 text-2xl font-bold text-stone-900">Create Customer Account</h1>
           <p className="mt-1 text-sm text-stone-500">
             Register to book rooms, reserve wedding &amp; conference halls, and track requests.

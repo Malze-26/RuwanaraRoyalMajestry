@@ -30,6 +30,15 @@ async function listMine(req, res, next) {
   }
 }
 
+async function listPayable(req, res, next) {
+  try {
+    const data = await paymentService.listPayableReservations();
+    return sendSuccess(res, { data });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 async function listAll(req, res, next) {
   try {
     const roomBookingId = req.query.roomBookingId
@@ -41,11 +50,26 @@ async function listAll(req, res, next) {
     if (roomBookingId && hallReservationId) {
       throw new AppError('Filter by either roomBookingId or hallReservationId, not both.', 400);
     }
-    const payments = await paymentService.listStaffPayments({ roomBookingId, hallReservationId });
+    const paymentType = req.query.paymentType || undefined;
+    if (paymentType && !['DEPOSIT', 'PARTIAL', 'FULL', 'REFUND'].includes(paymentType)) {
+      throw new AppError('paymentType is invalid.', 400);
+    }
+    const paymentMethod = req.query.paymentMethod || undefined;
+    if (paymentMethod && !['CASH', 'CARD', 'BANK_TRANSFER', 'ONLINE'].includes(paymentMethod)) {
+      throw new AppError('paymentMethod is invalid.', 400);
+    }
+    const search = typeof req.query.search === 'string' ? req.query.search : '';
+    const payments = await paymentService.listStaffPayments({
+      roomBookingId,
+      hallReservationId,
+      paymentType,
+      paymentMethod,
+      search,
+    });
     return sendSuccess(res, { data: payments });
   } catch (error) {
     return next(error);
   }
 }
 
-module.exports = { create, listMine, listAll };
+module.exports = { create, listMine, listPayable, listAll };

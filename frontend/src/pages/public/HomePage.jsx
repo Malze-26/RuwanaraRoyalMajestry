@@ -475,7 +475,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <SectionTitle
             eyebrow="Curated Experiences"
-            title="Discover Ruwanara Royal Majesty"
+            title="Discover Ruwanara Royal Majestry"
             subtitle="Switch between our signature offerings to explore stays, celebrations, dining, and wellness."
           />
 

@@ -20,7 +20,7 @@ app.use(express.urlencoded({ extended: true }));
 app.get('/', (req, res) => {
   res.json({
     success: true,
-    message: 'Ruwanara Royal Majesty Hotel Management API',
+    message: 'Ruwanara Royal Majestry Hotel Management API',
     apiBase: '/api/v1',
   });
 });
