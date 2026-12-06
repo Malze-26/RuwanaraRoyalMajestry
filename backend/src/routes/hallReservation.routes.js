@@ -56,6 +56,12 @@ router.patch(
   authorize(ROLES.STAFF, ROLES.ADMIN),
   hallReservationController.rejectReservation
 );
+router.patch(
+  '/:id/complete',
+  authenticate,
+  authorize(ROLES.STAFF, ROLES.ADMIN),
+  hallReservationController.completeReservation
+);
 router.post(
   '/:id/deposits',
   authenticate,
