@@ -611,6 +611,57 @@ async function rejectHallReservation(staffUser, reservationId, rejectionReason) 
   return summarizeReservationPayments(rejected);
 }
 
+async function completeHallReservation(staffUser, reservationId) {
+  const existing = await prisma.hallReservation.findUnique({
+    where: { id: reservationId },
+    include: { hall: true, customer: true },
+  });
+
+  if (!existing) {
+    throw new AppError('Hall reservation not found.', 404);
+  }
+
+  if (existing.status !== HALL_RESERVATION_STATUS.CONFIRMED) {
+    throw new AppError(
+      `Only CONFIRMED reservations can be marked as completed (current status: ${existing.status}).`,
+      400
+    );
+  }
+
+  const now = new Date();
+  const todayUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  if (existing.eventDate.getTime() > todayUtc.getTime()) {
+    throw new AppError(
+      `Reservation ${existing.reservationReference} cannot be completed before its event date (${existing.eventDate
+        .toISOString()
+        .slice(0, 10)}).`,
+      400
+    );
+  }
+
+  const completed = await prisma.hallReservation.update({
+    where: { id: reservationId },
+    data: {
+      status: HALL_RESERVATION_STATUS.COMPLETED,
+      statusUpdatedAt: new Date(),
+      statusUpdatedById: staffUser.id,
+    },
+    include: RESERVATION_INCLUDE,
+  });
+
+  await safeNotify({
+    userId: existing.customer.userId,
+    title: 'Thank You for Celebrating With Us',
+    message: `Your ${completed.eventType} at ${existing.hall.name} (${completed.reservationReference}) is now completed. We would love to hear about your experience in Feedback & Enquiries.`,
+    type: NOTIFICATION_TYPES.HALL_RESERVATION,
+    referenceId: completed.id,
+    referenceType: 'HallReservation',
+    sendEmailNotification: true,
+  });
+
+  return summarizeReservationPayments(completed);
+}
+
 async function recordHallDeposit(staffUser, reservationId, payload) {
   const reservation = await prisma.hallReservation.findUnique({
     where: { id: reservationId },
@@ -725,5 +776,6 @@ module.exports = {
   updateStaffQuotation,
   confirmHallReservation,
   rejectHallReservation,
+  completeHallReservation,
   recordHallDeposit,
 };

@@ -34,6 +34,7 @@ export const hallApi = {
   confirmReservation: (id) => axiosClient.patch(`/hall-reservations/${id}/confirm`),
   rejectReservation: (id, rejectionReason) =>
     axiosClient.patch(`/hall-reservations/${id}/reject`, { rejectionReason }),
+  completeReservation: (id) => axiosClient.patch(`/hall-reservations/${id}/complete`),
   recordDeposit: (id, payload) => axiosClient.post(`/hall-reservations/${id}/deposits`, payload),
 };
 
