@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { CalendarClock, Eye, XCircle } from 'lucide-react';
 import { HALL_VISIT_STATUS_STYLES, colomboDateIso, hallVisitApi } from '../../api/hallApi';
 
@@ -50,12 +49,6 @@ export default function MyHallVisits() {
             Come and see a hall first. After your visit, our staff book the hall for your event with you.
           </p>
         </div>
-        <Link
-          to="/halls"
-          className="rounded-md border border-royal-700 px-3 py-1.5 text-xs font-semibold text-royal-700 hover:bg-royal-50"
-        >
-          Book a Visit
-        </Link>
       </div>
 
       {message && <p className="mt-3 rounded bg-emerald-50 px-3 py-2 text-xs text-emerald-800">{message}</p>}
