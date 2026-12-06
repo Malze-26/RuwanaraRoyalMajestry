@@ -1,58 +1,119 @@
 import { Link } from 'react-router-dom';
+import { BedDouble, CalendarDays, Utensils, Tag } from 'lucide-react';
+import useFetch from '../../hooks/useFetch';
+import { getHome } from '../../api/publicApi';
+import HeroSlider from '../../components/public/HeroSlider';
+import Highlights from '../../components/public/Highlights';
+import Testimonials from '../../components/public/Testimonials';
+import FacilityPreviewCard from '../../components/public/FacilityPreviewCard';
+import SectionTitle from '../../components/public/SectionTitle';
+import { Loader, ErrorMessage } from '../../components/public/StatusViews';
+
+const QUICK_LINKS = [
+  { title: 'Rooms & Suites', desc: 'Browse categories and availability', to: '/rooms', Icon: BedDouble },
+  { title: 'Wedding & Conference Halls', desc: 'View halls, packages and services', to: '/halls', Icon: CalendarDays },
+  { title: 'Restaurant & Bar', desc: 'Explore menus and dining hours', to: '/dining', Icon: Utensils },
+  { title: 'Offers & Promotions', desc: 'Seasonal hotel and event deals', to: '/offers', Icon: Tag },
+];
 
 export default function HomePage() {
+  const { data, loading, error } = useFetch(getHome, []);
+
+  if (loading) return <Loader fullPage />;
+  if (error) return <ErrorMessage message={error} />;
+
+  const { hotelInfo, heroSlides, highlights, testimonials, facilities } = data;
+
   return (
-    <div className="bg-[#F7F4ED] text-[#26332F]">
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#0E2F29] via-[#123D35] to-[#1B5247] py-20 text-[#F7F4ED]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#C5A46D]">
-            Welcome to Ruwanara Royal Majesty
-          </p>
-          <h1 className="mt-3 max-w-2xl text-4xl font-bold tracking-tight text-white sm:text-5xl">
-            Luxury Stays, Grand Weddings &amp; Seamless Hospitality
-          </h1>
-          <p className="mt-4 max-w-2xl text-base text-[#F7F4ED]/80">
-            Explore our rooms, wedding and conference halls, fine dining venues, swimming pool, and
-            exclusive seasonal offers.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-4">
+    <div>
+      <HeroSlider slides={heroSlides} hotelInfo={hotelInfo} />
+
+      {hotelInfo && (
+        <section className="mx-auto max-w-4xl px-4 py-16 text-center sm:px-6">
+          <SectionTitle
+            eyebrow="Welcome"
+            title={`Welcome to ${hotelInfo.name}`}
+            subtitle={hotelInfo.tagline}
+          />
+          {(hotelInfo.checkInTime || hotelInfo.checkOutTime) && (
+            <div className="mt-6 flex flex-wrap justify-center gap-3 text-sm">
+              {hotelInfo.checkInTime && (
+                <span className="rounded-full border border-hotel-beige bg-white px-4 py-1.5">
+                  Check-in from <strong>{hotelInfo.checkInTime}</strong>
+                </span>
+              )}
+              {hotelInfo.checkOutTime && (
+                <span className="rounded-full border border-hotel-beige bg-white px-4 py-1.5">
+                  Check-out by <strong>{hotelInfo.checkOutTime}</strong>
+                </span>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+
+      <Highlights items={highlights} />
+
+      {facilities.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+          <SectionTitle
+            eyebrow="Facilities"
+            title="Relax and Enjoy"
+            subtitle="Everything you need for a comfortable stay."
+          />
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {facilities.map((facility) => (
+              <FacilityPreviewCard key={facility.id} facility={facility} />
+            ))}
+          </div>
+          <div className="mt-8 text-center">
             <Link
-              to="/rooms"
-              className="rounded-xl bg-[#C5A46D] px-5 py-2.5 text-sm font-semibold text-[#123D35] shadow-sm transition hover:bg-[#d4b782]"
+              to="/facilities"
+              className="inline-block rounded-md border border-hotel-emerald px-5 py-2.5 text-sm font-semibold text-hotel-emerald transition hover:bg-hotel-emerald hover:text-white"
             >
-              Explore Rooms
-            </Link>
-            <Link
-              to="/halls"
-              className="rounded-xl border border-[#C5A46D]/60 px-5 py-2.5 text-sm font-semibold text-[#F7F4ED] transition hover:bg-white/10"
-            >
-              Reserve a Hall
+              View All Facilities
             </Link>
           </div>
+        </section>
+      )}
+
+      <Testimonials items={testimonials} />
+
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+        <SectionTitle eyebrow="Plan Your Stay" title="Explore the Hotel" />
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {QUICK_LINKS.map(({ title, desc, to, Icon }) => (
+            <Link
+              key={to}
+              to={to}
+              className="rounded-lg border border-hotel-beige bg-white p-5 transition hover:border-hotel-gold hover:shadow-md"
+            >
+              <Icon className="h-6 w-6 text-hotel-gold" aria-hidden="true" />
+              <h3 className="mt-3 font-semibold text-hotel-charcoal">{title}</h3>
+              <p className="mt-1 text-sm text-hotel-charcoal/70">{desc}</p>
+            </Link>
+          ))}
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <p className="text-xs font-semibold uppercase tracking-widest text-[#C5A46D]">
-          Explore the Estate
-        </p>
-        <h2 className="mt-1 text-2xl font-bold text-[#123D35]">Quick Module Navigation</h2>
-        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { title: 'Rooms & Suites', desc: 'Browse categories & availability', to: '/rooms' },
-            { title: 'Wedding & Conference Halls', desc: 'View halls, packages & services', to: '/halls' },
-            { title: 'Restaurant & Bar', desc: 'Explore menus & dining hours', to: '/dining' },
-            { title: 'Offers & Promotions', desc: 'Seasonal hotel & event deals', to: '/offers' },
-          ].map((card) => (
+      <section className="bg-hotel-emerald py-14 text-center text-white">
+        <div className="mx-auto max-w-3xl px-4">
+          <h2 className="font-display text-3xl font-semibold">Ready for an Unforgettable Stay?</h2>
+          <p className="mt-3 text-white/80">Book a room or get in touch with our team today.</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-4">
             <Link
-              key={card.to}
-              to={card.to}
-              className="rounded-2xl border border-[#E8E2D6] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#C5A46D] hover:shadow-md"
+              to="/rooms"
+              className="rounded-md bg-hotel-gold px-6 py-2.5 text-sm font-semibold text-hotel-emerald transition hover:bg-hotel-gold-dark"
             >
-              <h3 className="font-semibold text-[#123D35]">{card.title}</h3>
-              <p className="mt-1.5 text-sm text-[#26332F]/75">{card.desc}</p>
+              Book a Room
             </Link>
-          ))}
+            <Link
+              to="/contact"
+              className="rounded-md border border-white/60 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
+            >
+              Contact Us
+            </Link>
+          </div>
         </div>
       </section>
     </div>

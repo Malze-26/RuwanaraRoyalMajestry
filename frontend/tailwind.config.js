@@ -22,6 +22,16 @@ export default {
           800: '#0E2F29',
           900: '#26332F',
         },
+        // Public Website & Hotel Information pages (Member 1)
+        hotel: {
+          emerald: '#123D35',
+          'emerald-dark': '#0C2B26',
+          gold: '#C5A46D',
+          'gold-dark': '#A8894F',
+          ivory: '#F7F4ED',
+          charcoal: '#26332F',
+          beige: '#E8E2D6',
+        },
         // Map neutral stone scale globally to the Rooms page ivory / sand / emerald-ink palette
         stone: {
           50: '#F7F4ED',
@@ -39,6 +49,7 @@ export default {
       },
       fontFamily: {
         serif: ['"Playfair Display"', 'Georgia', 'serif'],
+        display: ['"Playfair Display"', 'Georgia', 'serif'],
       },
     },
   },

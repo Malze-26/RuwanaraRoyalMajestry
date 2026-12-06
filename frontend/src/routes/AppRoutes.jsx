@@ -5,6 +5,11 @@ import StaffLayout from '../components/layout/StaffLayout';
 import ProtectedRoute from './ProtectedRoute';
 import PlaceholderPage from '../components/common/PlaceholderPage';
 import HomePage from '../pages/public/HomePage';
+import AboutPage from '../pages/public/AboutPage';
+import ContactPage from '../pages/public/ContactPage';
+import GalleryPage from '../pages/public/GalleryPage';
+import FaqPage from '../pages/public/FaqPage';
+import FacilityDetailPage from '../pages/public/FacilityDetailPage';
 import RoomsPage from '../pages/public/RoomsPage';
 import RoomBookingPage from '../pages/public/RoomBookingPage';
 import RoomManagementPage from '../pages/staff/RoomManagementPage';
@@ -46,8 +51,10 @@ export default function AppRoutes() {
       {/* Public Website Routes */}
       <Route element={<PublicLayout />}>
         <Route path="/" element={<HomePage />} />
-        <Route path="/about" element={<PlaceholderPage title="About Ruwanara Royal Majesty" owner="Member 1" />} />
-        <Route path="/contact" element={<PlaceholderPage title="Contact & Google Maps" owner="Member 1" />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/contact" element={<ContactPage />} />
+        <Route path="/gallery" element={<GalleryPage />} />
+        <Route path="/faqs" element={<FaqPage />} />
         <Route path="/rooms" element={<RoomsPage />} />
         <Route path="/rooms/:id" element={<PlaceholderPage title="Room Details & Booking Form" owner="Member 3 & Member 4" />} />
         <Route path="/rooms/:id/book" element={<RoomBookingPage />} />
@@ -55,6 +62,7 @@ export default function AppRoutes() {
         <Route path="/halls/:id" element={<HallDetailsPage />} />
         <Route path="/dining" element={<DiningPage />} />
         <Route path="/facilities" element={<FacilitiesPage />} />
+        <Route path="/facilities/:id" element={<FacilityDetailPage />} />
         <Route path="/offers" element={<OffersPage />} />
 
         {/* Auth Routes (Member 2) */}
