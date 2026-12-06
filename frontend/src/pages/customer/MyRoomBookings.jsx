@@ -291,7 +291,7 @@ export default function MyRoomBookings() {
           </h2>
           <p className="mt-1 text-sm text-[#26332F]/70">
             {bookings.length === 0
-              ? 'Explore our rooms & suites to request your stay at Ruwanara Royal Majesty.'
+              ? 'Explore our rooms & suites to request your stay at Ruwanara Royal Majestry.'
               : 'Try switching status tabs or clearing your search filter.'}
           </p>
           {bookings.length === 0 && (
@@ -326,8 +326,7 @@ export default function MyRoomBookings() {
                       src={roomImg}
                       alt={booking.room?.title || 'Room'}
                       onError={(e) => {
-                        e.currentTarget.src =
-                          'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=900&q=80';
+                        e.currentTarget.src = '/images/hotel/guest-room.jpg';
                       }}
                       className="h-28 w-full shrink-0 rounded-xl border border-[#E8E2D6] object-cover sm:w-36"
                     />

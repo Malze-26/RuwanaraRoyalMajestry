@@ -619,7 +619,7 @@ export default function ManagePayments() {
           <div className="w-full max-w-md rounded-2xl border border-[#E8E2D6] bg-white p-6 shadow-xl">
             <div className="border-b border-[#E8E2D6] pb-4 text-center">
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C5A46D]">
-                Ruwanara Royal Majesty
+                Ruwanara Royal Majestry
               </p>
               <h2 className="mt-1 font-serif text-xl font-bold text-[#123D35]">
                 Official Payment Receipt

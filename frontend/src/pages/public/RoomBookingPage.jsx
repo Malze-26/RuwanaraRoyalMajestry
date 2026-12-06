@@ -10,7 +10,6 @@ import {
   Clock,
   Search,
   ShieldCheck,
-  Sparkles,
   UserCheck,
   Users,
 } from 'lucide-react';
@@ -25,8 +24,7 @@ import bookingApi, {
 import PromoCodeInput from '../../components/public/PromoCodeInput';
 import { useAuth } from '../../hooks/useAuth';
 
-const FALLBACK_ROOM_IMAGE =
-  'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=900&q=80';
+const FALLBACK_ROOM_IMAGE = '/images/hotel/guest-room.jpg';
 
 function addDaysIso(isoDate, days) {
   const d = new Date(`${isoDate}T00:00:00.000Z`);
@@ -253,8 +251,8 @@ export default function RoomBookingPage() {
       {/* Luxury Hero Banner */}
       <header className="relative overflow-hidden bg-[#123D35] text-white">
         <img
-          src="/assets/halls/hotel-facade.jpg"
-          alt="Ruwanara Royal Majesty"
+          src="/images/hotel/exterior-facade-signage.jpg"
+          alt="Ruwanara Royal Majestry"
           onError={(e) => {
             e.currentTarget.style.display = 'none';
           }}
@@ -270,15 +268,15 @@ export default function RoomBookingPage() {
               >
                 <ArrowLeft className="h-3.5 w-3.5" /> Back to Rooms &amp; Suites
               </Link>
-              <p className="mt-3 text-xs font-semibold uppercase tracking-[0.25em] text-[#C5A46D]">
-                Ruwanara Royal Majesty · Reservations
+              <p className="mt-3 text-xs font-semibold uppercase tracking-[0.22em] text-[#C5A46D]">
+                Ruwanara Royal Majestry
               </p>
               <h1 className="mt-1 font-serif text-3xl font-bold tracking-tight text-white sm:text-4xl">
                 Room Search &amp; Booking Request
               </h1>
               <p className="mt-2 max-w-2xl text-sm text-white/80">
-                Search live availability by dates, compare room options, apply seasonal promo codes,
-                and submit a booking request for staff confirmation.
+                Check room availability for your stay dates, compare options, and submit a booking
+                request for front desk confirmation.
               </p>
             </div>
             {isAuthenticated && user?.role?.name === 'CUSTOMER' && (
@@ -903,7 +901,7 @@ export default function RoomBookingPage() {
                         {room ? room.title : 'Select a Room'}
                       </h3>
                     </div>
-                    <Sparkles className="h-5 w-5 text-[#C5A46D]" />
+                    <BedDouble className="h-5 w-5 text-[#C5A46D]" />
                   </div>
 
                   <div className="mt-4 space-y-3 text-sm">
@@ -961,11 +959,11 @@ export default function RoomBookingPage() {
                   <div className="mt-5 rounded-xl bg-white/10 p-3.5 text-xs leading-relaxed text-white/85">
                     <p className="flex items-center gap-1.5 font-semibold text-[#C5A46D]">
                       <ShieldCheck className="h-4 w-4" />
-                      No Double-Booking Guarantee
+                      Availability Verified by Front Desk
                     </p>
                     <p className="mt-1">
-                      Submitted requests enter a <strong>PENDING</strong> queue. Hotel staff verify
-                      room availability and confirm your booking before payment is required.
+                      Your request starts as <strong>PENDING</strong>. Our front desk verifies room
+                      availability and confirms your stay before payment is required.
                     </p>
                   </div>
                 </div>

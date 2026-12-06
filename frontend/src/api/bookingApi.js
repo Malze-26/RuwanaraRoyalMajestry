@@ -5,8 +5,9 @@ const API_ORIGIN = (
 ).replace(/\/api\/v1\/?$/, '');
 
 export function resolveRoomImageUrl(url) {
-  if (!url) return 'https://placehold.co/800x500?text=Ruwanara+Royal+Majesty';
+  if (!url) return '/images/hotel/guest-room.jpg';
   if (url.startsWith('http://') || url.startsWith('https://')) return url;
+  if (url.startsWith('/images/') || url.startsWith('/assets/')) return url;
   return `${API_ORIGIN}${url.startsWith('/') ? '' : '/'}${url}`;
 }
 
