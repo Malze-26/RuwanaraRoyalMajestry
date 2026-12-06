@@ -78,7 +78,7 @@ export default function HallsPage() {
       <section className="relative overflow-hidden bg-stone-900 py-16 text-white">
         <img
           src="/assets/halls/hotel-facade.jpg"
-          alt="Ruwanara Royal Majesty Venue"
+          alt="Ruwanara Royal Majestry Venue"
           className="absolute inset-0 h-full w-full object-cover opacity-35"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-stone-950/90 via-stone-900/80 to-stone-900/65" />
@@ -239,7 +239,7 @@ export default function HallsPage() {
           </div>
           <p className="mt-1 text-sm text-stone-600">
             Real event moments, chandelier halls, cultural welcomes, and banquet table setups at
-            Ruwanara Royal Majesty, Narammala.
+            Ruwanara Royal Majestry, Narammala.
           </p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {HALL_GALLERY_PHOTOS.map((photo) => (

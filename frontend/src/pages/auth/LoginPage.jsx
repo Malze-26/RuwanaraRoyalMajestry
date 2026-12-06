@@ -51,12 +51,12 @@ export default function LoginPage() {
         <div className="text-center">
           <img
             src="/assets/logo.png"
-            alt="Ruwanara Royal Majesty logo"
+            alt="Ruwanara Royal Majestry logo"
             className="mx-auto h-16 w-16 rounded-full object-cover shadow-md ring-2 ring-[#C5A46D]/60"
           />
           <h1 className="mt-4 text-2xl font-bold text-stone-900">Sign In</h1>
           <p className="mt-1 text-sm text-stone-500">
-            Ruwanara Royal Majesty — Customer, Staff &amp; Admin Portal
+            Ruwanara Royal Majestry — Customer, Staff &amp; Admin Portal
           </p>
         </div>
 

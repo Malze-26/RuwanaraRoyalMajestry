@@ -1,5 +1,5 @@
 /**
- * Prisma Database Seed Script — Ruwanara Royal Majesty
+ * Prisma Database Seed Script — Ruwanara Royal Majestry
  *
  * Prerequisites inside backend/:
  *   npm install @prisma/client bcryptjs
@@ -13,7 +13,7 @@ const bcrypt = require('bcryptjs');
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('Seeding Ruwanara Royal Majesty database...');
+  console.log('Seeding Ruwanara Royal Majestry database...');
 
   // 1. Seed Roles
   const customerRole = await prisma.role.upsert({
@@ -160,7 +160,7 @@ async function main() {
 
     {
       roomNumber: '301',
-      title: 'Majesty Executive Suite',
+      title: 'Majestry Executive Suite',
       category: 'Suite',
       capacity: 4,
       bedType: 'King Bed + Sofa Bed',

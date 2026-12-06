@@ -21,7 +21,7 @@ export default function PublicHeader({ hotelInfo }) {
     const [open, setOpen] = useState(false);
     const { isAuthenticated, user, logout } = useAuth();
     const roleName = user?.role?.name;
-    const hotelName = hotelInfo?.name || 'Ruwanara Royal Majesty';
+    const hotelName = hotelInfo?.name || 'Ruwanara Royal Majestry';
 
     const desktopLinkClass = ({ isActive }) =>
         `text-sm font-medium transition ${isActive ? 'text-hotel-gold-dark' : 'text-hotel-charcoal hover:text-hotel-emerald'

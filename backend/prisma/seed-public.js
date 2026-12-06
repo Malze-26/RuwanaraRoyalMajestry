@@ -1,5 +1,5 @@
 /**
- * Idempotent Public Website & Authentic Hotel Details Seeder — Ruwanara Royal Majesty
+ * Idempotent Public Website & Authentic Hotel Details Seeder — Ruwanara Royal Majestry
  * Based on real property details (Negombo Road, Dampelessa, Narammala, Sri Lanka).
  *
  * Usage:
@@ -14,14 +14,14 @@ async function seedHotelAndAbout(adminUserId) {
   await prisma.hotelInfo.upsert({
     where: { id: 1 },
     update: {
-      name: 'Ruwanara Royal Majesty',
+      name: 'Ruwanara Royal Majestry',
       tagline: 'Peaceful Luxury Stays, Poolside Dining & Grand Celebrations in Narammala, Sri Lanka',
       address: 'Negombo Road, Dampelessa, Ambagahagedara, Narammala 60100',
       city: 'Narammala (Kurunegala District)',
       country: 'Sri Lanka',
       phone1: '+94 77 748 3977',
       phone2: '+94 37 224 9100',
-      email: 'reservations@ruwanararoyalmajesty.com',
+      email: 'reservations@ruwanararoyalmajestry.com',
       mapEmbedUrl:
         'https://www.google.com/maps?q=Ruwanara+Royal+Majestry,+Negombo+Road,+Dampelessa,+Narammala,+Sri+Lanka&output=embed',
       checkInTime: '12:00',
@@ -31,14 +31,14 @@ async function seedHotelAndAbout(adminUserId) {
     },
     create: {
       id: 1,
-      name: 'Ruwanara Royal Majesty',
+      name: 'Ruwanara Royal Majestry',
       tagline: 'Peaceful Luxury Stays, Poolside Dining & Grand Celebrations in Narammala, Sri Lanka',
       address: 'Negombo Road, Dampelessa, Ambagahagedara, Narammala 60100',
       city: 'Narammala (Kurunegala District)',
       country: 'Sri Lanka',
       phone1: '+94 77 748 3977',
       phone2: '+94 37 224 9100',
-      email: 'reservations@ruwanararoyalmajesty.com',
+      email: 'reservations@ruwanararoyalmajestry.com',
       mapEmbedUrl:
         'https://www.google.com/maps?q=Ruwanara+Royal+Majestry,+Negombo+Road,+Dampelessa,+Narammala,+Sri+Lanka&output=embed',
       checkInTime: '12:00',
@@ -53,9 +53,9 @@ async function seedHotelAndAbout(adminUserId) {
     update: {
       title: 'Tranquil Resort Elegance Along Negombo Road, Narammala',
       overview:
-        'Located in Dampelessa, Narammala — just 50 km from Bandaranaike International Airport (Colombo) — Ruwanara Royal Majesty offers a serene, family-friendly escape in Sri Lanka’s North Western Province. Guests enjoy air-conditioned rooms with pool or garden balconies, a year-round outdoor swimming pool with kids’ pool, an on-site multi-cuisine restaurant and pool bar, and grand wedding & banquet halls.',
+        'Located in Dampelessa, Narammala — just 50 km from Bandaranaike International Airport (Colombo) — Ruwanara Royal Majestry offers a serene, family-friendly escape in Sri Lanka’s North Western Province. Guests enjoy air-conditioned rooms with pool or garden balconies, a year-round outdoor swimming pool with kids’ pool, an on-site multi-cuisine restaurant and pool bar, and grand wedding & banquet halls.',
       history:
-        'Created to welcome both international travelers en route through the Cultural Triangle and local families celebrating life’s milestones, Ruwanara Royal Majesty combines warm Sri Lankan hospitality, lush courtyard gardens, and spacious banquet venues under one roof.',
+        'Created to welcome both international travelers en route through the Cultural Triangle and local families celebrating life’s milestones, Ruwanara Royal Majestry combines warm Sri Lankan hospitality, lush courtyard gardens, and spacious banquet venues under one roof.',
       vision:
         'To be the premier boutique hotel and wedding destination in the Kurunegala District, known for spotless rooms, gracious 24-hour service, and memorable celebrations.',
       mission:
@@ -67,9 +67,9 @@ async function seedHotelAndAbout(adminUserId) {
       id: 1,
       title: 'Tranquil Resort Elegance Along Negombo Road, Narammala',
       overview:
-        'Located in Dampelessa, Narammala — just 50 km from Bandaranaike International Airport (Colombo) — Ruwanara Royal Majesty offers a serene, family-friendly escape in Sri Lanka’s North Western Province. Guests enjoy air-conditioned rooms with pool or garden balconies, a year-round outdoor swimming pool with kids’ pool, an on-site multi-cuisine restaurant and pool bar, and grand wedding & banquet halls.',
+        'Located in Dampelessa, Narammala — just 50 km from Bandaranaike International Airport (Colombo) — Ruwanara Royal Majestry offers a serene, family-friendly escape in Sri Lanka’s North Western Province. Guests enjoy air-conditioned rooms with pool or garden balconies, a year-round outdoor swimming pool with kids’ pool, an on-site multi-cuisine restaurant and pool bar, and grand wedding & banquet halls.',
       history:
-        'Created to welcome both international travelers en route through the Cultural Triangle and local families celebrating life’s milestones, Ruwanara Royal Majesty combines warm Sri Lankan hospitality, lush courtyard gardens, and spacious banquet venues under one roof.',
+        'Created to welcome both international travelers en route through the Cultural Triangle and local families celebrating life’s milestones, Ruwanara Royal Majestry combines warm Sri Lankan hospitality, lush courtyard gardens, and spacious banquet venues under one roof.',
       vision:
         'To be the premier boutique hotel and wedding destination in the Kurunegala District, known for spotless rooms, gracious 24-hour service, and memorable celebrations.',
       mission:
@@ -197,15 +197,14 @@ async function seedHighlights() {
 }
 
 async function seedGallery(adminUserId) {
-  const existingCount = await prisma.galleryImages.count();
-  if (existingCount > 0) return;
+  await prisma.galleryImages.deleteMany({});
 
   await prisma.galleryImages.createMany({
     data: [
       {
-        title: 'Ruwanara Royal Majesty — Narammala Facade',
+        title: 'Ruwanara Royal Majestry — Narammala Facade',
         imageUrl: '/assets/halls/hotel-facade.jpg',
-        altText: 'Ruwanara Royal Majesty exterior along Negombo Road, Dampelessa',
+        altText: 'Ruwanara Royal Majestry exterior along Negombo Road, Dampelessa',
         category: 'HOTEL',
         displayOrder: 1,
         uploadedById: adminUserId,
@@ -269,7 +268,7 @@ async function seedGallery(adminUserId) {
       {
         title: 'On-Site Family Restaurant',
         imageUrl: '/assets/halls/banquet-dining.jpg',
-        altText: 'Dining setup at Ruwanara Royal Majesty',
+        altText: 'Dining setup at Ruwanara Royal Majestry',
         category: 'RESTAURANT',
         displayOrder: 9,
         uploadedById: adminUserId,
@@ -515,8 +514,8 @@ async function seedDining() {
 
 async function seedSocialsAndFaqs() {
   const socials = [
-    { platform: 'Facebook', url: 'https://facebook.com/ruwanararoyalmajesty' },
-    { platform: 'Instagram', url: 'https://instagram.com/ruwanararoyalmajesty' },
+    { platform: 'Facebook', url: 'https://facebook.com/ruwanararoyalmajestry' },
+    { platform: 'Instagram', url: 'https://instagram.com/ruwanararoyalmajestry' },
     { platform: 'Booking.com', url: 'https://www.booking.com/hotel/lk/ruwanara-royal-majestry.en-gb.html' },
     { platform: 'TripAdvisor', url: 'https://tripadvisor.com' },
   ];
@@ -532,7 +531,7 @@ async function seedSocialsAndFaqs() {
   await prisma.faqs.createMany({
     data: [
       {
-        question: 'Where is Ruwanara Royal Majesty located and how far is Colombo Airport?',
+        question: 'Where is Ruwanara Royal Majestry located and how far is Colombo Airport?',
         answer:
           'We are located along Negombo Road, Dampelessa, Ambagahagedara, Narammala (Kurunegala District), approximately 50 km from Bandaranaike International Airport (CMB). Paid airport shuttle transfers can be arranged via our 24-hour front desk.',
         displayOrder: 1,
@@ -652,7 +651,7 @@ async function seedFeaturedTestimonials() {
 }
 
 async function main() {
-  console.log('Seeding authentic Ruwanara Royal Majesty public website content...');
+  console.log('Seeding authentic Ruwanara Royal Majestry public website content...');
   const adminUser = await prisma.user.findFirst({
     where: { role: { name: 'ADMIN' } },
     select: { id: true },

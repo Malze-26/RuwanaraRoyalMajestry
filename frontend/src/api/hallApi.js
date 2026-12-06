@@ -106,7 +106,7 @@ export const HALL_GALLERY_PHOTOS = [
   {
     url: '/assets/halls/hotel-facade.jpg',
     hall: null,
-    label: 'Ruwanara Royal Majesty Exterior',
+    label: 'Ruwanara Royal Majestry Exterior',
     caption: 'Illuminated colonnaded main entrance on Negombo Road, Dampelessa, Narammala',
   },
 ];

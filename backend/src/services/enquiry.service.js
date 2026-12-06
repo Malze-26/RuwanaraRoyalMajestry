@@ -103,7 +103,7 @@ async function respondToEnquiry(id, staffUserId, payload) {
       try {
         await sendEmail({
           to: updated.email,
-          subject: `Re: ${updated.subject} — Ruwanara Royal Majesty`,
+          subject: `Re: ${updated.subject} — Ruwanara Royal Majestry`,
           text: updated.replyMessage,
           html: renderEmail({
             title: `Response to your enquiry`,

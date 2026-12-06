@@ -19,7 +19,7 @@ export default function HeroSlider({ slides, hotelInfo }) {
                 <div className="mx-auto max-w-7xl px-4 sm:px-6">
                     <p className="text-xs font-semibold uppercase tracking-[0.3em] text-hotel-gold">Welcome</p>
                     <h1 className="mt-3 max-w-2xl font-display text-4xl font-semibold sm:text-5xl">
-                        {hotelInfo?.name || 'Ruwanara Royal Majesty'}
+                        {hotelInfo?.name || 'Ruwanara Royal Majestry'}
                     </h1>
                     {hotelInfo?.tagline && <p className="mt-4 max-w-xl text-white/80">{hotelInfo.tagline}</p>}
                     <div className="mt-8 flex flex-wrap gap-4">

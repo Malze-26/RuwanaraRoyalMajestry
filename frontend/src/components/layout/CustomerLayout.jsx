@@ -22,10 +22,10 @@ export default function CustomerLayout() {
           <Link to="/" className="flex items-center gap-2.5 font-bold text-[#123D35]">
             <img
               src="/assets/logo.png"
-              alt="Ruwanara Royal Majesty logo"
+              alt="Ruwanara Royal Majestry logo"
               className="h-9 w-9 rounded-full object-cover shadow-sm"
             />
-            <span>Ruwanara Royal Majesty — Customer Portal</span>
+            <span>Ruwanara Royal Majestry — Customer Portal</span>
           </Link>
           <div className="flex items-center gap-4 text-sm">
             <NotificationBell />

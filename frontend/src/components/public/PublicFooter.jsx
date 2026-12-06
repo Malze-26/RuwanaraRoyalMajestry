@@ -20,7 +20,7 @@ const FOOTER_LINKS = [
 ];
 
 export default function PublicFooter({ hotelInfo, socialLinks }) {
-    const hotelName = hotelInfo?.name || 'Ruwanara Royal Majesty';
+    const hotelName = hotelInfo?.name || 'Ruwanara Royal Majestry';
     const telHref = (phone) => `tel:${String(phone).replace(/[^\d+]/g, '')}`;
 
     return (

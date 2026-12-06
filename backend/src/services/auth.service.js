@@ -138,7 +138,7 @@ async function register(input) {
   try {
     await notifyUser({
       userId: user.id,
-      title: 'Welcome to Ruwanara Royal Majesty',
+      title: 'Welcome to Ruwanara Royal Majestry',
       message: `Hello ${input.firstName}, your customer account is ready. You can now book rooms, reserve halls, and manage your profile.`,
       type: NOTIFICATION_TYPES.SYSTEM,
       referenceId: user.customer?.id ?? null,
@@ -195,7 +195,7 @@ async function forgotPassword(email) {
   try {
     await sendEmail({
       to: user.email,
-      subject: 'Password Reset Request — Ruwanara Royal Majesty',
+      subject: 'Password Reset Request — Ruwanara Royal Majestry',
       text: `Hello ${firstName}, reset your password using this link (valid for 15 minutes): ${env.clientUrl}${resetPath}`,
       html: renderEmail({
         title: 'Password Reset Request',

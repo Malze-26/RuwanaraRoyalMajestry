@@ -9,7 +9,7 @@ router.get('/health', async (req, res, next) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
     return sendSuccess(res, {
-      message: 'Ruwanara Royal Majesty API is healthy',
+      message: 'Ruwanara Royal Majestry API is healthy',
       data: {
         status: 'UP',
         database: 'CONNECTED',

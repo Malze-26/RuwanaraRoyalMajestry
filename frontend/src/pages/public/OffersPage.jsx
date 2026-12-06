@@ -55,7 +55,7 @@ export default function OffersPage() {
         <img src="/assets/halls/hotel-facade.jpg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" />
         <div className="absolute inset-0 bg-gradient-to-b from-stone-900/40 to-stone-900" />
         <div className="relative mx-auto max-w-3xl px-4">
-          <p className="text-sm font-semibold uppercase tracking-[0.3em] text-[#C5A46D]">Ruwanara Royal Majesty</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.3em] text-[#C5A46D]">Ruwanara Royal Majestry</p>
           <h1 className="mt-3 text-4xl font-extrabold md:text-6xl">Celebrate Every Season</h1>
           <p className="mt-4 text-lg text-stone-300">Christmas, Avurudu, weddings, batch parties and more – exclusive Sri Lankan celebration offers for your stay, your event and your table.</p>
         </div>

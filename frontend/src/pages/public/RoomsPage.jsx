@@ -108,7 +108,7 @@ export default function RoomsPage() {
         {/* Header */}
         <div className="mb-8">
           <p className="text-xs font-semibold uppercase tracking-widest text-[#C5A46D]">
-            Ruwanara Royal Majesty
+            Ruwanara Royal Majestry
           </p>
           <h1 className="mt-1 text-3xl font-bold tracking-tight text-[#123D35]">
             Rooms & Suites

@@ -52,12 +52,12 @@ export default function StaffLayout() {
         <Link to="/" className="flex items-center gap-2.5">
           <img
             src="/assets/logo.png"
-            alt="Ruwanara Royal Majesty logo"
+            alt="Ruwanara Royal Majestry logo"
             className="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-[#C5A46D]/60"
           />
           <div>
             <span className="block text-sm font-bold leading-tight text-[#F7F4ED]">
-              Ruwanara Royal Majesty
+              Ruwanara Royal Majestry
             </span>
             <p className="mt-0.5 text-[11px] text-[#C5A46D]">Staff &amp; Admin Dashboard</p>
           </div>

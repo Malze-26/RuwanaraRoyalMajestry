@@ -76,7 +76,7 @@ export default function RegisterPage() {
         <div className="text-center">
           <img
             src="/assets/logo.png"
-            alt="Ruwanara Royal Majesty logo"
+            alt="Ruwanara Royal Majestry logo"
             className="mx-auto h-16 w-16 rounded-full object-cover shadow-md ring-2 ring-[#C5A46D]/60"
           />
           <h1 className="mt-4 text-2xl font-bold text-stone-900">Create Customer Account</h1>
