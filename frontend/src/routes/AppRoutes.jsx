@@ -28,6 +28,13 @@ import DashboardOverviewPage from '../pages/staff/DashboardOverviewPage';
 import ReportsPage from '../pages/staff/ReportsPage';
 import ManageStaffPage from '../pages/staff/ManageStaffPage';
 import LoginPage from '../pages/auth/LoginPage';
+import RegisterPage from '../pages/auth/RegisterPage';
+import ForgotPasswordPage from '../pages/auth/ForgotPasswordPage';
+import ResetPasswordPage from '../pages/auth/ResetPasswordPage';
+import CustomerDashboardPage from '../pages/customer/CustomerDashboardPage';
+import CustomerProfilePage from '../pages/customer/CustomerProfilePage';
+import CustomerFeedbackEnquiriesPage from '../pages/customer/CustomerFeedbackEnquiriesPage';
+import ManageEnquiriesPage from '../pages/staff/ManageEnquiriesPage';
 
 /**
  * Central Route Registry (Owned by Member 9).
@@ -50,22 +57,24 @@ export default function AppRoutes() {
         <Route path="/facilities" element={<FacilitiesPage />} />
         <Route path="/offers" element={<OffersPage />} />
 
-        {/* Auth Routes (Member 2; /login enabled for Staff/Admin portal access) */}
+        {/* Auth Routes (Member 2) */}
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<PlaceholderPage title="Customer Registration" owner="Member 2" />} />
-        <Route path="/forgot-password" element={<PlaceholderPage title="Password Reset" owner="Member 2" />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
       </Route>
 
       {/* Customer Portal Routes */}
       <Route element={<ProtectedRoute allowedRoles={['CUSTOMER']} />}>
         <Route path="/customer" element={<CustomerLayout />}>
-          <Route index element={<Navigate to="profile" replace />} />
-          <Route path="profile" element={<PlaceholderPage title="Customer Profile" owner="Member 2" />} />
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<CustomerDashboardPage />} />
+          <Route path="profile" element={<CustomerProfilePage />} />
           <Route path="room-bookings" element={<MyRoomBookings />} />
           <Route path="hall-reservations" element={<MyHallReservationsPage />} />
           <Route path="payments" element={<MyPayments />} />
           <Route path="notifications" element={<NotificationsPage />} />
-          <Route path="feedback" element={<PlaceholderPage title="Feedback & Enquiries" owner="Member 2" />} />
+          <Route path="feedback" element={<CustomerFeedbackEnquiriesPage />} />
         </Route>
       </Route>
 
@@ -80,7 +89,14 @@ export default function AppRoutes() {
           <Route path="hall-reservations" element={<ManageHallReservationsPage />} />
           <Route path="menus" element={<ManageMenusPage />} />
           <Route path="offers" element={<ManageOffersPage />} />
-          <Route path="enquiries" element={<PlaceholderPage title="Manage Enquiries, Feedback & Complaints" owner="Member 2" />} />
+          <Route
+            path="enquiries"
+            element={
+              <RoleGuard requiredPermission="manageEnquiries">
+                <ManageEnquiriesPage />
+              </RoleGuard>
+            }
+          />
           <Route
             path="reports"
             element={
