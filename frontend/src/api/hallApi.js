@@ -74,40 +74,40 @@ export const HALL_STATUS_STYLES = {
 // ballroom is King's Court and the wood-floor hall with ring chandeliers is Queen's Court.
 export const HALL_GALLERY_PHOTOS = [
   {
-    url: '/assets/halls/ceremony-decor.jpg',
+    url: '/images/hotel/ballroom-warm-gold.jpg',
+    hall: 'king',
+    label: "King's Court — Warm Gold Wedding Setup",
+    caption: 'Crystal-chandelier grand ballroom arranged in warm gold and white wedding decor',
+  },
+  {
+    url: '/images/hotel/kandyan-wes-dancers.jpg',
     hall: 'king',
     label: "King's Court Kandyan Welcome",
-    caption: 'Wes dancers welcoming the couple inside the crystal-chandelier ballroom',
+    caption: 'Traditional Wes dancers welcoming the couple inside the crystal-chandelier ballroom',
   },
   {
-    url: '/assets/halls/buffet-setup.jpg',
+    url: '/images/hotel/ballroom-red-lighting.jpg',
     hall: 'king',
-    label: "King's Court Buffet Counter",
-    caption: 'Curated Sri Lankan and international buffet dining presentation',
+    label: "King's Court — Crimson Gala Lighting",
+    caption: 'Dramatic crimson ceiling cove lighting, golden pillars, and black & gold table settings',
   },
   {
-    url: '/assets/halls/queens-court.jpg',
+    url: '/images/hotel/ballroom-blue-lighting.jpg',
     hall: 'queen',
-    label: "Queen's Court Reception Layout",
-    caption: 'Round banquet tables with gold-draped linens and floral hoop installations',
+    label: "Queen's Court — Royal Blue Evening Setup",
+    caption: 'Vibrant blue LED ceiling lighting, floral stage dais, and gold Chiavari banquet seating',
   },
   {
-    url: '/assets/halls/kings-court.jpg',
+    url: '/images/hotel/banquet-table-decor.jpg',
     hall: 'queen',
-    label: "Queen's Court Bridal Dais",
-    caption: 'Bridal settee dais, LED ring chandeliers, and gold Chiavari banquet seating',
+    label: 'Formal Black & Gold Table Setting',
+    caption: 'Round banquet tables with gold floral ring centerpieces, glassware, and red napkins',
   },
   {
-    url: '/assets/halls/banquet-dining.jpg',
-    hall: 'queen',
-    label: "Queen's Court Table Setting",
-    caption: 'Formal glassware, floral ring centerpieces, and ambient hall lighting',
-  },
-  {
-    url: '/assets/halls/hotel-facade.jpg',
+    url: '/images/hotel/exterior-facade-signage.jpg',
     hall: null,
     label: 'Ruwanara Royal Majestry Exterior',
-    caption: 'Illuminated colonnaded main entrance on Negombo Road, Dampelessa, Narammala',
+    caption: 'Signature glass facade and main entrance on Negombo Road, Dampelessa, Narammala',
   },
 ];
 

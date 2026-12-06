@@ -77,7 +77,7 @@ export default function HallsPage() {
     <div className="bg-stone-50">
       <section className="relative overflow-hidden bg-stone-900 py-16 text-white">
         <img
-          src="/assets/halls/hotel-facade.jpg"
+          src="/images/hotel/exterior-facade-signage.jpg"
           alt="Ruwanara Royal Majestry Venue"
           className="absolute inset-0 h-full w-full object-cover opacity-35"
         />

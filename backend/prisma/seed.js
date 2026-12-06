@@ -154,8 +154,8 @@ async function main() {
       description: 'Spacious poolside room with direct terrace access, plush king bedding, and complimentary breakfast.',
       amenities: ['Wi-Fi', 'Air Conditioning', 'Pool Access', 'Balcony', 'Mini Bar', 'Safe'],
       status: 'AVAILABLE',
-      imageUrl: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=900&q=80',
-      caption: 'Poolside Premier Interior',
+      imageUrl: '/images/hotel/pool-building-balconies.jpg',
+      caption: 'Poolside Premier Balcony View',
     },
 
     {
@@ -168,8 +168,8 @@ async function main() {
       description: 'Expansive corner suite with separate living lounge, panoramic balcony, luxury bathtub, and personalized butler service.',
       amenities: ['Wi-Fi', 'Air Conditioning', 'Living Lounge', 'Bathtub', 'Private Balcony', 'Espresso Machine', 'Mini Bar'],
       status: 'AVAILABLE',
-      imageUrl: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=80',
-      caption: 'Executive Suite Master Bedroom',
+      imageUrl: '/images/hotel/suite-lounge-room.jpg',
+      caption: 'Majestry Executive Suite Interior & Lounge',
     },
     {
       roomNumber: '304',
@@ -211,13 +211,11 @@ async function main() {
       },
     });
 
-    // Update Room #101 broken local path if it already existed
-    if (room.roomNumber === '101') {
-      await prisma.roomImage.updateMany({
-        where: { roomId: room.id, imageUrl: '/assets/rooms/deluxe-101-main.jpg' },
-        data: { imageUrl, caption },
-      });
-    }
+    // Keep primary image synced with seed data for updated hotel photos
+    await prisma.roomImage.updateMany({
+      where: { roomId: room.id, isPrimary: true },
+      data: { imageUrl, caption },
+    });
   }
 
   // 4. Seed Sample Hall, Package & Service

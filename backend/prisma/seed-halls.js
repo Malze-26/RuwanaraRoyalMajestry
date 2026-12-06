@@ -76,7 +76,7 @@ const HALLS = [
         'The larger of our two banquet halls: a carpeted ballroom with crystal chandeliers and a lit ceiling, ideal for weddings with a Kandyan welcome.',
       amenities: ['Crystal Chandeliers', 'Stage & Lighting', 'Sound System', 'Bridal Changing Room', 'Central A/C'],
       // Assumed (confirm with the hotel): King's Court is the carpeted crystal-chandelier ballroom in ceremony-decor.jpg.
-      imageUrl: '/assets/halls/ceremony-decor.jpg',
+      imageUrl: '/images/hotel/ballroom-warm-gold.jpg',
     },
     packages: weddingPackages(300),
   },

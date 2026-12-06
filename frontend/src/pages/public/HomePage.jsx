@@ -35,7 +35,7 @@ const EXPERIENCE_TABS = [
     title: 'Iconic Sri Lankan Weddings & Corporate Galas',
     description:
       'Celebrate in our pillarless air-conditioned banquet halls with Silver, Gold, and Platinum per-plate packages, bespoke floral staging, and traditional Poruwa ceremony coordination.',
-    image: '/assets/halls/kings-court.jpg',
+    image: '/images/hotel/kandyan-wes-dancers.jpg',
     bullets: [
       'Up to 350+ guests with live date & time slot availability',
       'Curated Poruwa, Ashtaka & Wes Dancers add-on services',
@@ -52,7 +52,7 @@ const EXPERIENCE_TABS = [
     title: 'Local Sri Lankan, Indian, Asian & Seafood Cuisine',
     description:
       'Enjoy family-friendly indoor or terrace dining serving continental, à la carte & Asian breakfasts, Sri Lankan rice & curry, Indian classics, fresh seafood, and pool bar refreshments.',
-    image: '/assets/halls/banquet-dining.jpg',
+    image: '/images/hotel/banquet-table-decor.jpg',
     bullets: [
       'Continental, à la carte & Asian breakfast options',
       'Local, Indian, Asian & fresh seafood specialties',
@@ -69,7 +69,7 @@ const EXPERIENCE_TABS = [
     title: 'Year-Round Outdoor Pool, Kids’ Pool & Fireplace Lounge',
     description:
       'Relax beside our central outdoor swimming pool and dedicated kids’ pool, unwind on the sun terrace or garden lounge, and gather by the outdoor fireplace at dusk.',
-    image: '/images/hotel/pool-view.jpg',
+    image: '/images/hotel/pool-building-balconies.jpg',
     bullets: [
       'Year-round outdoor swimming pool & kids’ pool',
       'Garden, sun terrace, shared lounge & outdoor fireplace',
@@ -86,7 +86,7 @@ const EXPERIENCE_TABS = [
     title: 'Celebrate Every Sri Lankan Season With Special Savings',
     description:
       'Enjoy curated discounts for Christmas, New Year’s Eve, Avurudu getaways, batch reunions, buffet nights, and wedding hall reservations with instant promo codes.',
-    image: '/assets/halls/buffet-setup.jpg',
+    image: '/images/hotel/ballroom-blue-lighting.jpg',
     bullets: [
       'Verified seasonal promo codes ready to copy',
       'Exclusive room, hall, and dining discounts',
