@@ -1,6 +1,6 @@
 const express = require('express');
 const hallReservationController = require('../controllers/hallReservation.controller');
-const { authenticate, authorize } = require('../middlewares/auth.middleware');
+const { authenticate, authorize, requirePermission } = require('../middlewares/auth.middleware');
 const { ROLES } = require('../constants');
 
 const router = express.Router();
@@ -35,37 +35,37 @@ router.patch(
 router.get(
   '/',
   authenticate,
-  authorize(ROLES.STAFF, ROLES.ADMIN),
+  authorize(ROLES.STAFF, ROLES.ADMIN), requirePermission('manageReservations'),
   hallReservationController.getAllReservations
 );
 router.patch(
   '/:id/quotation',
   authenticate,
-  authorize(ROLES.STAFF, ROLES.ADMIN),
+  authorize(ROLES.STAFF, ROLES.ADMIN), requirePermission('manageReservations'),
   hallReservationController.updateQuotation
 );
 router.patch(
   '/:id/confirm',
   authenticate,
-  authorize(ROLES.STAFF, ROLES.ADMIN),
+  authorize(ROLES.STAFF, ROLES.ADMIN), requirePermission('manageReservations'),
   hallReservationController.confirmReservation
 );
 router.patch(
   '/:id/reject',
   authenticate,
-  authorize(ROLES.STAFF, ROLES.ADMIN),
+  authorize(ROLES.STAFF, ROLES.ADMIN), requirePermission('manageReservations'),
   hallReservationController.rejectReservation
 );
 router.patch(
   '/:id/complete',
   authenticate,
-  authorize(ROLES.STAFF, ROLES.ADMIN),
+  authorize(ROLES.STAFF, ROLES.ADMIN), requirePermission('manageReservations'),
   hallReservationController.completeReservation
 );
 router.post(
   '/:id/deposits',
   authenticate,
-  authorize(ROLES.STAFF, ROLES.ADMIN),
+  authorize(ROLES.STAFF, ROLES.ADMIN), requirePermission('manageReservations'),
   hallReservationController.addDeposit
 );
 
