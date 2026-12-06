@@ -1,8 +1,6 @@
 /**
- * Idempotent Public Website & Rich Catalog Seeder — Ruwanara Royal Majesty
- * Populates Member 1 public CMS tables (HotelInfo, AboutContent, HeroSlides,
- * HomeHighlights, GalleryImages, FacilityImages, FacilityHours, SocialLinks, Faqs),
- * enriches Dining/Facilities, and adds 3 published featured guest reviews.
+ * Idempotent Public Website & Authentic Hotel Details Seeder — Ruwanara Royal Majesty
+ * Based on real property details (Negombo Road, Dampelessa, Narammala, Sri Lanka).
  *
  * Usage:
  *   cd backend
@@ -17,32 +15,32 @@ async function seedHotelAndAbout(adminUserId) {
     where: { id: 1 },
     update: {
       name: 'Ruwanara Royal Majesty',
-      tagline: 'Timeless Sri Lankan Hospitality, Luxury Stays & Grand Celebrations',
-      address: 'No. 48, Royal Heritage Avenue, Kurunegala Road',
-      city: 'Kurunegala',
+      tagline: 'Peaceful Luxury Stays, Poolside Dining & Grand Celebrations in Narammala, Sri Lanka',
+      address: 'Negombo Road, Dampelessa, Ambagahagedara, Narammala 60100',
+      city: 'Narammala (Kurunegala District)',
       country: 'Sri Lanka',
-      phone1: '+94 37 222 8900',
-      phone2: '+94 77 890 4500',
+      phone1: '+94 77 748 3977',
+      phone2: '+94 37 224 9100',
       email: 'reservations@ruwanararoyalmajesty.com',
       mapEmbedUrl:
-        'https://www.google.com/maps?q=Kurunegala+Sri+Lanka&output=embed',
-      checkInTime: '14:00',
+        'https://www.google.com/maps?q=Ruwanara+Royal+Majestry,+Negombo+Road,+Dampelessa,+Narammala,+Sri+Lanka&output=embed',
+      checkInTime: '12:00',
       checkOutTime: '11:00',
       updatedById: adminUserId,
     },
     create: {
       id: 1,
       name: 'Ruwanara Royal Majesty',
-      tagline: 'Timeless Sri Lankan Hospitality, Luxury Stays & Grand Celebrations',
-      address: 'No. 48, Royal Heritage Avenue, Kurunegala Road',
-      city: 'Kurunegala',
+      tagline: 'Peaceful Luxury Stays, Poolside Dining & Grand Celebrations in Narammala, Sri Lanka',
+      address: 'Negombo Road, Dampelessa, Ambagahagedara, Narammala 60100',
+      city: 'Narammala (Kurunegala District)',
       country: 'Sri Lanka',
-      phone1: '+94 37 222 8900',
-      phone2: '+94 77 890 4500',
+      phone1: '+94 77 748 3977',
+      phone2: '+94 37 224 9100',
       email: 'reservations@ruwanararoyalmajesty.com',
       mapEmbedUrl:
-        'https://www.google.com/maps?q=Kurunegala+Sri+Lanka&output=embed',
-      checkInTime: '14:00',
+        'https://www.google.com/maps?q=Ruwanara+Royal+Majestry,+Negombo+Road,+Dampelessa,+Narammala,+Sri+Lanka&output=embed',
+      checkInTime: '12:00',
       checkOutTime: '11:00',
       updatedById: adminUserId,
     },
@@ -51,29 +49,29 @@ async function seedHotelAndAbout(adminUserId) {
   await prisma.aboutContent.upsert({
     where: { id: 1 },
     update: {
-      title: 'Where Royal Heritage Meets Contemporary Comfort',
+      title: 'Tranquil Resort Elegance Along Negombo Road, Narammala',
       overview:
-        'Nestled amidst tranquil tropical gardens, Ruwanara Royal Majesty blends refined Sri Lankan hospitality with modern luxury. Whether you are planning a relaxing family getaway, an executive stay, or an unforgettable royal wedding, our dedicated team crafts every detail with warmth and precision.',
+        'Located in Dampelessa, Narammala — just 50 km from Bandaranaike International Airport (Colombo) — Ruwanara Royal Majesty offers a serene, family-friendly escape in Sri Lanka’s North Western Province. Guests enjoy air-conditioned rooms with pool or garden balconies, a year-round outdoor swimming pool with kids’ pool, an on-site multi-cuisine restaurant and pool bar, and grand wedding & banquet halls.',
       history:
-        'Founded with a vision to bring signature resort elegance and grand banquet excellence under one roof, Ruwanara Royal Majesty has grown into a premier destination for both local celebrations and international travelers seeking serene comfort.',
+        'Created to welcome both international travelers en route through the Cultural Triangle and local families celebrating life’s milestones, Ruwanara Royal Majesty combines warm Sri Lankan hospitality, lush courtyard gardens, and spacious banquet venues under one roof.',
       vision:
-        'To be Sri Lanka’s most admired boutique luxury hotel and celebration venue, celebrated for gracious service, culinary artistry, and unforgettable guest moments.',
+        'To be the premier boutique hotel and wedding destination in the Kurunegala District, known for spotless rooms, gracious 24-hour service, and memorable celebrations.',
       mission:
-        'Deliver seamless online reservations, thoughtfully curated rooms, world-class banquet facilities, and personalized hospitality that makes every guest feel genuinely valued.',
+        'Deliver effortless online room bookings and hall reservations, authentic Sri Lankan, Indian, Asian, and seafood dining, and genuine comfort for solo guests, couples, and families alike.',
       imageUrl: '/assets/halls/hotel-facade.jpg',
       updatedById: adminUserId,
     },
     create: {
       id: 1,
-      title: 'Where Royal Heritage Meets Contemporary Comfort',
+      title: 'Tranquil Resort Elegance Along Negombo Road, Narammala',
       overview:
-        'Nestled amidst tranquil tropical gardens, Ruwanara Royal Majesty blends refined Sri Lankan hospitality with modern luxury. Whether you are planning a relaxing family getaway, an executive stay, or an unforgettable royal wedding, our dedicated team crafts every detail with warmth and precision.',
+        'Located in Dampelessa, Narammala — just 50 km from Bandaranaike International Airport (Colombo) — Ruwanara Royal Majesty offers a serene, family-friendly escape in Sri Lanka’s North Western Province. Guests enjoy air-conditioned rooms with pool or garden balconies, a year-round outdoor swimming pool with kids’ pool, an on-site multi-cuisine restaurant and pool bar, and grand wedding & banquet halls.',
       history:
-        'Founded with a vision to bring signature resort elegance and grand banquet excellence under one roof, Ruwanara Royal Majesty has grown into a premier destination for both local celebrations and international travelers seeking serene comfort.',
+        'Created to welcome both international travelers en route through the Cultural Triangle and local families celebrating life’s milestones, Ruwanara Royal Majesty combines warm Sri Lankan hospitality, lush courtyard gardens, and spacious banquet venues under one roof.',
       vision:
-        'To be Sri Lanka’s most admired boutique luxury hotel and celebration venue, celebrated for gracious service, culinary artistry, and unforgettable guest moments.',
+        'To be the premier boutique hotel and wedding destination in the Kurunegala District, known for spotless rooms, gracious 24-hour service, and memorable celebrations.',
       mission:
-        'Deliver seamless online reservations, thoughtfully curated rooms, world-class banquet facilities, and personalized hospitality that makes every guest feel genuinely valued.',
+        'Deliver effortless online room bookings and hall reservations, authentic Sri Lankan, Indian, Asian, and seafood dining, and genuine comfort for solo guests, couples, and families alike.',
       imageUrl: '/assets/halls/hotel-facade.jpg',
       updatedById: adminUserId,
     },
@@ -81,123 +79,119 @@ async function seedHotelAndAbout(adminUserId) {
 }
 
 async function seedHeroSlides() {
-  const existingCount = await prisma.heroSlides.count();
-  if (existingCount > 0) return;
+  const slides = [
+    {
+      title: 'Sanctuary of Royal Elegance in Narammala',
+      subtitle:
+        'Unwind by our year-round outdoor swimming pool & kids’ pool along peaceful Negombo Road, Dampelessa — only 50 km from Colombo Airport.',
+      imageUrl: '/images/hotel/pool-view.jpg',
+      buttonText: 'Explore Rooms & Suites',
+      buttonLink: '/rooms',
+      displayOrder: 1,
+      isActive: true,
+    },
+    {
+      title: 'Grand Weddings & Royal Banquets',
+      subtitle:
+        'Host unforgettable receptions and corporate conferences at King’s Court and Queen’s Court with tailored per-plate packages.',
+      imageUrl: '/assets/halls/kings-court.jpg',
+      buttonText: 'Reserve a Banquet Hall',
+      buttonLink: '/halls',
+      displayOrder: 2,
+      isActive: true,
+    },
+    {
+      title: 'Spacious Rooms With Pool & Garden Views',
+      subtitle:
+        'Standard King, Deluxe Double/Twin, Comfort Triple, and interconnected Family Rooms featuring private balconies and modern comforts.',
+      imageUrl: '/images/hotel/guest-room.jpg',
+      buttonText: 'Check Room Availability',
+      buttonLink: '/rooms',
+      displayOrder: 3,
+      isActive: true,
+    },
+    {
+      title: 'Starlit Poolside Dining & Evening Fireplace',
+      subtitle:
+        'Savour Sri Lankan, Indian, Asian, and seafood specialties paired with refreshing cocktails by our illuminated courtyard pool.',
+      imageUrl: '/images/hotel/night-pool.jpg',
+      buttonText: 'View Seasonal Offers',
+      buttonLink: '/offers',
+      displayOrder: 4,
+      isActive: true,
+    },
+  ];
 
-  await prisma.heroSlides.createMany({
-    data: [
-      {
-        title: 'Sanctuary of Royal Elegance',
-        subtitle:
-          'Unwind by our serene courtyard infinity pool and indulge in timeless Sri Lankan hospitality.',
-        imageUrl: '/images/hotel/pool-view.jpg',
-        buttonText: 'Explore Rooms & Suites',
-        buttonLink: '/rooms',
-        displayOrder: 1,
-        isActive: true,
-      },
-      {
-        title: 'Grand Weddings & Royal Banquets',
-        subtitle:
-          'Host unforgettable weddings and corporate galas at King’s Court and Queen’s Court with bespoke per-plate packages.',
-        imageUrl: '/assets/halls/kings-court.jpg',
-        buttonText: 'Reserve a Banquet Hall',
-        buttonLink: '/halls',
-        displayOrder: 2,
-        isActive: true,
-      },
-      {
-        title: 'Restful Suites Designed for Comfort',
-        subtitle:
-          'Thoughtfully appointed deluxe rooms and family suites with tranquil garden and poolside views.',
-        imageUrl: '/images/hotel/guest-room.jpg',
-        buttonText: 'Check Room Availability',
-        buttonLink: '/rooms',
-        displayOrder: 3,
-        isActive: true,
-      },
-      {
-        title: 'Magical Evenings Under the Stars',
-        subtitle:
-          'Savour signature Sri Lankan cuisine, handcrafted cocktails, and starlit poolside relaxation.',
-        imageUrl: '/images/hotel/night-pool.jpg',
-        buttonText: 'View Seasonal Offers',
-        buttonLink: '/offers',
-        displayOrder: 4,
-        isActive: true,
-      },
-    ],
-  });
+  await prisma.heroSlides.deleteMany({});
+  await prisma.heroSlides.createMany({ data: slides });
 }
 
 async function seedHighlights() {
-  const existingCount = await prisma.homeHighlights.count();
-  if (existingCount > 0) return;
+  const highlights = [
+    {
+      title: 'Pool & Garden View Rooms',
+      description:
+        'Air-conditioned Standard King, Deluxe Double/Twin, Comfort Triple, and Family Rooms with private balconies, flat-screen TVs, and desks.',
+      icon: 'bed',
+      imageUrl: '/images/hotel/guest-room.jpg',
+      linkUrl: '/rooms',
+      displayOrder: 1,
+      isActive: true,
+    },
+    {
+      title: 'Wedding & Banquet Halls',
+      description:
+        'Grand reception venues with Silver, Gold & Platinum packages, Poruwa ceremony setups, and dedicated event coordination.',
+      icon: 'calendar',
+      imageUrl: '/assets/halls/queens-court.jpg',
+      linkUrl: '/halls',
+      displayOrder: 2,
+      isActive: true,
+    },
+    {
+      title: 'Local, Indian, Asian & Seafood Dining',
+      description:
+        'Family-friendly restaurant serving continental, à la carte & Asian breakfasts, seafood specialties, and poolside bar refreshments.',
+      icon: 'utensils',
+      imageUrl: '/assets/halls/banquet-dining.jpg',
+      linkUrl: '/dining',
+      displayOrder: 3,
+      isActive: true,
+    },
+    {
+      title: 'Year-Round Pool & Kids’ Pool',
+      description:
+        'Relax on our sun terrace beside the central outdoor swimming pool, kids’ splash zone, lush gardens, and evening outdoor fireplace.',
+      icon: 'pool',
+      imageUrl: '/images/hotel/pool-courtyard.jpg',
+      linkUrl: '/facilities',
+      displayOrder: 4,
+      isActive: true,
+    },
+    {
+      title: '24-Hour Front Desk & Airport Shuttle',
+      description:
+        'Convenient 50 km access to Bandaranaike International Airport with paid transfers, currency exchange, and 24-hour room service.',
+      icon: 'car',
+      imageUrl: '/assets/halls/hotel-facade.jpg',
+      linkUrl: '/contact',
+      displayOrder: 5,
+      isActive: true,
+    },
+    {
+      title: 'Free Wi-Fi & Private On-Site Parking',
+      description:
+        'Complimentary Wi-Fi in public areas, free private vehicle & bicycle parking, and seasonal Sri Lankan offers year-round.',
+      icon: 'wifi',
+      imageUrl: '/assets/halls/buffet-setup.jpg',
+      linkUrl: '/offers',
+      displayOrder: 6,
+      isActive: true,
+    },
+  ];
 
-  await prisma.homeHighlights.createMany({
-    data: [
-      {
-        title: 'Luxury Rooms & Family Suites',
-        description:
-          'Air-conditioned sanctuaries featuring plush bedding, private balconies, and attentive room service.',
-        icon: 'bed',
-        imageUrl: '/images/hotel/guest-room.jpg',
-        linkUrl: '/rooms',
-        displayOrder: 1,
-        isActive: true,
-      },
-      {
-        title: 'Iconic Wedding & Conference Halls',
-        description:
-          'Pillarless reception halls with Silver, Gold & Platinum packages and traditional Poruwa ceremony services.',
-        icon: 'calendar',
-        imageUrl: '/assets/halls/queens-court.jpg',
-        linkUrl: '/halls',
-        displayOrder: 2,
-        isActive: true,
-      },
-      {
-        title: 'Curated Dining & Lounge Bar',
-        description:
-          'Authentic Sri Lankan rice & curry, continental grills, buffet feasts, and artisanal evening cocktails.',
-        icon: 'utensils',
-        imageUrl: '/assets/halls/banquet-dining.jpg',
-        linkUrl: '/dining',
-        displayOrder: 3,
-        isActive: true,
-      },
-      {
-        title: 'Courtyard Infinity Pool',
-        description:
-          'Swim in our crystal-clear outdoor pool surrounded by lush greenery and ambient evening lighting.',
-        icon: 'pool',
-        imageUrl: '/images/hotel/pool-courtyard.jpg',
-        linkUrl: '/facilities',
-        displayOrder: 4,
-        isActive: true,
-      },
-      {
-        title: 'Seasonal Sri Lankan Offers',
-        description:
-          'Save on Christmas, Avurudu, weddings, batch reunions, and weekend stays with instant promo codes.',
-        icon: 'star',
-        imageUrl: '/assets/halls/buffet-setup.jpg',
-        linkUrl: '/offers',
-        displayOrder: 5,
-        isActive: true,
-      },
-      {
-        title: 'High-Speed Wi-Fi & Valet Parking',
-        description:
-          'Complimentary resort-wide Wi-Fi, secure spacious parking for wedding guests, and 24/7 concierge care.',
-        icon: 'wifi',
-        imageUrl: '/assets/halls/hotel-facade.jpg',
-        linkUrl: '/contact',
-        displayOrder: 6,
-        isActive: true,
-      },
-    ],
-  });
+  await prisma.homeHighlights.deleteMany({});
+  await prisma.homeHighlights.createMany({ data: highlights });
 }
 
 async function seedGallery(adminUserId) {
@@ -207,49 +201,49 @@ async function seedGallery(adminUserId) {
   await prisma.galleryImages.createMany({
     data: [
       {
-        title: 'Ruwanara Royal Majesty Facade',
+        title: 'Ruwanara Royal Majesty — Narammala Facade',
         imageUrl: '/assets/halls/hotel-facade.jpg',
-        altText: 'Ruwanara Royal Majesty hotel exterior view',
+        altText: 'Ruwanara Royal Majesty exterior along Negombo Road, Dampelessa',
         category: 'HOTEL',
         displayOrder: 1,
         uploadedById: adminUserId,
       },
       {
-        title: 'Courtyard Pool View',
+        title: 'Year-Round Outdoor Swimming Pool',
         imageUrl: '/images/hotel/pool-view.jpg',
-        altText: 'Daytime view of the outdoor swimming pool',
+        altText: 'Daytime view of the outdoor swimming pool and sun deck',
         category: 'POOLS',
         displayOrder: 2,
         uploadedById: adminUserId,
       },
       {
-        title: 'Poolside Evening Ambience',
+        title: 'Poolside Bar & Evening Lighting',
         imageUrl: '/images/hotel/night-pool.jpg',
-        altText: 'Illuminated swimming pool at dusk',
+        altText: 'Illuminated swimming pool and terrace at dusk',
         category: 'POOLS',
         displayOrder: 3,
         uploadedById: adminUserId,
       },
       {
-        title: 'Tropical Pool Courtyard',
+        title: 'Garden Courtyard & Sun Terrace',
         imageUrl: '/images/hotel/pool-courtyard.jpg',
-        altText: 'Lush courtyard beside the swimming pool',
+        altText: 'Lush tropical courtyard garden beside the swimming pool',
         category: 'FACILITIES',
         displayOrder: 4,
         uploadedById: adminUserId,
       },
       {
-        title: 'Signature Guest Suite',
+        title: 'Deluxe Guest Room With Balcony',
         imageUrl: '/images/hotel/guest-room.jpg',
-        altText: 'Elegantly furnished hotel guest room',
+        altText: 'Air-conditioned hotel room with plush bedding and seating area',
         category: 'ROOMS',
         displayOrder: 5,
         uploadedById: adminUserId,
       },
       {
-        title: 'King’s Court Ballroom',
+        title: 'King’s Court Grand Ballroom',
         imageUrl: '/assets/halls/kings-court.jpg',
-        altText: 'King’s Court grand wedding hall',
+        altText: 'King’s Court wedding and banquet hall',
         category: 'BANQUET_HALLS',
         displayOrder: 6,
         uploadedById: adminUserId,
@@ -271,15 +265,15 @@ async function seedGallery(adminUserId) {
         uploadedById: adminUserId,
       },
       {
-        title: 'Fine Banquet Dining',
+        title: 'On-Site Family Restaurant',
         imageUrl: '/assets/halls/banquet-dining.jpg',
-        altText: 'Fine dining table setting at Ruwanara Royal Majesty',
+        altText: 'Dining setup at Ruwanara Royal Majesty',
         category: 'RESTAURANT',
         displayOrder: 9,
         uploadedById: adminUserId,
       },
       {
-        title: 'Royal Buffet Spread',
+        title: 'Sri Lankan & Asian Buffet Spread',
         imageUrl: '/assets/halls/buffet-setup.jpg',
         altText: 'Signature hotel buffet display',
         category: 'RESTAURANT',
@@ -293,75 +287,86 @@ async function seedGallery(adminUserId) {
 async function seedFacilitiesAndHours() {
   const facilities = [
     {
-      name: 'Infinity Swimming Pool',
+      name: 'Outdoor Swimming Pool & Kids’ Pool',
       category: 'POOL',
       description:
-        'Outdoor temperature-controlled infinity pool surrounded by tropical palms with sun loungers and poolside refreshment service.',
+        'Year-round outdoor swimming pool with a dedicated kids’ pool, poolside sun terrace, loungers, and direct service from our pool bar.',
       openingHours: '07:00 AM - 08:00 PM',
-      location: 'Courtyard Terrace',
+      location: 'Central Courtyard Deck',
       imageUrl: '/images/hotel/pool-view.jpg',
       displayOrder: 1,
       gallery: [
-        { imageUrl: '/images/hotel/pool-view.jpg', altText: 'Infinity pool daylight view', isPrimary: true, displayOrder: 1 },
-        { imageUrl: '/images/hotel/night-pool.jpg', altText: 'Infinity pool at night', isPrimary: false, displayOrder: 2 },
-        { imageUrl: '/images/hotel/pool-courtyard.jpg', altText: 'Pool courtyard', isPrimary: false, displayOrder: 3 },
+        { imageUrl: '/images/hotel/pool-view.jpg', altText: 'Outdoor pool daylight view', isPrimary: true, displayOrder: 1 },
+        { imageUrl: '/images/hotel/night-pool.jpg', altText: 'Outdoor pool illuminated at night', isPrimary: false, displayOrder: 2 },
+        { imageUrl: '/images/hotel/pool-courtyard.jpg', altText: 'Courtyard sun terrace', isPrimary: false, displayOrder: 3 },
       ],
       openTime: '07:00',
       closeTime: '20:00',
     },
     {
-      name: 'Royal Ayurveda & Wellness Spa',
-      category: 'SPA',
+      name: 'Garden Terrace, Shared Lounge & Outdoor Fireplace',
+      category: 'RECREATION',
       description:
-        'Rejuvenating traditional Sri Lankan herbal therapies, aromatherapy massages, and steam relaxation rooms.',
-      openingHours: '09:00 AM - 09:00 PM',
-      location: 'Garden Wellness Wing',
+        'Relax in our landscaped tropical garden, breezy sun terrace, comfortable shared lounge, and cozy evening outdoor fireplace area.',
+      openingHours: '06:00 AM - 11:00 PM',
+      location: 'Garden & Courtyard Wing',
       imageUrl: '/images/hotel/pool-courtyard.jpg',
       displayOrder: 2,
       gallery: [
-        { imageUrl: '/images/hotel/pool-courtyard.jpg', altText: 'Tranquil spa garden wing', isPrimary: true, displayOrder: 1 },
-      ],
-      openTime: '09:00',
-      closeTime: '21:00',
-    },
-    {
-      name: 'Executive Fitness Studio',
-      category: 'GYM',
-      description:
-        'Air-conditioned modern gym equipped with cardio treadmills, free weights, and stretching zones overlooking the gardens.',
-      openingHours: '06:00 AM - 10:00 PM',
-      location: 'Level 1, East Wing',
-      imageUrl: '/images/hotel/guest-room.jpg',
-      displayOrder: 3,
-      gallery: [
-        { imageUrl: '/images/hotel/guest-room.jpg', altText: 'Executive wellness studio', isPrimary: true, displayOrder: 1 },
+        { imageUrl: '/images/hotel/pool-courtyard.jpg', altText: 'Tropical garden courtyard and terrace', isPrimary: true, displayOrder: 1 },
+        { imageUrl: '/images/hotel/night-pool.jpg', altText: 'Evening outdoor ambience', isPrimary: false, displayOrder: 2 },
       ],
       openTime: '06:00',
-      closeTime: '22:00',
+      closeTime: '23:00',
     },
     {
-      name: 'Complimentary Valet & Banquet Parking',
+      name: '24-Hour Front Desk, Currency Exchange & Airport Shuttle',
+      category: 'OTHER',
+      description:
+        'Round-the-clock reception, daily housekeeping, 24-hour room service, on-site currency exchange, and paid transfers to Bandaranaike International Airport (~50 km).',
+      openingHours: 'Open 24 Hours',
+      location: 'Main Lobby',
+      imageUrl: '/assets/halls/hotel-facade.jpg',
+      displayOrder: 3,
+      gallery: [
+        { imageUrl: '/assets/halls/hotel-facade.jpg', altText: 'Main hotel entrance and lobby wing', isPrimary: true, displayOrder: 1 },
+      ],
+      openTime: '00:00',
+      closeTime: '23:59',
+    },
+    {
+      name: 'Free Private Parking & Bicycle Parking',
       category: 'PARKING',
       description:
-        'Spacious, 24-hour CCTV-monitored parking area accommodating resident guests and large wedding or conference gatherings.',
+        'Complimentary, secure on-site private vehicle parking and bicycle parking available 24/7 for resident guests and banquet visitors.',
       openingHours: 'Open 24 Hours',
-      location: 'Main Entrance & South Courtyard',
+      location: 'Negombo Road Main Entrance',
       imageUrl: '/assets/halls/hotel-facade.jpg',
       displayOrder: 4,
       gallery: [
-        { imageUrl: '/assets/halls/hotel-facade.jpg', altText: 'Hotel entrance and valet zone', isPrimary: true, displayOrder: 1 },
+        { imageUrl: '/assets/halls/hotel-facade.jpg', altText: 'Private hotel parking entrance', isPrimary: true, displayOrder: 1 },
       ],
       openTime: '00:00',
       closeTime: '23:59',
     },
   ];
 
+  // Clean up old placeholder facility names if unused
+  await prisma.facility.updateMany({
+    where: {
+      name: {
+        in: ['Infinity Swimming Pool', 'Royal Ayurveda & Wellness Spa', 'Executive Fitness Studio', 'Complimentary Valet & Banquet Parking'],
+      },
+    },
+    data: { isActive: false },
+  });
+
   for (const f of facilities) {
     const { gallery, openTime, closeTime, ...fields } = f;
     const saved = await prisma.facility.upsert({
       where: { name: fields.name },
-      update: fields,
-      create: fields,
+      update: { ...fields, isActive: true },
+      create: { ...fields, isActive: true },
     });
 
     const imgCount = await prisma.facilityImages.count({ where: { facilityId: saved.id } });
@@ -385,15 +390,20 @@ async function seedDining() {
   const pavilion = await prisma.restaurant.upsert({
     where: { name: 'The Royal Pavilion Restaurant' },
     update: {
+      description:
+        'Family-friendly on-site restaurant serving authentic Sri Lankan, Indian, Asian, and fresh seafood cuisines, with continental, à la carte & Asian breakfasts and special diet menus on request.',
       imageUrl: '/assets/halls/banquet-dining.jpg',
       openingHours: '06:30 AM - 10:30 PM',
+      location: 'Ground Floor & Outdoor Terrace',
+      isActive: true,
     },
     create: {
       name: 'The Royal Pavilion Restaurant',
       type: 'RESTAURANT',
-      description: 'All-day fine dining featuring authentic Sri Lankan specialties and international cuisine.',
+      description:
+        'Family-friendly on-site restaurant serving authentic Sri Lankan, Indian, Asian, and fresh seafood cuisines, with continental, à la carte & Asian breakfasts and special diet menus on request.',
       openingHours: '06:30 AM - 10:30 PM',
-      location: 'Ground Floor, Main Wing',
+      location: 'Ground Floor & Outdoor Terrace',
       imageUrl: '/assets/halls/banquet-dining.jpg',
     },
   });
@@ -401,15 +411,20 @@ async function seedDining() {
   const bar = await prisma.restaurant.upsert({
     where: { name: 'The Emerald Poolside Bar & Lounge' },
     update: {
+      description:
+        'Relaxed open-air pool bar serving chilled beverages, Ceylon-spiced cocktails, fresh fruit mocktails, and light bites beside the courtyard pool.',
       imageUrl: '/images/hotel/night-pool.jpg',
       openingHours: '11:00 AM - 11:30 PM',
+      location: 'Central Pool Deck',
+      isActive: true,
     },
     create: {
       name: 'The Emerald Poolside Bar & Lounge',
       type: 'BAR',
-      description: 'Relaxed open-air lounge serving Ceylon-spiced cocktails, mocktails, artisan teas, and tapas.',
+      description:
+        'Relaxed open-air pool bar serving chilled beverages, Ceylon-spiced cocktails, fresh fruit mocktails, and light bites beside the courtyard pool.',
       openingHours: '11:00 AM - 11:30 PM',
-      location: 'Courtyard Pool Terrace',
+      location: 'Central Pool Deck',
       imageUrl: '/images/hotel/night-pool.jpg',
     },
   });
@@ -429,10 +444,25 @@ async function seedDining() {
     }
   };
 
+  await addMenu(pavilion.id, 'Breakfast Selections', 0, [
+    {
+      name: 'Traditional Sri Lankan & Asian Breakfast',
+      description: 'String hoppers or hoppers served with kiri hodi, pol sambol, dhal curry, seasonal tropical fruit, and Ceylon tea.',
+      price: '2100.00',
+      dietaryTags: ['Local Specialty', 'Breakfast'],
+    },
+    {
+      name: 'Continental Morning Platter',
+      description: 'Freshly baked pastries, farm eggs to order, grilled sausages, toast, preserves, chilled juice, and brewed coffee.',
+      price: '2300.00',
+      dietaryTags: ['Continental', 'Breakfast'],
+    },
+  ]);
+
   await addMenu(pavilion.id, 'Main Courses', 1, [
     {
       name: 'Royal Sri Lankan Rice & Curry',
-      description: 'Fragrant samba rice served with seven slow-simmered traditional curries, papadam, and sambol.',
+      description: 'Fragrant samba rice served with seven slow-simmered traditional curries, papadam, and pol sambol.',
       price: '3200.00',
       dietaryTags: ['Local Specialty'],
     },
@@ -443,10 +473,10 @@ async function seedDining() {
       dietaryTags: ['Seafood', 'Chef Special'],
     },
     {
-      name: 'Herb-Crusted Grilled Chicken Supreme',
-      description: 'Char-grilled chicken breast with rosemary jus, creamy mashed potatoes, and seasonal vegetables.',
-      price: '3900.00',
-      dietaryTags: ['Continental'],
+      name: 'North Indian Butter Chicken & Garlic Naan',
+      description: 'Tender tandoor-roasted chicken simmered in creamy spiced tomato gravy, served with warm buttered garlic naan.',
+      price: '3600.00',
+      dietaryTags: ['Indian Cuisine'],
     },
   ]);
 
@@ -485,7 +515,7 @@ async function seedSocialsAndFaqs() {
   const socials = [
     { platform: 'Facebook', url: 'https://facebook.com/ruwanararoyalmajesty' },
     { platform: 'Instagram', url: 'https://instagram.com/ruwanararoyalmajesty' },
-    { platform: 'YouTube', url: 'https://youtube.com/@ruwanararoyalmajesty' },
+    { platform: 'Booking.com', url: 'https://www.booking.com/hotel/lk/ruwanara-royal-majestry.en-gb.html' },
     { platform: 'TripAdvisor', url: 'https://tripadvisor.com' },
   ];
   for (const s of socials) {
@@ -496,49 +526,47 @@ async function seedSocialsAndFaqs() {
     });
   }
 
-  const faqCount = await prisma.faqs.count();
-  if (faqCount === 0) {
-    await prisma.faqs.createMany({
-      data: [
-        {
-          question: 'How does room booking confirmation work?',
-          answer:
-            'When you submit a room booking request online, it starts as PENDING. Our hotel reservations team verifies live room availability and confirms your booking, sending you an instant in-app and email notification.',
-          displayOrder: 1,
-        },
-        {
-          question: 'What are the standard check-in and check-out times?',
-          answer:
-            'Standard check-in starts at 2:00 PM (14:00) and check-out is by 11:00 AM (11:00). Early check-in or late check-out can be requested via special requests subject to availability.',
-          displayOrder: 2,
-        },
-        {
-          question: 'How do I reserve a wedding or conference hall?',
-          answer:
-            'Visit our Halls page to compare King’s Court and Queen’s Court, check live date/time availability, pick a Silver, Gold, or Platinum package plus optional ceremony services, and submit your reservation request for a formal quotation.',
-          displayOrder: 3,
-        },
-        {
-          question: 'Can I apply seasonal promo codes to my stay or event?',
-          answer:
-            'Yes! Check our Offers page for active seasonal promo codes (such as Avurudu, Christmas, Wedding, and Weekend deals) and copy the code to apply during booking.',
-          displayOrder: 4,
-        },
-        {
-          question: 'Can I modify or cancel a pending booking request?',
-          answer:
-            'Yes. Registered customers can view their booking history, request changes, or cancel pending requests directly from the Customer Portal.',
-          displayOrder: 5,
-        },
-        {
-          question: 'Is parking available for wedding and banquet guests?',
-          answer:
-            'Yes, Ruwanara Royal Majesty provides complimentary, 24/7 monitored parking for both resident hotel guests and large banquet or conference attendees.',
-          displayOrder: 6,
-        },
-      ],
-    });
-  }
+  await prisma.faqs.deleteMany({});
+  await prisma.faqs.createMany({
+    data: [
+      {
+        question: 'Where is Ruwanara Royal Majesty located and how far is Colombo Airport?',
+        answer:
+          'We are located along Negombo Road, Dampelessa, Ambagahagedara, Narammala (Kurunegala District), approximately 50 km from Bandaranaike International Airport (CMB). Paid airport shuttle transfers can be arranged via our 24-hour front desk.',
+        displayOrder: 1,
+      },
+      {
+        question: 'What are the check-in and check-out times?',
+        answer:
+          'Check-in is available from 12:00 PM to 2:00 PM and check-out is until 11:00 AM (10:00 AM – 12:00 PM flexible subject to availability).',
+        displayOrder: 2,
+      },
+      {
+        question: 'How does online room booking confirmation work?',
+        answer:
+          'Every room booking request starts as PENDING until our front desk verifies live availability and confirms it. You receive instant in-app and email updates for confirmations, changes, and payments.',
+        displayOrder: 3,
+      },
+      {
+        question: 'Does the hotel have a swimming pool and kids’ pool?',
+        answer:
+          'Yes! We feature a year-round outdoor swimming pool with a dedicated kids’ pool, sun terrace, garden courtyard, and adjacent pool bar open daily from 7:00 AM to 8:00 PM.',
+        displayOrder: 4,
+      },
+      {
+        question: 'What dining and breakfast options are available on-site?',
+        answer:
+          'Our family-friendly restaurant serves local Sri Lankan, Indian, Asian, and seafood cuisines, along with continental, à la carte, and Asian breakfasts. Special diet menus and 24-hour room service are available on request.',
+        displayOrder: 5,
+      },
+      {
+        question: 'How do I reserve a wedding or conference hall?',
+        answer:
+          'Explore King’s Court and Queen’s Court on our Halls page, check live date/time availability, choose a Silver, Gold, or Platinum package plus optional ceremony services, and submit your request for a formal quotation.',
+        displayOrder: 6,
+      },
+    ],
+  });
 }
 
 async function seedFeaturedTestimonials() {
@@ -559,7 +587,7 @@ async function seedFeaturedTestimonials() {
       country: 'Sri Lanka',
       rating: 5,
       comment:
-        'We celebrated our daughter’s homecoming at Queen’s Court — the floral decor, per-plate buffet, and staff coordination were flawless from start to finish.',
+        'Clean, spacious rooms with peaceful courtyard pool views and wonderfully helpful staff. Our family loved the outdoor pool and fresh Sri Lankan breakfast.',
     },
     {
       email: 'david.clarke@example.com',
@@ -569,7 +597,7 @@ async function seedFeaturedTestimonials() {
       country: 'United Kingdom',
       rating: 5,
       comment:
-        'The Majesty Executive Suite and evening swim in the courtyard pool were unforgettable. Truly warm Sri Lankan hospitality and spotless rooms.',
+        'A quiet, relaxing sanctuary along Negombo Road in Narammala — convenient after landing at Colombo Airport. Spotless room, great seafood curry, and warm hospitality.',
     },
     {
       email: 'kasun.bandara@example.com',
@@ -579,7 +607,7 @@ async function seedFeaturedTestimonials() {
       country: 'Sri Lanka',
       rating: 5,
       comment:
-        'Booking our family weekend stay online was effortless, and the Royal Sri Lankan Rice & Curry at The Royal Pavilion was the highlight of our trip!',
+        'Hosted our family celebration at Queen’s Court — ample free parking for all our guests, beautiful decor, and attentive 24-hour team support throughout.',
     },
   ];
 
@@ -622,7 +650,7 @@ async function seedFeaturedTestimonials() {
 }
 
 async function main() {
-  console.log('Seeding Ruwanara Royal Majesty public website content...');
+  console.log('Seeding authentic Ruwanara Royal Majesty public website content...');
   const adminUser = await prisma.user.findFirst({
     where: { role: { name: 'ADMIN' } },
     select: { id: true },
@@ -637,7 +665,7 @@ async function main() {
   await seedSocialsAndFaqs();
   await seedFeaturedTestimonials();
 
-  console.log('Public website content seed complete!');
+  console.log('Authentic public website content seed complete!');
 }
 
 main()
