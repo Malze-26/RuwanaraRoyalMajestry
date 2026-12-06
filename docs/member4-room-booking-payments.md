@@ -50,6 +50,10 @@ Manual room reservations via phone calls, messages, or paper registers cause slo
 | `POST` | `/room-assignments` | Staff (`manageBookings`) | Assign (or safely reassign) an available room to a confirmed booking |
 | `PATCH` | `/room-assignments/:id/check-in` | Staff (`manageBookings`) | Record check-in timestamp, set booking `CHECKED_IN`, room `OCCUPIED` |
 | `PATCH` | `/room-assignments/:id/check-out` | Staff (`manageBookings`) | Record check-out timestamp, set booking `CHECKED_OUT`, room `AVAILABLE` |
+| `GET` | `/payments/gateway-config` | Authenticated | Get active online payment gateway mode (`PAYHERE_SANDBOX` or `SANDBOX_DEMO`) |
+| `POST` | `/payments/online/initiate` | Customer | Create `PENDING` online payment & signed PayHere hash for own confirmed reservation |
+| `POST` | `/payments/online/:id/complete` | Customer | Complete or decline sandbox 3D-Secure checkout (`PENDING` → `COMPLETED` / `FAILED`) |
+| `POST` | `/payments/payhere/notify` | Public Webhook | Official PayHere server-to-server webhook verified via `md5sig` |
 | `GET` | `/payments/my` | Customer | View own payment history and active reservation balances |
 | `GET` | `/payments/payable-reservations` | Staff (`recordPayments`) | List confirmed room bookings & hall reservations with live balances |
 | `GET` | `/payments` | Staff (`recordPayments`) | List & filter payment ledger (`paymentType`, `paymentMethod`, `search`) |

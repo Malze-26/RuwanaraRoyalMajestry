@@ -29,6 +29,18 @@ export const PAYMENT_TYPE_BADGES = {
 };
 
 export const paymentApi = {
+  getGatewayConfig: async () => {
+    const res = await axiosClient.get('/payments/gateway-config');
+    return res.data?.data;
+  },
+  initiateOnlinePayment: async (payload) => {
+    const res = await axiosClient.post('/payments/online/initiate', payload);
+    return res.data?.data;
+  },
+  completeSandboxPayment: async (paymentId, payload) => {
+    const res = await axiosClient.post(`/payments/online/${paymentId}/complete`, payload);
+    return res.data?.data;
+  },
   getMyPayments: async () => {
     const res = await axiosClient.get('/payments/my');
     return res.data?.data || { payments: [], balances: [] };
