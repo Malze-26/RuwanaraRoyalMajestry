@@ -1,6 +1,6 @@
 const express = require('express');
 const hallController = require('../controllers/hall.controller');
-const { authenticate, authorize } = require('../middlewares/auth.middleware');
+const { authenticate, authorize, requirePermission } = require('../middlewares/auth.middleware');
 const { ROLES } = require('../constants');
 
 const router = express.Router();
@@ -13,17 +13,17 @@ function optionalAuthenticate(req, res, next) {
 
 // Public & Staff service endpoints (registered before /:id)
 router.get('/services', hallController.getServices);
-router.post('/services', authenticate, authorize(ROLES.STAFF, ROLES.ADMIN), hallController.createService);
+router.post('/services', authenticate, authorize(ROLES.STAFF, ROLES.ADMIN), requirePermission('manageHalls'), hallController.createService);
 router.patch(
   '/services/:serviceId',
   authenticate,
-  authorize(ROLES.STAFF, ROLES.ADMIN),
+  authorize(ROLES.STAFF, ROLES.ADMIN), requirePermission('manageHalls'),
   hallController.updateService
 );
 router.delete(
   '/services/:serviceId',
   authenticate,
-  authorize(ROLES.STAFF, ROLES.ADMIN),
+  authorize(ROLES.STAFF, ROLES.ADMIN), requirePermission('manageHalls'),
   hallController.deleteService
 );
 
@@ -33,26 +33,26 @@ router.get('/:id', optionalAuthenticate, hallController.getHallDetails);
 router.get('/:id/availability', hallController.getHallAvailability);
 
 // Staff & Admin hall and package management
-router.post('/', authenticate, authorize(ROLES.STAFF, ROLES.ADMIN), hallController.createHall);
-router.patch('/:id', authenticate, authorize(ROLES.STAFF, ROLES.ADMIN), hallController.updateHall);
-router.delete('/:id', authenticate, authorize(ROLES.STAFF, ROLES.ADMIN), hallController.deleteHall);
+router.post('/', authenticate, authorize(ROLES.STAFF, ROLES.ADMIN), requirePermission('manageHalls'), hallController.createHall);
+router.patch('/:id', authenticate, authorize(ROLES.STAFF, ROLES.ADMIN), requirePermission('manageHalls'), hallController.updateHall);
+router.delete('/:id', authenticate, authorize(ROLES.STAFF, ROLES.ADMIN), requirePermission('manageHalls'), hallController.deleteHall);
 
 router.post(
   '/:id/packages',
   authenticate,
-  authorize(ROLES.STAFF, ROLES.ADMIN),
+  authorize(ROLES.STAFF, ROLES.ADMIN), requirePermission('manageHalls'),
   hallController.createPackage
 );
 router.patch(
   '/:id/packages/:packageId',
   authenticate,
-  authorize(ROLES.STAFF, ROLES.ADMIN),
+  authorize(ROLES.STAFF, ROLES.ADMIN), requirePermission('manageHalls'),
   hallController.updatePackage
 );
 router.delete(
   '/:id/packages/:packageId',
   authenticate,
-  authorize(ROLES.STAFF, ROLES.ADMIN),
+  authorize(ROLES.STAFF, ROLES.ADMIN), requirePermission('manageHalls'),
   hallController.deletePackage
 );
 

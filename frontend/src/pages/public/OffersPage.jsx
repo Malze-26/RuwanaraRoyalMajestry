@@ -52,7 +52,7 @@ export default function OffersPage() {
   return (
     <div className="bg-stone-50">
       <header className="relative overflow-hidden bg-stone-900 py-16 text-center text-white">
-        <img src="/assets/halls/hotel-facade.jpg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" />
+        <img src="/images/hotel/exterior-facade-signage.jpg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" />
         <div className="absolute inset-0 bg-gradient-to-b from-stone-900/40 to-stone-900" />
         <div className="relative mx-auto max-w-3xl px-4">
           <p className="text-sm font-semibold uppercase tracking-[0.3em] text-[#C5A46D]">Ruwanara Royal Majestry</p>

@@ -22,6 +22,7 @@ import bookingApi, {
   toIsoDateOnly,
   todayIsoUtc,
 } from '../../api/bookingApi';
+import OnlinePaymentModal from '../../components/payments/OnlinePaymentModal';
 
 const STATUS_TABS = [
   { id: 'ALL', label: 'All' },
@@ -54,6 +55,9 @@ export default function MyRoomBookings() {
   // Cancel confirmation modal
   const [cancelTarget, setCancelTarget] = useState(null);
   const [cancelling, setCancelling] = useState(false);
+
+  // Online Payment Modal
+  const [payTarget, setPayTarget] = useState(null);
 
   const loadBookings = useCallback(async () => {
     setError('');
@@ -287,7 +291,7 @@ export default function MyRoomBookings() {
           </h2>
           <p className="mt-1 text-sm text-[#26332F]/70">
             {bookings.length === 0
-              ? 'Explore our rooms & suites to request your stay at Ruwanara Royal Majesty.'
+              ? 'Explore our rooms & suites to request your stay at Ruwanara Royal Majestry.'
               : 'Try switching status tabs or clearing your search filter.'}
           </p>
           {bookings.length === 0 && (
@@ -322,8 +326,7 @@ export default function MyRoomBookings() {
                       src={roomImg}
                       alt={booking.room?.title || 'Room'}
                       onError={(e) => {
-                        e.currentTarget.src =
-                          'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=900&q=80';
+                        e.currentTarget.src = '/images/hotel/guest-room.jpg';
                       }}
                       className="h-28 w-full shrink-0 rounded-xl border border-[#E8E2D6] object-cover sm:w-36"
                     />
@@ -454,10 +457,32 @@ export default function MyRoomBookings() {
                       </button>
                     )}
 
+                    {['CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT'].includes(booking.status) &&
+                      Number(booking.remainingBalance ?? booking.totalPrice ?? 0) > 0 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPayTarget({
+                              reservationType: 'ROOM',
+                              id: booking.id,
+                              reference: booking.bookingReference,
+                              title: `${booking.room?.title || 'Room'} (#${booking.room?.roomNumber || '-'})`,
+                              total: booking.totalPrice,
+                              paid: booking.paidAmount || 0,
+                              balance: booking.remainingBalance ?? booking.totalPrice,
+                            })
+                          }
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#123D35] px-3.5 py-1.5 text-xs font-semibold text-[#F7F4ED] shadow-sm transition hover:bg-[#0E2F29]"
+                        >
+                          <CreditCard className="h-3.5 w-3.5 text-[#C5A46D]" />
+                          Pay Online
+                        </button>
+                      )}
+
                     {Number(booking.paidAmount || 0) > 0 && (
                       <Link
                         to="/customer/payments"
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#123D35] px-3 py-1.5 text-xs font-semibold text-[#F7F4ED] hover:bg-[#0E2F29]"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#C5A46D]/70 bg-white px-3 py-1.5 text-xs font-semibold text-[#123D35] hover:bg-[#F7F4ED]"
                       >
                         <CreditCard className="h-3.5 w-3.5 text-[#C5A46D]" />
                         Payment Receipt
@@ -600,6 +625,17 @@ export default function MyRoomBookings() {
             </div>
           </div>
         </div>
+      )}
+      {/* Online Payment Checkout Modal */}
+      {payTarget && (
+        <OnlinePaymentModal
+          reservation={payTarget}
+          onClose={() => setPayTarget(null)}
+          onCompleted={() => {
+            setNotice(`Online payment update received for ${payTarget.reference}.`);
+            loadBookings();
+          }}
+        />
       )}
     </div>
   );

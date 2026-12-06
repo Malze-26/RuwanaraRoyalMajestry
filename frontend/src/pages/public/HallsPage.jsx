@@ -77,7 +77,7 @@ export default function HallsPage() {
     <div className="bg-stone-50">
       <section className="relative overflow-hidden bg-stone-900 py-16 text-white">
         <img
-          src="/assets/halls/hotel-facade.jpg"
+          src="/images/hotel/exterior-facade-signage.jpg"
           alt="Ruwanara Royal Majestry Venue"
           className="absolute inset-0 h-full w-full object-cover opacity-35"
         />
@@ -223,6 +223,12 @@ export default function HallsPage() {
                       className="mt-4 block w-full rounded-md bg-royal-700 px-4 py-2 text-center text-sm font-semibold text-white transition hover:bg-royal-800"
                     >
                       View Packages &amp; Check Availability
+                    </Link>
+                    <Link
+                      to={`/halls/${hall.id}#visit`}
+                      className="mt-2 block w-full rounded-md border border-royal-700 px-4 py-2 text-center text-sm font-semibold text-royal-700 transition hover:bg-royal-50"
+                    >
+                      Book a Visit to See This Hall
                     </Link>
                   </div>
                 </div>

@@ -97,6 +97,36 @@
             ],
             "url": "{{baseUrl}}/payments/my"
           }
+        },
+        {
+          "name": "Initiate Online Payment Checkout (PayHere / Sandbox)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomBookingId\": 1,\n  \"amount\": \"15000.00\",\n  \"paymentType\": \"DEPOSIT\",\n  \"paymentMethod\": \"CARD\"\n}"
+            },
+            "url": "{{baseUrl}}/payments/online/initiate"
+          }
+        },
+        {
+          "name": "Complete Sandbox Online Checkout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"outcome\": \"SUCCESS\",\n  \"cardLast4\": \"4242\",\n  \"cardBrand\": \"Visa\"\n}"
+            },
+            "url": "{{baseUrl}}/payments/online/1/complete"
+          }
         }
       ]
     },

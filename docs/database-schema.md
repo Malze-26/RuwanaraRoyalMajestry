@@ -25,11 +25,12 @@ This document defines the **22 core tables** required by the system specificatio
 - **`RoomBookings`**: Customer booking requests (`customerId` FK, `roomId` FK, `checkInDate`, `checkOutDate`, `guestCount`, `totalPrice` Decimal, `status`, `specialRequests`, `decidedById` FK -> `Users`, `decidedAt`).
 - **`RoomAssignments`**: Operational assignment and check-in/check-out tracking (`bookingId` FK, `roomId` FK, `assignedById` FK -> `Users`, `checkedInAt`, `checkedOutAt`, `notes`).
 
-### 3. Halls & Hall Reservations (4 tables)
+### 3. Halls & Hall Reservations (5 tables)
 - **`Halls`**: Wedding and conference halls (`name`, `type`, `capacity`, `basePrice` Decimal, `description`, `imageUrl`, `isActive`).
 - **`HallPackages`**: Predefined event packages (`hallId` FK, `name`, `description`, `price` Decimal, `inclusions`).
 - **`HallServices`**: Optional add-on services (`name`, `description`, `price` Decimal, `isActive`).
 - **`HallReservations`**: Customer hall reservation requests (`customerId` FK, `hallId` FK, `packageId` FK nullable, `eventType`, `eventDate`, `startTime`, `endTime`, `guestCount`, `totalPrice` Decimal, `status`, `notes`, `decidedById` FK -> `Users`, `decidedAt`). *(Join/selection of `HallServices` can link via reservation services or structured relation.)*
+- **`HallVisits`**: Appointments to visit and see a hall before reserving (`visitReference` unique, `customerId` FK, `hallId` FK, `visitDate`, `startTime`, `endTime`, `contactPhone`, `customerNote`, `staffNote`, `status` [REQUESTED / CONFIRMED / VISITED / CANCELLED / NO_SHOW], `handledById` FK -> `Users`). One active visit per hall slot.
 
 ### 4. Dining & Facilities (4 tables)
 - **`Restaurants`**: Restaurant / bar venues (`name`, `type`, `description`, `openingHours`, `location`, `isActive`).

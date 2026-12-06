@@ -19,6 +19,8 @@ import {
   isSamePhoto,
 } from '../../api/hallApi';
 import { useAuth } from '../../hooks/useAuth';
+import HallVisitBooking from '../../components/halls/HallVisitBooking';
+import TimeSelect from '../../components/halls/TimeSelect';
 
 const EVENT_TYPES = ['Wedding', 'Homecoming', 'Corporate Conference', 'Private Event', 'Banquet'];
 
@@ -312,12 +314,10 @@ export default function HallDetailsPage() {
                       : 'border-stone-200 hover:border-stone-300'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-stone-900">Venue Only (Base Rate)</span>
-                    <span className="text-sm font-bold text-royal-800">
-                      {formatLkr(hall.basePrice)}
-                    </span>
-                  </div>
+                  <span className="block font-semibold text-stone-900">Venue Only (Base Rate)</span>
+                  <span className="mt-0.5 block whitespace-nowrap text-sm font-bold text-royal-800">
+                    {formatLkr(hall.basePrice)}
+                  </span>
                   <p className="mt-1 text-xs text-stone-600">
                     Standard hall reservation without preset catering package.
                   </p>
@@ -336,12 +336,10 @@ export default function HallDetailsPage() {
                           : 'border-stone-200 hover:border-stone-300'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-stone-900">{pkg.name}</span>
-                        <span className="text-sm font-bold text-royal-800">
-                          {formatLkr(pkg.price)}
-                        </span>
-                      </div>
+                      <span className="block font-semibold text-stone-900">{pkg.name}</span>
+                      <span className="mt-0.5 block whitespace-nowrap text-sm font-bold text-royal-800">
+                        {formatLkr(pkg.price)}
+                      </span>
                       <p className="mt-1 text-xs text-stone-600">{pkg.description}</p>
                       {pkg.inclusions?.length > 0 && (
                         <ul className="mt-2 space-y-0.5 text-xs text-stone-700">
@@ -369,27 +367,25 @@ export default function HallDetailsPage() {
                     return (
                       <label
                         key={svc.id}
-                        className={`flex cursor-pointer items-start justify-between gap-3 rounded-lg border p-3 transition ${
+                        className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 transition ${
                           checked ? 'border-royal-700 bg-royal-50' : 'border-stone-200 hover:bg-stone-50'
                         }`}
                       >
-                        <div className="flex items-start gap-2.5">
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={() => toggleService(svc.id)}
-                            className="mt-1 h-4 w-4 rounded border-stone-300 text-royal-700 focus:ring-royal-600"
-                          />
-                          <div>
-                            <p className="text-sm font-semibold text-stone-900">{svc.name}</p>
-                            {svc.description && (
-                              <p className="text-xs text-stone-600">{svc.description}</p>
-                            )}
-                          </div>
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleService(svc.id)}
+                          className="mt-1 h-4 w-4 shrink-0 rounded border-stone-300 text-royal-700 focus:ring-royal-600"
+                        />
+                        <div>
+                          <p className="text-sm font-semibold text-stone-900">{svc.name}</p>
+                          <p className="whitespace-nowrap text-xs font-bold text-royal-800">
+                            + {formatLkr(svc.price)}
+                          </p>
+                          {svc.description && (
+                            <p className="mt-0.5 text-xs text-stone-600">{svc.description}</p>
+                          )}
                         </div>
-                        <span className="shrink-0 text-xs font-bold text-royal-800">
-                          +{formatLkr(svc.price)}
-                        </span>
                       </label>
                     );
                   })}
@@ -400,7 +396,10 @@ export default function HallDetailsPage() {
 
           {/* Right Column: Availability Checker + Reservation Form */}
           <div className="space-y-6">
+            <HallVisitBooking hall={hall} />
+
             <div className="rounded-lg border border-stone-200 bg-white p-6 shadow-sm">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-stone-500">Step 2</p>
               <h2 className="text-lg font-bold text-stone-900">Request Hall Reservation</h2>
               <p className="mt-1 text-xs text-stone-600">
                 All new requests start as <strong>PENDING</strong> until confirmed by hotel staff.
@@ -438,17 +437,24 @@ export default function HallDetailsPage() {
                 <form onSubmit={handleSubmitReservation} className="mt-5 space-y-4">
                   <div>
                     <label className="block text-xs font-semibold text-stone-700">Event Type</label>
-                    <select
-                      value={eventType}
-                      onChange={(e) => setEventType(e.target.value)}
-                      className="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-royal-600 focus:outline-none"
-                    >
+                    <div className="mt-1.5 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Event type">
                       {EVENT_TYPES.map((t) => (
-                        <option key={t} value={t}>
+                        <button
+                          key={t}
+                          type="button"
+                          role="radio"
+                          aria-checked={eventType === t}
+                          onClick={() => setEventType(t)}
+                          className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                            eventType === t
+                              ? 'border-royal-700 bg-royal-700 text-white'
+                              : 'border-stone-300 bg-white text-stone-700 hover:border-royal-400'
+                          }`}
+                        >
                           {t}
-                        </option>
+                        </button>
                       ))}
-                    </select>
+                    </div>
                   </div>
 
                   <div>
@@ -487,30 +493,27 @@ export default function HallDetailsPage() {
                     <div className="mt-2 grid grid-cols-2 gap-2">
                       <div>
                         <label className="block text-[11px] text-stone-500">Start Time</label>
-                        <input
-                          type="time"
+                        <TimeSelect
+                          label="Start time"
                           value={startTime}
-                          onChange={(e) => {
+                          onChange={(value) => {
                             setSlotPreset('CUSTOM');
-                            setStartTime(e.target.value);
+                            setStartTime(value);
                             setAvailabilityResult(null);
                           }}
-                          required
-                          className="mt-0.5 w-full rounded-md border border-stone-300 px-2.5 py-1.5 text-sm"
                         />
                       </div>
                       <div>
                         <label className="block text-[11px] text-stone-500">End Time</label>
-                        <input
-                          type="time"
+                        <TimeSelect
+                          label="End time"
                           value={endTime}
-                          onChange={(e) => {
+                          min={startTime}
+                          onChange={(value) => {
                             setSlotPreset('CUSTOM');
-                            setEndTime(e.target.value);
+                            setEndTime(value);
                             setAvailabilityResult(null);
                           }}
-                          required
-                          className="mt-0.5 w-full rounded-md border border-stone-300 px-2.5 py-1.5 text-sm"
                         />
                       </div>
                     </div>
@@ -554,8 +557,7 @@ export default function HallDetailsPage() {
                           <ul className="mt-1 space-y-0.5">
                             {availabilityResult.conflictingSlots.map((c) => (
                               <li key={c.id}>
-                                Booked: {formatTimeOnly(c.startTime)} - {formatTimeOnly(c.endTime)} (
-                                {c.eventType})
+                                Already booked: {formatTimeOnly(c.startTime)} - {formatTimeOnly(c.endTime)}
                               </li>
                             ))}
                           </ul>
