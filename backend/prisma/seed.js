@@ -211,10 +211,47 @@ async function main() {
       },
     });
 
-    // Keep primary image synced with seed data for updated hotel photos
-    await prisma.roomImage.updateMany({
-      where: { roomId: room.id, isPrimary: true },
-      data: { imageUrl, caption },
+    // Sync full multi-photo gallery for each room (primary + authentic hotel/pool/balcony views)
+    const secondaryByRoom = {
+      '101': [
+        { imageUrl: '/images/hotel/guest-room.jpg', caption: 'Deluxe Room Seating & Interior', sortOrder: 2 },
+        { imageUrl: '/images/hotel/pool-courtyard.jpg', caption: 'Garden & Courtyard View', sortOrder: 3 },
+      ],
+      '102': [
+        { imageUrl: '/images/hotel/pool-courtyard.jpg', caption: 'Courtyard Garden Terrace', sortOrder: 2 },
+        { imageUrl: '/images/hotel/exterior-facade-signage.jpg', caption: 'Hotel Main Entrance', sortOrder: 3 },
+      ],
+      '108': [
+        { imageUrl: '/images/hotel/guest-room.jpg', caption: 'Classic Guest Room View', sortOrder: 2 },
+      ],
+      '201': [
+        { imageUrl: '/images/hotel/suite-lounge-room.jpg', caption: 'Lounge & Desk Corner', sortOrder: 2 },
+        { imageUrl: '/images/hotel/pool-view.jpg', caption: 'Pool View From Terrace', sortOrder: 3 },
+      ],
+      '205': [
+        { imageUrl: '/images/hotel/pool-view.jpg', caption: 'Courtyard Swimming Pool', sortOrder: 2 },
+        { imageUrl: '/images/hotel/night-pool.jpg', caption: 'Evening Poolside Ambience', sortOrder: 3 },
+        { imageUrl: '/images/hotel/guest-room.jpg', caption: 'Poolside Guest Interior', sortOrder: 4 },
+      ],
+      '301': [
+        { imageUrl: '/images/hotel/pool-building-balconies.jpg', caption: 'Private Balcony Overlooking Pool', sortOrder: 2 },
+        { imageUrl: '/images/hotel/night-pool.jpg', caption: 'Evening Courtyard View', sortOrder: 3 },
+        { imageUrl: '/images/hotel/exterior-facade-signage.jpg', caption: 'Ruwanara Royal Majestry', sortOrder: 4 },
+      ],
+      '304': [
+        { imageUrl: '/images/hotel/suite-lounge-room.jpg', caption: 'Family Suite Lounge Area', sortOrder: 2 },
+        { imageUrl: '/images/hotel/pool-building-balconies.jpg', caption: 'Poolside Balconies', sortOrder: 3 },
+      ],
+    };
+
+    const fullImages = [
+      { imageUrl, caption, isPrimary: true, sortOrder: 1 },
+      ...(secondaryByRoom[room.roomNumber] || []).map((img) => ({ ...img, isPrimary: false })),
+    ];
+
+    await prisma.roomImage.deleteMany({ where: { roomId: room.id } });
+    await prisma.roomImage.createMany({
+      data: fullImages.map((img) => ({ ...img, roomId: room.id })),
     });
   }
 

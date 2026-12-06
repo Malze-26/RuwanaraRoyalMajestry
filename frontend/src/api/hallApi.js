@@ -86,10 +86,34 @@ export const HALL_GALLERY_PHOTOS = [
     caption: 'Traditional Wes dancers welcoming the couple inside the crystal-chandelier ballroom',
   },
   {
+    url: '/assets/halls/ceremony-decor.jpg',
+    hall: 'king',
+    label: "King's Court Ceremony Stage",
+    caption: 'Traditional wedding ceremony staging and floral decor inside the main ballroom',
+  },
+  {
     url: '/images/hotel/ballroom-red-lighting.jpg',
     hall: 'king',
     label: "King's Court — Crimson Gala Lighting",
     caption: 'Dramatic crimson ceiling cove lighting, golden pillars, and black & gold table settings',
+  },
+  {
+    url: '/assets/halls/buffet-setup.jpg',
+    hall: 'king',
+    label: "King's Court Buffet Counter",
+    caption: 'Curated Sri Lankan and international buffet dining presentation',
+  },
+  {
+    url: '/assets/halls/queens-court.jpg',
+    hall: 'queen',
+    label: "Queen's Court Reception Layout",
+    caption: 'Round banquet tables with gold-draped linens and floral hoop installations',
+  },
+  {
+    url: '/assets/halls/kings-court.jpg',
+    hall: 'queen',
+    label: "Queen's Court Bridal Dais",
+    caption: 'Bridal settee dais, LED ring chandeliers, and gold Chiavari banquet seating',
   },
   {
     url: '/images/hotel/ballroom-blue-lighting.jpg',
@@ -104,10 +128,22 @@ export const HALL_GALLERY_PHOTOS = [
     caption: 'Round banquet tables with gold floral ring centerpieces, glassware, and red napkins',
   },
   {
+    url: '/assets/halls/banquet-dining.jpg',
+    hall: 'queen',
+    label: "Queen's Court Fine Dining Table",
+    caption: 'Formal glassware, floral ring centerpieces, and ambient hall lighting',
+  },
+  {
     url: '/images/hotel/exterior-facade-signage.jpg',
     hall: null,
-    label: 'Ruwanara Royal Majestry Exterior',
+    label: 'Ruwanara Royal Majestry Main Facade',
     caption: 'Signature glass facade and main entrance on Negombo Road, Dampelessa, Narammala',
+  },
+  {
+    url: '/assets/halls/hotel-facade.jpg',
+    hall: null,
+    label: 'Ruwanara Royal Majestry Evening Exterior',
+    caption: 'Illuminated colonnaded main entrance welcoming wedding and banquet guests',
   },
 ];
 
