@@ -224,6 +224,12 @@ export default function HallsPage() {
                     >
                       View Packages &amp; Check Availability
                     </Link>
+                    <Link
+                      to={`/halls/${hall.id}#visit`}
+                      className="mt-2 block w-full rounded-md border border-royal-700 px-4 py-2 text-center text-sm font-semibold text-royal-700 transition hover:bg-royal-50"
+                    >
+                      Book a Visit to See This Hall
+                    </Link>
                   </div>
                 </div>
               </article>

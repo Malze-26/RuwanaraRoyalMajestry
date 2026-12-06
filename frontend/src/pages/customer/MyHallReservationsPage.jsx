@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import MyHallVisits from '../../components/halls/MyHallVisits';
 import { Calendar, Edit3, Users, XCircle } from 'lucide-react';
 import {
   formatDateOnly,
@@ -105,6 +106,8 @@ export default function MyHallReservationsPage() {
           New Hall Reservation
         </Link>
       </div>
+
+      <MyHallVisits />
 
       {actionMessage && (
         <div className="mt-4 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800">

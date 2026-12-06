@@ -148,3 +148,30 @@ export function getHallImageUrl(hall) {
   if (hall?.type === 'WEDDING') return '/assets/halls/grand-ballroom.jpg';
   return '/assets/halls/queens-court.jpg';
 }
+
+// Hall visits (Member 5): customers book a time to come and see a hall before reserving it.
+export const hallVisitApi = {
+  getSlots: (hallId, date) => axiosClient.get('/hall-visits/slots', { params: { hallId, date } }),
+  createVisit: (payload) => axiosClient.post('/hall-visits', payload),
+  getMyVisits: () => axiosClient.get('/hall-visits/my'),
+  cancelMyVisit: (id) => axiosClient.patch(`/hall-visits/${id}/cancel`),
+  getAllVisits: (params = {}) => axiosClient.get('/hall-visits', { params }),
+  confirmVisit: (id, staffNote) => axiosClient.patch(`/hall-visits/${id}/confirm`, { staffNote }),
+  rescheduleVisit: (id, payload) => axiosClient.patch(`/hall-visits/${id}/reschedule`, payload),
+  cancelVisitByStaff: (id, staffNote) => axiosClient.patch(`/hall-visits/${id}/staff-cancel`, { staffNote }),
+  recordOutcome: (id, outcome) => axiosClient.patch(`/hall-visits/${id}/outcome`, { outcome }),
+};
+
+export const HALL_VISIT_STATUS_STYLES = {
+  REQUESTED: 'bg-amber-100 text-amber-800 border-amber-200',
+  CONFIRMED: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+  VISITED: 'bg-sky-100 text-sky-800 border-sky-200',
+  CANCELLED: 'bg-stone-200 text-stone-700 border-stone-300',
+  NO_SHOW: 'bg-rose-100 text-rose-800 border-rose-200',
+};
+
+/** Sri Lanka date (YYYY-MM-DD) `daysAhead` days from today. */
+export function colomboDateIso(daysAhead = 0) {
+  const d = new Date(Date.now() + 330 * 60 * 1000 + daysAhead * 24 * 60 * 60 * 1000);
+  return d.toISOString().slice(0, 10);
+}

@@ -45,6 +45,7 @@ router.use('/payments', require('./payment.routes'));
 // Member 5 — Wedding & Conference Reservations:
 router.use('/halls', require('./hall.routes'));
 router.use('/hall-reservations', require('./hallReservation.routes'));
+router.use('/hall-visits', require('./hallVisit.routes'));
 //
 // Member 6 — Restaurant, Bar & Facilities:
 router.use('/restaurants', require('./restaurant.routes'));

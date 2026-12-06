@@ -143,9 +143,14 @@ async function checkHallAvailability(hallId, { eventDate, startTime, endTime, pa
     orderBy: { startTime: 'asc' },
   });
 
-  const conflictingSlots = confirmedOnDate.filter((existing) =>
-    hasTimeWindowOverlap(startTime, endTime, existing.startTime, existing.endTime)
-  );
+  // Public endpoint: only say when the hall is busy, never whose booking it is.
+  const conflictingSlots = confirmedOnDate
+    .filter((existing) => hasTimeWindowOverlap(startTime, endTime, existing.startTime, existing.endTime))
+    .map(({ startTime: busyStart, endTime: busyEnd }, index) => ({
+      id: index + 1,
+      startTime: busyStart,
+      endTime: busyEnd,
+    }));
 
   const pricing = calculateHallEstimateDecimal({
     basePrice: hall.basePrice,

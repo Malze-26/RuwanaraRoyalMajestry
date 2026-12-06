@@ -43,7 +43,8 @@ Errors should return consistent HTTP status codes (`400`, `401`, `403`, `404`, `
 | `GET` | `/rooms/:id` | Public | Room details & images |
 | `GET` | `/rooms/:id/availability` | Public | Check room availability & calculate price |
 | `GET` | `/halls` | Public | List halls with packages & services |
-| `GET` | `/halls/:id/availability` | Public | Check hall date/time availability |
+| `GET` | `/halls/:id/availability` | Public | Check hall date/time availability (busy times only, no other customer's details) |
+| `GET` | `/hall-visits/slots?hallId=&date=` | Public | Free one-hour slots (09:00-17:00) to visit and see a hall |
 | `GET` | `/restaurants` | Public | List restaurants/bars with menu categories & items |
 | `GET` | `/facilities` | Public | List pool and hotel facilities |
 | `GET` | `/offers` | Public | List active promotional offers |
@@ -67,6 +68,9 @@ Errors should return consistent HTTP status codes (`400`, `401`, `403`, `404`, `
 | `GET` | `/hall-reservations/my` | Customer | View own hall reservations |
 | `PATCH` | `/hall-reservations/:id/change-request` | Customer | Request change for own hall reservation |
 | `PATCH` | `/hall-reservations/:id/cancel` | Customer | Cancel own hall reservation |
+| `POST` | `/hall-visits` | Customer | Book a time to visit and see a hall before reserving (`REQUESTED`) |
+| `GET` | `/hall-visits/my` | Customer | View own hall visits |
+| `PATCH` | `/hall-visits/:id/cancel` | Customer | Cancel own upcoming hall visit |
 | `GET` | `/payments/my` | Customer | View own payment records & balances |
 | `GET` | `/payments` | Staff | View recorded payments (optionally filter by booking/reservation) |
 | `POST` | `/payments` | Staff | Record a deposit/partial/full payment against one reservation |
@@ -90,6 +94,13 @@ Errors should return consistent HTTP status codes (`400`, `401`, `403`, `404`, `
 | `PATCH` | `/hall-reservations/:id/quotation` | Staff | Prepare/update hall reservation quotation & details |
 | `PATCH` | `/hall-reservations/:id/confirm` | Staff | Re-check hall availability in transaction & confirm |
 | `PATCH` | `/hall-reservations/:id/reject` | Staff | Reject reservation with reason & notify customer |
+| `PATCH` | `/hall-reservations/:id/complete` | Staff | Mark a confirmed event as completed after the event date |
+| `POST` | `/hall-reservations/:id/deposits` | Staff | Record hall advance/payment; a PENDING request with no clash is auto-confirmed |
+| `GET` | `/hall-visits` | Staff | List/filter hall visits (status, hall, upcoming) |
+| `PATCH` | `/hall-visits/:id/confirm` | Staff | Confirm a requested visit |
+| `PATCH` | `/hall-visits/:id/reschedule` | Staff | Move a visit to another free slot (stays confirmed) |
+| `PATCH` | `/hall-visits/:id/staff-cancel` | Staff | Cancel a visit with a reason for the customer |
+| `PATCH` | `/hall-visits/:id/outcome` | Staff | Mark a past confirmed visit `VISITED` or `NO_SHOW` |
 | `POST/PATCH/DELETE` | `/rooms`, `/halls`, `/menus`, `/facilities`, `/offers` | Staff / Admin | Manage hotel catalog and content |
 | `POST` | `/payments` | Staff | Record deposit/payment & update balance |
 | `GET` | `/enquiries`, `/complaints`, `/feedback` | Staff | Review and filter customer communications |
