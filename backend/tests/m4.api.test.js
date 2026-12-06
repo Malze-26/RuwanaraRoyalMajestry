@@ -277,12 +277,38 @@ const fakePrisma = {
         hallReservation: null,
       };
     },
+    findFirst: async ({ where = {} } = {}) => {
+      const found = state.payments.find((p) => {
+        if (where.id !== undefined && p.id !== where.id) return false;
+        if (where.customerId !== undefined && p.customerId !== where.customerId) return false;
+        if (where.referenceNo !== undefined && p.referenceNo !== where.referenceNo) return false;
+        return true;
+      });
+      if (!found) return null;
+      const booking = state.bookings.find((b) => b.id === found.roomBookingId);
+      return {
+        ...found,
+        roomBooking: booking ? { id: booking.id, bookingReference: booking.bookingReference, totalPrice: booking.totalPrice, status: booking.status } : null,
+        hallReservation: null,
+      };
+    },
+    update: async ({ where, data }) => {
+      const found = state.payments.find((p) => p.id === where.id);
+      Object.assign(found, data);
+      const booking = state.bookings.find((b) => b.id === found.roomBookingId);
+      return {
+        ...found,
+        roomBooking: booking ? { id: booking.id, bookingReference: booking.bookingReference, totalPrice: booking.totalPrice } : null,
+        hallReservation: null,
+      };
+    },
     findMany: async ({ where = {} } = {}) =>
       state.payments
         .filter((p) => {
           if (where.customerId !== undefined && p.customerId !== where.customerId) return false;
           if (where.roomBookingId !== undefined && p.roomBookingId !== where.roomBookingId) return false;
           if (where.paymentType !== undefined && p.paymentType !== where.paymentType) return false;
+          if (where.paymentStatus !== undefined && p.paymentStatus !== where.paymentStatus) return false;
           return true;
         })
         .map((p) => {
@@ -528,4 +554,120 @@ test('full booking lifecycle: pending request, double-booking conflict protectio
   });
   assert.equal(checkOutRes.status, 200);
   assert.equal(state.rooms[0].status, 'AVAILABLE');
+});
+
+test('online payment gateway: pending booking blocked, confirmed booking sandbox checkout & PayHere md5sig webhook', async () => {
+  const crypto = require('crypto');
+  const checkIn = futureDate(40);
+  const checkOut = futureDate(42);
+
+  // Create booking for Guest 2 on Room 2 (2 nights * 16500 = 33000)
+  const createRes = await fetch(`${base}/room-bookings`, {
+    method: 'POST',
+    headers: authHeaders(2),
+    body: JSON.stringify({ roomId: 2, checkInDate: checkIn, checkOutDate: checkOut, guestCount: 2 }),
+  });
+  assert.equal(createRes.status, 201);
+  const booking = (await createRes.json()).data;
+
+  // Online payment BEFORE confirmation -> 409
+  const blockedRes = await fetch(`${base}/payments/online/initiate`, {
+    method: 'POST',
+    headers: authHeaders(2),
+    body: JSON.stringify({ roomBookingId: booking.id, amount: '10000.00', paymentType: 'DEPOSIT', paymentMethod: 'CARD' }),
+  });
+  assert.equal(blockedRes.status, 409);
+
+  // Confirm booking as receptionist
+  const confirmRes = await fetch(`${base}/room-bookings/${booking.id}/confirm`, {
+    method: 'PATCH',
+    headers: authHeaders(3),
+  });
+  assert.equal(confirmRes.status, 200);
+
+  // Cross-customer isolation: Guest 1 cannot pay Guest 2's booking -> 404
+  const foreignRes = await fetch(`${base}/payments/online/initiate`, {
+    method: 'POST',
+    headers: authHeaders(1),
+    body: JSON.stringify({ roomBookingId: booking.id, amount: '10000.00', paymentType: 'DEPOSIT', paymentMethod: 'CARD' }),
+  });
+  assert.equal(foreignRes.status, 404);
+
+  // Guest 2 initiates sandbox checkout (10,000 deposit) -> PENDING
+  const initRes = await fetch(`${base}/payments/online/initiate`, {
+    method: 'POST',
+    headers: authHeaders(2),
+    body: JSON.stringify({ roomBookingId: booking.id, amount: '10000.00', paymentType: 'DEPOSIT', paymentMethod: 'CARD' }),
+  });
+  assert.equal(initRes.status, 201);
+  const session = (await initRes.json()).data;
+  assert.equal(session.payment.paymentStatus, 'PENDING');
+  assert.match(session.orderId, /^PH-/);
+
+  // Complete sandbox checkout -> COMPLETED
+  const doneRes = await fetch(`${base}/payments/online/${session.payment.id}/complete`, {
+    method: 'POST',
+    headers: authHeaders(2),
+    body: JSON.stringify({ outcome: 'SUCCESS', cardLast4: '4242', cardBrand: 'Visa' }),
+  });
+  assert.equal(doneRes.status, 200);
+  assert.equal((await doneRes.json()).data.paymentStatus, 'COMPLETED');
+
+  // Test PayHere md5sig webhook verification for remaining 23,000
+  process.env.PAYHERE_MERCHANT_ID = '1220001';
+  process.env.PAYHERE_MERCHANT_SECRET = 'test_payhere_secret';
+  try {
+    const init2 = await fetch(`${base}/payments/online/initiate`, {
+      method: 'POST',
+      headers: authHeaders(2),
+      body: JSON.stringify({ roomBookingId: booking.id, amount: '23000.00', paymentType: 'FULL', paymentMethod: 'ONLINE' }),
+    });
+    assert.equal(init2.status, 201);
+    const s2 = (await init2.json()).data;
+    assert.equal(s2.mode, 'PAYHERE_SANDBOX');
+    assert.ok(s2.payherePayload.hash);
+
+    // Invalid signature -> 400
+    const badWebhook = await fetch(`${base}/payments/payhere/notify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        merchant_id: '1220001',
+        order_id: s2.orderId,
+        payhere_amount: '23000.00',
+        payhere_currency: 'LKR',
+        status_code: '2',
+        md5sig: 'INVALID',
+      }),
+    });
+    assert.equal(badWebhook.status, 400);
+
+    // Valid md5sig -> 200 COMPLETED
+    const hashedSecret = crypto.createHash('md5').update('test_payhere_secret').digest('hex').toUpperCase();
+    const validSig = crypto
+      .createHash('md5')
+      .update(`1220001${s2.orderId}23000.00LKR2${hashedSecret}`)
+      .digest('hex')
+      .toUpperCase();
+
+    const okWebhook = await fetch(`${base}/payments/payhere/notify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        merchant_id: '1220001',
+        order_id: s2.orderId,
+        payhere_amount: '23000.00',
+        payhere_currency: 'LKR',
+        status_code: '2',
+        md5sig: validSig,
+        payment_id: 'PH-GW-9911',
+        method: 'VISA',
+      }),
+    });
+    assert.equal(okWebhook.status, 200);
+    assert.equal((await okWebhook.json()).data.paymentStatus, 'COMPLETED');
+  } finally {
+    delete process.env.PAYHERE_MERCHANT_ID;
+    delete process.env.PAYHERE_MERCHANT_SECRET;
+  }
 });

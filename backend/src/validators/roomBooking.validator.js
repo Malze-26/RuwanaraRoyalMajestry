@@ -155,6 +155,58 @@ function validateAssignment(payload) {
   };
 }
 
+function validateInitiateOnlinePayment(payload = {}) {
+  const hasRoomBooking = payload.roomBookingId !== undefined && payload.roomBookingId !== null;
+  const hasHallReservation = payload.hallReservationId !== undefined && payload.hallReservationId !== null;
+  if (hasRoomBooking === hasHallReservation) {
+    throw new AppError('Provide exactly one roomBookingId or hallReservationId.', 400);
+  }
+
+  const amountString = String(payload.amount ?? '');
+  if (!/^\d{1,10}(\.\d{1,2})?$/.test(amountString) || Number(amountString) <= 0) {
+    throw new AppError('amount must be a positive value with at most two decimal places.', 400);
+  }
+
+  const allowedOnlineTypes = ['DEPOSIT', 'PARTIAL', 'FULL'];
+  const paymentType = payload.paymentType || 'DEPOSIT';
+  if (!allowedOnlineTypes.includes(paymentType)) {
+    throw new AppError('paymentType must be DEPOSIT, PARTIAL, or FULL.', 400);
+  }
+
+  const allowedMethods = ['ONLINE', 'CARD'];
+  const paymentMethod = payload.paymentMethod || 'ONLINE';
+  if (!allowedMethods.includes(paymentMethod)) {
+    throw new AppError('paymentMethod for online checkout must be ONLINE or CARD.', 400);
+  }
+
+  return {
+    roomBookingId: hasRoomBooking ? positiveInteger(payload.roomBookingId, 'roomBookingId') : null,
+    hallReservationId: hasHallReservation ? positiveInteger(payload.hallReservationId, 'hallReservationId') : null,
+    amount: amountString,
+    paymentType,
+    paymentMethod,
+  };
+}
+
+function validateCompleteSandboxPayment(payload = {}) {
+  const outcome = String(payload.outcome || 'SUCCESS').toUpperCase();
+  if (!['SUCCESS', 'FAILED'].includes(outcome)) {
+    throw new AppError('outcome must be SUCCESS or FAILED.', 400);
+  }
+
+  const cardLast4 = payload.cardLast4 ? String(payload.cardLast4).replace(/\D/g, '').slice(-4) : null;
+  if (cardLast4 && cardLast4.length !== 4) {
+    throw new AppError('cardLast4 must contain 4 digits.', 400);
+  }
+
+  const cardBrand =
+    typeof payload.cardBrand === 'string' && payload.cardBrand.trim()
+      ? payload.cardBrand.trim().slice(0, 30)
+      : null;
+
+  return { outcome, cardLast4, cardBrand };
+}
+
 function validateId(value, field = 'id') {
   return positiveInteger(value, field);
 }
@@ -164,6 +216,8 @@ module.exports = {
   validateAvailabilitySearch,
   validateDecision,
   validatePayment,
+  validateInitiateOnlinePayment,
+  validateCompleteSandboxPayment,
   validateAssignment,
   validateId,
 };

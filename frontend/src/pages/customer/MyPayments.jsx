@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { CreditCard, Receipt, ShieldCheck, Wallet } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { CheckCircle2, CreditCard, Receipt, ShieldCheck, Wallet } from 'lucide-react';
 import {
   BOOKING_STATUS_BADGES,
   PAYMENT_SUMMARY_BADGES,
@@ -12,34 +12,49 @@ import paymentApi, {
   PAYMENT_TYPE_BADGES,
   PAYMENT_TYPE_LABELS,
 } from '../../api/paymentApi';
+import OnlinePaymentModal from '../../components/payments/OnlinePaymentModal';
 
 export default function MyPayments() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [result, setResult] = useState({ payments: [], balances: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [typeFilter, setTypeFilter] = useState('ALL');
+  const [payTarget, setPayTarget] = useState(null);
+
+  const loadPayments = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await paymentApi.getMyPayments();
+      setResult(data);
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || 'Could not load payment history.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    let active = true;
-    async function load() {
-      setLoading(true);
-      setError('');
-      try {
-        const data = await paymentApi.getMyPayments();
-        if (active) setResult(data);
-      } catch (requestError) {
-        if (active) {
-          setError(requestError.response?.data?.message || 'Could not load payment history.');
-        }
-      } finally {
-        if (active) setLoading(false);
-      }
+    loadPayments();
+  }, [loadPayments]);
+
+  useEffect(() => {
+    const statusParam = searchParams.get('payment');
+    const orderIdParam = searchParams.get('orderId');
+    if (statusParam === 'success') {
+      setNotice(
+        `PayHere checkout completed${orderIdParam ? ` (Order ${orderIdParam})` : ''}. Your balance will reflect once verified.`
+      );
+      setSearchParams({}, { replace: true });
+    } else if (statusParam === 'cancelled') {
+      setError(
+        `Online checkout was cancelled${orderIdParam ? ` (Order ${orderIdParam})` : ''}. You can retry anytime.`
+      );
+      setSearchParams({}, { replace: true });
     }
-    load();
-    return () => {
-      active = false;
-    };
-  }, []);
+  }, [searchParams, setSearchParams]);
 
   const totals = useMemo(() => {
     const activeBalances = result.balances.filter(
@@ -76,6 +91,13 @@ export default function MyPayments() {
           View Room Bookings
         </Link>
       </div>
+
+      {notice && (
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
+          <span>{notice}</span>
+        </div>
+      )}
 
       {error && (
         <div
@@ -164,6 +186,7 @@ export default function MyPayments() {
                   <th className="px-4 py-3">Paid</th>
                   <th className="px-4 py-3">Balance</th>
                   <th className="px-4 py-3">Payment Progress</th>
+                  <th className="px-4 py-3 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E8E2D6]">
@@ -222,6 +245,22 @@ export default function MyPayments() {
                           </div>
                           <span className="text-xs font-medium text-[#26332F]/70">{pct}%</span>
                         </div>
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        {['CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT', 'COMPLETED'].includes(
+                          item.status
+                        ) && Number(item.balance || 0) > 0 ? (
+                          <button
+                            type="button"
+                            onClick={() => setPayTarget(item)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-[#123D35] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#0E2F29]"
+                          >
+                            <CreditCard className="h-3.5 w-3.5 text-[#C5A46D]" />
+                            Pay Now
+                          </button>
+                        ) : (
+                          <span className="text-xs text-[#26332F]/50">—</span>
+                        )}
                       </td>
                     </tr>
                   );
@@ -306,6 +345,17 @@ export default function MyPayments() {
           </div>
         )}
       </div>
+      {/* Online Payment Modal */}
+      {payTarget && (
+        <OnlinePaymentModal
+          reservation={payTarget}
+          onClose={() => setPayTarget(null)}
+          onCompleted={() => {
+            setNotice(`Online payment processed for ${payTarget.reference}.`);
+            loadPayments();
+          }}
+        />
+      )}
     </div>
   );
 }

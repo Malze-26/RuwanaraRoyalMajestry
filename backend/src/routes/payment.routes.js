@@ -16,7 +16,14 @@ function requireStaffMember(req, res, next) {
   return next();
 }
 
+// Public PayHere server-to-server webhook (authenticated via md5sig)
+router.post('/payhere/notify', controller.payhereNotify);
+
 router.use(authenticate);
+
+router.get('/gateway-config', controller.getGatewayConfig);
+router.post('/online/initiate', authorize(ROLES.CUSTOMER), controller.initiateOnline);
+router.post('/online/:id/complete', authorize(ROLES.CUSTOMER), controller.completeSandbox);
 
 router.get('/my', authorize(ROLES.CUSTOMER), controller.listMine);
 router.get('/payable-reservations', requireStaffMember, requirePermission('recordPayments'), controller.listPayable);

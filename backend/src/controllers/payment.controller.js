@@ -1,7 +1,9 @@
 const paymentService = require('../services/payment.service');
 const { AppError, sendSuccess } = require('../utils/apiResponse');
 const {
+  validateCompleteSandboxPayment,
   validateId,
+  validateInitiateOnlinePayment,
   validatePayment,
 } = require('../validators/roomBooking.validator');
 
@@ -10,6 +12,65 @@ function customerId(req) {
     throw new AppError('A customer profile is required to view payment history.', 403);
   }
   return req.user.customer.id;
+}
+
+async function getGatewayConfig(req, res, next) {
+  try {
+    const cfg = paymentService.getPayHereConfig();
+    return sendSuccess(res, {
+      data: {
+        provider: cfg.provider,
+        mode: cfg.mode,
+        currency: cfg.currency,
+      },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function initiateOnline(req, res, next) {
+  try {
+    const session = await paymentService.initiateCustomerOnlinePayment(
+      customerId(req),
+      validateInitiateOnlinePayment(req.body)
+    );
+    return sendSuccess(res, {
+      statusCode: 201,
+      message: 'Online payment session initiated.',
+      data: session,
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function completeSandbox(req, res, next) {
+  try {
+    const payment = await paymentService.completeSandboxOnlinePayment(
+      customerId(req),
+      validateId(req.params.id),
+      validateCompleteSandboxPayment(req.body)
+    );
+    return sendSuccess(res, {
+      message:
+        payment.paymentStatus === 'COMPLETED'
+          ? 'Online payment completed.'
+          : 'Online payment marked as failed.',
+      data: payment,
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function payhereNotify(req, res, next) {
+  try {
+    const updated = await paymentService.handlePayHereNotify(req.body);
+    return sendSuccess(res, { message: 'PayHere notification processed.', data: updated });
+  } catch (error) {
+    return next(error);
+  }
 }
 
 async function create(req, res, next) {
@@ -72,4 +133,13 @@ async function listAll(req, res, next) {
   }
 }
 
-module.exports = { create, listMine, listPayable, listAll };
+module.exports = {
+  getGatewayConfig,
+  initiateOnline,
+  completeSandbox,
+  payhereNotify,
+  create,
+  listMine,
+  listPayable,
+  listAll,
+};
