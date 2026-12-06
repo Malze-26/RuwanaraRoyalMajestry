@@ -252,7 +252,7 @@ export default function ManageHallsPage() {
                 className="mt-1 w-full rounded border border-stone-300 px-3 py-1.5 text-sm"
               />
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-2 xl:grid-cols-2">
               <div>
                 <label className="block text-xs font-semibold text-stone-700">Type</label>
                 <select

@@ -287,7 +287,7 @@ function HallReservationsPanel() {
       )}
 
       <div className="overflow-x-auto rounded-lg border border-stone-200 bg-white">
-        <table className="min-w-full divide-y divide-stone-200 text-left text-sm">
+        <table className="w-full min-w-[960px] divide-y divide-stone-200 text-left text-sm">
           <thead className="bg-stone-900 text-xs uppercase text-stone-200">
             <tr>
               <th className="px-4 py-3">Ref &amp; Customer</th>
@@ -314,7 +314,7 @@ function HallReservationsPanel() {
             ) : (
               reservations.map((item) => (
                 <tr key={item.id} className="hover:bg-stone-50">
-                  <td className="px-4 py-3">
+                  <td className="whitespace-nowrap px-4 py-3">
                     <div className="font-bold text-stone-900">{item.reservationReference}</div>
                     <div className="text-xs text-stone-600">
                       {item.customer?.firstName} {item.customer?.lastName}
@@ -342,13 +342,13 @@ function HallReservationsPanel() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-xs text-stone-700">
+                  <td className="whitespace-nowrap px-4 py-3 text-xs text-stone-700">
                     <div className="font-semibold">{formatDateOnly(item.eventDate)}</div>
                     <div>
                       {formatTimeOnly(item.startTime)} - {formatTimeOnly(item.endTime)}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-xs">
+                  <td className="whitespace-nowrap px-4 py-3 text-xs">
                     <div className="font-bold text-stone-900">{formatLkr(item.totalPrice)}</div>
                     <div className="text-emerald-700">Paid: {formatLkr(item.paidAmount)}</div>
                     <div className="text-royal-800">Bal: {formatLkr(item.remainingBalance)}</div>
