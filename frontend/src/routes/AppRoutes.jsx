@@ -56,7 +56,8 @@ export default function AppRoutes() {
         <Route path="/gallery" element={<GalleryPage />} />
         <Route path="/faqs" element={<FaqPage />} />
         <Route path="/rooms" element={<RoomsPage />} />
-        <Route path="/rooms/:id" element={<PlaceholderPage title="Room Details & Booking Form" owner="Member 3 & Member 4" />} />
+        <Route path="/rooms/book" element={<RoomBookingPage />} />
+        <Route path="/rooms/:id" element={<RoomBookingPage />} />
         <Route path="/rooms/:id/book" element={<RoomBookingPage />} />
         <Route path="/halls" element={<HallsPage />} />
         <Route path="/halls/:id" element={<HallDetailsPage />} />
