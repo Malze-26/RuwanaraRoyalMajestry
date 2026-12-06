@@ -47,7 +47,7 @@ export default function MyHallVisits() {
             <Eye className="h-4 w-4 text-royal-700" /> My Hall Visits
           </h2>
           <p className="mt-0.5 text-xs text-stone-600">
-            Come and see a hall first, then send your reservation request.
+            Come and see a hall first. After your visit, our staff book the hall for your event with you.
           </p>
         </div>
         <Link
@@ -87,12 +87,9 @@ export default function MyHallVisits() {
                     </p>
                   )}
                   {visit.status === 'VISITED' && (
-                    <Link
-                      to={`/halls/${visit.hall?.id}`}
-                      className="mt-1 inline-block text-xs font-semibold text-royal-700 underline"
-                    >
-                      Ready? Send your reservation request
-                    </Link>
+                    <p className="mt-1 text-xs font-semibold text-royal-700">
+                      Thanks for visiting. Your reservation and quotation will show below.
+                    </p>
                   )}
                 </div>
                 <div className="flex items-center gap-2">

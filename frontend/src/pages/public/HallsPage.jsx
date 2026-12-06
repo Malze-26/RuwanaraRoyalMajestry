@@ -91,8 +91,8 @@ export default function HallsPage() {
           </h1>
           <p className="mt-3 max-w-2xl text-sm text-stone-200">
             Browse our air-conditioned reception halls, explore all-inclusive wedding and
-            conference packages, check live date and time availability, and submit your reservation
-            request online.
+            conference packages, and book a time to visit and see the hall. After your visit, our events
+            team plans your reservation with you.
           </p>
         </div>
       </section>
@@ -222,7 +222,7 @@ export default function HallsPage() {
                       to={`/halls/${hall.id}`}
                       className="mt-4 block w-full rounded-md bg-royal-700 px-4 py-2 text-center text-sm font-semibold text-white transition hover:bg-royal-800"
                     >
-                      View Packages &amp; Check Availability
+                      View Packages &amp; Details
                     </Link>
                     <Link
                       to={`/halls/${hall.id}#visit`}

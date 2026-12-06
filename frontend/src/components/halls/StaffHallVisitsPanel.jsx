@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { CalendarClock, Check, Eye, UserCheck, UserX, X } from 'lucide-react';
+import { CalendarClock, CalendarPlus, Check, Eye, UserCheck, UserX, X } from 'lucide-react';
 import { HALL_VISIT_STATUS_STYLES, colomboDateIso, hallApi, hallVisitApi } from '../../api/hallApi';
+import CreateReservationFromVisitModal from './CreateReservationFromVisitModal';
 
 const STATUS_FILTERS = ['ALL', 'REQUESTED', 'CONFIRMED', 'VISITED', 'CANCELLED', 'NO_SHOW'];
 
-/** Staff tab: hall viewing appointments booked by customers before they reserve. */
+/** Staff tab: hall viewing appointments. After a visit, staff create the customer's reservation from here. */
 export default function StaffHallVisitsPanel() {
   const [visits, setVisits] = useState([]);
   const [halls, setHalls] = useState([]);
@@ -16,6 +17,7 @@ export default function StaffHallVisitsPanel() {
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [rescheduling, setRescheduling] = useState(null);
+  const [reserving, setReserving] = useState(null);
   const today = colomboDateIso(0);
 
   async function load() {
@@ -73,8 +75,8 @@ export default function StaffHallVisitsPanel() {
           <Eye className="h-6 w-6 text-royal-700" /> Hall Visits
         </h1>
         <p className="text-sm text-stone-600">
-          Customers book a one-hour slot to come and see a hall before they send a reservation request.
-          Confirm, move, or close each visit here.
+          Customers book a one-hour slot to come and see a hall. Confirm, move, or close each visit, and after
+          the visit create the customer's reservation here.
         </p>
       </div>
 
@@ -224,6 +226,15 @@ export default function StaffHallVisitsPanel() {
                             </ActionButton>
                           </>
                         )}
+                        {['CONFIRMED', 'VISITED'].includes(visit.status) && (
+                          <ActionButton
+                            disabled={busy}
+                            className="bg-royal-700 text-white hover:bg-royal-800"
+                            onClick={() => setReserving(visit)}
+                          >
+                            <CalendarPlus className="h-3.5 w-3.5" /> Create Reservation
+                          </ActionButton>
+                        )}
                         {active && (
                           <ActionButton
                             disabled={busy}
@@ -242,6 +253,18 @@ export default function StaffHallVisitsPanel() {
           </tbody>
         </table>
       </div>
+
+      {reserving && (
+        <CreateReservationFromVisitModal
+          visit={reserving}
+          onClose={() => setReserving(null)}
+          onCreated={async (text) => {
+            setReserving(null);
+            setNotice(text);
+            await load();
+          }}
+        />
+      )}
 
       {rescheduling && (
         <RescheduleModal

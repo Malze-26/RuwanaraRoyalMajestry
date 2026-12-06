@@ -4,7 +4,7 @@ import { CalendarClock, CheckCircle2, Eye } from 'lucide-react';
 import { colomboDateIso, hallVisitApi } from '../../api/hallApi';
 import { useAuth } from '../../hooks/useAuth';
 
-/** Step 1 on a hall page: book a time to come and see the hall before sending a reservation request. */
+/** Step 1 on a hall page: book a time to come and see the hall. Staff create the reservation after the visit. */
 export default function HallVisitBooking({ hall }) {
   const { isAuthenticated, user } = useAuth();
   const location = useLocation();
@@ -79,13 +79,13 @@ export default function HallVisitBooking({ hall }) {
 
   return (
     <div id="visit" className="scroll-mt-24 rounded-lg border border-royal-200 bg-royal-50/40 p-6 shadow-sm">
-      <p className="text-[11px] font-bold uppercase tracking-wider text-royal-700">Step 1</p>
+      <p className="text-[11px] font-bold uppercase tracking-wider text-royal-700">Step 1 · Book a visit</p>
       <h2 className="mt-0.5 flex items-center gap-2 text-lg font-bold text-stone-900">
         <Eye className="h-5 w-5 text-royal-700" /> Visit &amp; See the Hall
       </h2>
       <p className="mt-1 text-xs text-stone-600">
         Book a time to come in, walk through {hall?.name}, and talk about menus and decorations with
-        our events team. After your visit you can send the reservation request (Step 2).
+        our events team. After your visit, our staff will book the hall for your event with you.
       </p>
 
       {created ? (

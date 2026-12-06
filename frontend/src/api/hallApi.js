@@ -196,6 +196,8 @@ export const hallVisitApi = {
   rescheduleVisit: (id, payload) => axiosClient.patch(`/hall-visits/${id}/reschedule`, payload),
   cancelVisitByStaff: (id, staffNote) => axiosClient.patch(`/hall-visits/${id}/staff-cancel`, { staffNote }),
   recordOutcome: (id, outcome) => axiosClient.patch(`/hall-visits/${id}/outcome`, { outcome }),
+  createReservationFromVisit: (visitId, payload) =>
+    axiosClient.post(`/hall-reservations/from-visit/${visitId}`, payload),
 };
 
 export const HALL_VISIT_STATUS_STYLES = {
