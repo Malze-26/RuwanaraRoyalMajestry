@@ -680,9 +680,19 @@ async function updateRoomAssignment(id, action, staffUserId) {
     if (!assignment) throw new AppError('Room assignment was not found.', 404);
 
     const now = new Date();
+    const todayDay = now.toISOString().slice(0, 10);
+    const checkInDay = assignment.roomBooking.checkInDate.toISOString().slice(0, 10);
+    const checkOutDay = assignment.roomBooking.checkOutDate.toISOString().slice(0, 10);
+
     if (action === 'check-in') {
       if (assignment.checkedInAt || assignment.checkedOutAt || assignment.roomBooking.status !== 'CONFIRMED') {
         throw new AppError('This assignment cannot be checked in.', 409);
+      }
+      if (todayDay < checkInDay || todayDay > checkOutDay) {
+        throw new AppError(
+          `Check-in is only allowed within the booking stay period (${checkInDay} to ${checkOutDay}).`,
+          409
+        );
       }
       if (NON_BOOKABLE_ROOM_STATUSES.includes(assignment.room?.status)) {
         throw new AppError(`Room cannot be checked in while status is ${assignment.room.status}.`, 409);
@@ -715,6 +725,12 @@ async function updateRoomAssignment(id, action, staffUserId) {
 
     if (!assignment.checkedInAt || assignment.checkedOutAt || assignment.roomBooking.status !== 'CHECKED_IN') {
       throw new AppError('This assignment cannot be checked out.', 409);
+    }
+    if (todayDay < checkInDay || todayDay > checkOutDay) {
+      throw new AppError(
+        `Check-out is only allowed within the booking stay period (${checkInDay} to ${checkOutDay}).`,
+        409
+      );
     }
     const changed = await tx.roomAssignment.updateMany({
       where: { id, checkedInAt: { not: null }, checkedOutAt: null },
