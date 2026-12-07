@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { CalendarClock, CheckCircle2, Eye } from 'lucide-react';
+import { CalendarClock, CheckCircle2, Eye, UserRound } from 'lucide-react';
 import { colomboDateIso, hallVisitApi } from '../../api/hallApi';
 import { useAuth } from '../../hooks/useAuth';
 
@@ -20,6 +20,14 @@ export default function HallVisitBooking({ hall }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [created, setCreated] = useState(null);
+
+  const accountPhone = user?.customer?.phone || '';
+  const customerName = [user?.customer?.firstName, user?.customer?.lastName].filter(Boolean).join(' ');
+
+  // Start with the phone number saved on the customer's account; they can still change it.
+  useEffect(() => {
+    if (accountPhone) setContactPhone((current) => current || accountPhone);
+  }, [accountPhone]);
 
   // Links like /halls/4#visit jump straight to this card.
   useEffect(() => {
@@ -54,13 +62,22 @@ export default function HallVisitBooking({ hall }) {
       setError('Please pick a date and a time to visit.');
       return;
     }
+    const phoneDigits = contactPhone.replace(/[\s-]/g, '');
+    if (!phoneDigits) {
+      setError('Please enter a contact phone number so our team can call you.');
+      return;
+    }
+    if (!/^(?:0|\+94)\d{9}$/.test(phoneDigits)) {
+      setError('Please enter a valid phone number, for example 077 123 4567.');
+      return;
+    }
     setSubmitting(true);
     try {
       const res = await hallVisitApi.createVisit({
         hallId: hall.id,
         visitDate,
         startTime,
-        contactPhone: contactPhone || undefined,
+        contactPhone: contactPhone.trim(),
         customerNote: customerNote || undefined,
       });
       setCreated(res.data?.data?.visit);
@@ -107,6 +124,14 @@ export default function HallVisitBooking({ hall }) {
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+          {isCustomer && customerName && (
+            <div className="flex items-center gap-2 rounded-md border border-royal-100 bg-white px-3 py-2 text-xs text-stone-700">
+              <UserRound className="h-4 w-4 text-royal-700" />
+              <span>
+                Booking as <strong className="text-stone-900">{customerName}</strong>
+              </span>
+            </div>
+          )}
           <div>
             <label className="block text-xs font-semibold text-stone-700">Visit date</label>
             <input
@@ -156,15 +181,19 @@ export default function HallVisitBooking({ hall }) {
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
             <div>
-              <label className="block text-xs font-semibold text-stone-700">Contact phone (optional)</label>
+              <label className="block text-xs font-semibold text-stone-700">Contact phone</label>
               <input
                 type="tel"
+                required
                 value={contactPhone}
                 maxLength={30}
                 onChange={(e) => setContactPhone(e.target.value)}
                 placeholder="07X XXX XXXX"
                 className="mt-1 w-full rounded border border-stone-300 px-3 py-1.5 text-sm"
               />
+              <p className="mt-1 text-[11px] text-stone-500">
+                Our events team will call this number to confirm your visit.
+              </p>
             </div>
             <div>
               <label className="block text-xs font-semibold text-stone-700">Note (optional)</label>
