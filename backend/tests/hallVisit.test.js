@@ -21,16 +21,24 @@ test('visit slots are one hour within office hours', () => {
 });
 
 test('validateCreateVisit accepts a slot from tomorrow onwards', () => {
-  const data = validateCreateVisit({ hallId: '4', visitDate: daysFromToday(3), startTime: '10:00', customerNote: '  Wedding  ' });
+  const data = validateCreateVisit({ hallId: '4', visitDate: daysFromToday(3), startTime: '10:00', contactPhone: ' 077 123 4567 ', customerNote: '  Wedding  ' });
   assert.equal(data.hallId, 4);
   assert.equal(data.startTime.toISOString().slice(11, 16), '10:00');
   assert.equal(data.endTime.toISOString().slice(11, 16), '11:00');
   assert.equal(data.customerNote, 'Wedding');
-  assert.equal(data.contactPhone, null);
+  assert.equal(data.contactPhone, '077 123 4567');
+});
+
+test('validateCreateVisit needs a valid contact phone', () => {
+  const base = { hallId: 4, visitDate: daysFromToday(2), startTime: '10:00' };
+  assert.throws(() => validateCreateVisit(base), /contact phone/);
+  assert.throws(() => validateCreateVisit({ ...base, contactPhone: '   ' }), /contact phone/);
+  assert.throws(() => validateCreateVisit({ ...base, contactPhone: '12345' }), /valid phone/);
+  assert.equal(validateCreateVisit({ ...base, contactPhone: '+94 77-123-4567' }).contactPhone, '+94 77-123-4567');
 });
 
 test('validateCreateVisit rejects today, far-future dates and off-grid times', () => {
-  const base = { hallId: 4, startTime: '10:00' };
+  const base = { hallId: 4, startTime: '10:00', contactPhone: '0771234567' };
   assert.throws(() => validateCreateVisit({ ...base, visitDate: daysFromToday(0) }), /tomorrow/);
   assert.throws(() => validateCreateVisit({ ...base, visitDate: daysFromToday(120) }), /90 days/);
   assert.throws(() => validateCreateVisit({ ...base, visitDate: daysFromToday(2), startTime: '10:30' }), /visit slots/);
