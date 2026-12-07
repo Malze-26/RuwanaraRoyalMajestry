@@ -10,6 +10,22 @@ const {
   validateRecordDeposit,
 } = require('../validators/hallReservation.validator');
 
+async function createReservationFromVisit(req, res, next) {
+  try {
+    const visitId = parsePositiveInt(req.params.visitId, 'visitId');
+    // The hall comes from the visit, so the shared validator gets a placeholder hallId.
+    const payload = validateCreateHallReservation({ ...req.body, hallId: 1 });
+    const reservation = await hallReservationService.createReservationFromVisit(req.user, visitId, payload);
+    return sendSuccess(res, {
+      statusCode: 201,
+      message: 'Hall reservation created from visit.',
+      data: { reservation },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 async function createReservation(req, res, next) {
   try {
     const payload = validateCreateHallReservation(req.body);
@@ -151,6 +167,7 @@ async function addDeposit(req, res, next) {
 
 module.exports = {
   createReservation,
+  createReservationFromVisit,
   getMyReservations,
   requestReservationChange,
   cancelMyReservation,
