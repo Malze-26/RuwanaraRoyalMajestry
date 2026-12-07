@@ -68,7 +68,7 @@ export default function MyHallVisits() {
                 <div className="text-sm">
                   <p className="font-semibold text-stone-900">
                     {visit.hall?.name}{' '}
-                    <span className="font-mono text-xs font-normal text-stone-500">{visit.visitReference}</span>
+                    <span className="text-xs font-semibold tracking-wide text-stone-600">{visit.visitReference}</span>
                   </p>
                   <p className="mt-0.5 flex items-center gap-1.5 text-xs text-stone-600">
                     <CalendarClock className="h-3.5 w-3.5" />

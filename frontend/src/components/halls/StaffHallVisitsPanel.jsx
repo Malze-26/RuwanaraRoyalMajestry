@@ -147,7 +147,7 @@ export default function StaffHallVisitsPanel() {
                 return (
                   <tr key={visit.id} className="align-top">
                     <td className="px-4 py-3">
-                      <p className="font-mono text-xs font-semibold text-stone-800">{visit.visitReference}</p>
+                      <p className="text-xs font-bold tracking-wide text-stone-800">{visit.visitReference}</p>
                       <p className="font-medium text-stone-900">
                         {visit.customer?.firstName} {visit.customer?.lastName}
                       </p>

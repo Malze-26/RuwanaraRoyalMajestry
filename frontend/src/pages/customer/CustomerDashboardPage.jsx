@@ -302,7 +302,7 @@ export default function CustomerDashboardPage() {
                   <div>
                     <p className="font-semibold text-stone-900">
                       {b.room?.title || 'Room'} ({b.room?.roomNumber}) ·{' '}
-                      <span className="font-mono text-xs text-stone-500">{b.bookingReference}</span>
+                      <span className="text-xs font-semibold tracking-wide text-stone-600">{b.bookingReference}</span>
                     </p>
                     <p className="mt-1 text-sm text-stone-600">
                       {formatDateShort(b.checkInDate)} → {formatDateShort(b.checkOutDate)} · {b.guestCount}{' '}
@@ -374,7 +374,7 @@ export default function CustomerDashboardPage() {
                 <div>
                   <p className="font-semibold text-stone-900">
                     {(v.hall?.name || 'Hall') + ' visit'} ·{' '}
-                    <span className="font-mono text-xs text-stone-500">{v.visitReference}</span>
+                    <span className="text-xs font-semibold tracking-wide text-stone-600">{v.visitReference}</span>
                   </p>
                   <p className="mt-1 text-sm text-stone-600">
                     {formatDateShort(v.visitDate)} · {formatTimeShort(v.startTime)}–{formatTimeShort(v.endTime)}
@@ -410,7 +410,7 @@ export default function CustomerDashboardPage() {
                   <div>
                     <p className="font-semibold text-stone-900">
                       {r.hall?.name || 'Hall'} — {r.eventType} ·{' '}
-                      <span className="font-mono text-xs text-stone-500">{r.reservationReference}</span>
+                      <span className="text-xs font-semibold tracking-wide text-stone-600">{r.reservationReference}</span>
                     </p>
                     <p className="mt-1 text-sm text-stone-600">
                       {formatDateShort(r.eventDate)} · {formatTimeShort(r.startTime)}–
