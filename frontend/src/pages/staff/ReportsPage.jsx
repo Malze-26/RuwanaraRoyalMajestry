@@ -1,7 +1,39 @@
 import { useCallback, useEffect, useState } from 'react';
-import { BarChart3, Download, Filter, Printer, RotateCcw } from 'lucide-react';
+import { BarChart3, Download, FileDown, Filter, RotateCcw } from 'lucide-react';
 import { reportApi, extractApiError } from '../../api/reportApi';
 import { formatCurrencyLkr } from '../../utils/dashboardFormat';
+import { downloadBusinessReportPdf } from '../../utils/pdfReport';
+import DonutChart from '../../components/dashboard/DonutChart';
+
+const BOOKING_STATUS_COLORS = {
+  PENDING: '#d97706',
+  CONFIRMED: '#059669',
+  CHECKED_IN: '#0284c7',
+  CHECKED_OUT: '#57534e',
+  REJECTED: '#e11d48',
+  CANCELLED: '#a8a29e',
+};
+
+const HALL_TYPE_COLORS = {
+  WEDDING: '#123D35',
+  CONFERENCE: '#0284c7',
+  BANQUET: '#C5A46D',
+  MULTI_PURPOSE: '#7c3aed',
+};
+
+const METHOD_COLORS = {
+  CASH: '#059669',
+  CARD: '#123D35',
+  BANK_TRANSFER: '#C5A46D',
+  ONLINE: '#0284c7',
+};
+
+const TYPE_COLORS = {
+  DEPOSIT: '#C5A46D',
+  PARTIAL: '#0284c7',
+  FULL: '#059669',
+  REFUND: '#e11d48',
+};
 
 const TABS = [
   { id: 'bookings', label: 'Bookings' },
@@ -97,11 +129,12 @@ export default function ReportsPage() {
           </button>
           <button
             type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3.5 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50"
+            onClick={() => downloadBusinessReportPdf(summary)}
+            disabled={!summary}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#123D35] px-3.5 py-2 text-sm font-medium text-white hover:bg-[#0E2F29] disabled:opacity-50"
           >
-            <Printer className="h-4 w-4" />
-            <span>Print</span>
+            <FileDown className="h-4 w-4 text-[#C5A46D]" />
+            <span>Download Report (PDF)</span>
           </button>
         </div>
       </div>
@@ -201,6 +234,65 @@ export default function ReportsPage() {
               </div>
             </div>
 
+            {/* Complete Business Visual Overview (Donut Charts) */}
+            <div className="grid gap-6 lg:grid-cols-2">
+              <DonutChart
+                title="Revenue & Outstanding Mix"
+                subtitle="Room vs. Hall collected revenue and remaining balances"
+                centerLabel="Net Revenue"
+                centerValue={formatCurrencyLkr(summary.revenue.netRevenue)}
+                formatValue={formatCurrencyLkr}
+                data={[
+                  { label: 'Room Revenue', value: summary.revenue.roomBookingRevenue, color: '#123D35' },
+                  { label: 'Hall Revenue', value: summary.revenue.hallReservationRevenue, color: '#C5A46D' },
+                  { label: 'Outstanding', value: summary.revenue.totalOutstandingBalance, color: '#d97706' },
+                ]}
+              />
+
+              <DonutChart
+                title="Room Bookings by Status"
+                subtitle="Distribution across all booking lifecycle states"
+                centerLabel="Total Bookings"
+                centerValue={String(summary.bookings.totalCount)}
+                data={(summary.bookings.byStatus || []).map((row) => ({
+                  label: row.status,
+                  value: row.count,
+                  color: BOOKING_STATUS_COLORS[row.status] || '#78716c',
+                }))}
+              />
+
+              <DonutChart
+                title="Room Occupancy & Availability"
+                subtitle={`${summary.occupancy.windowFrom} to ${summary.occupancy.windowTo} (${summary.occupancy.days} days)`}
+                centerLabel="Occupancy"
+                centerValue={`${summary.occupancy.occupancyRatePercent}%`}
+                data={[
+                  { label: 'Occupied Nights', value: summary.occupancy.occupiedRoomNights, color: '#123D35' },
+                  {
+                    label: 'Unoccupied Nights',
+                    value: Math.max(
+                      0,
+                      (summary.occupancy.availableRoomNights || 0) -
+                        (summary.occupancy.occupiedRoomNights || 0)
+                    ),
+                    color: '#d6d3d1',
+                  },
+                ]}
+              />
+
+              <DonutChart
+                title="Hall Reservations by Event Type"
+                subtitle="Share of wedding, conference, banquet, and multi-purpose halls"
+                centerLabel="Reservations"
+                centerValue={String(summary.reservations.totalCount)}
+                data={(summary.reservations.byHallType || []).map((row) => ({
+                  label: row.hallType,
+                  value: row.count,
+                  color: HALL_TYPE_COLORS[row.hallType] || '#78716c',
+                }))}
+              />
+            </div>
+
             {/* Report Category Tabs */}
             <div className="flex flex-wrap gap-2 border-b border-stone-200 pb-2 print:hidden">
               {TABS.map((tab) => (
@@ -297,6 +389,21 @@ export default function ReportsPage() {
                     </p>
                   </div>
                 </div>
+
+                <div className="pt-2">
+                  <DonutChart
+                    title="Room Inventory by Current Status"
+                    subtitle="Live distribution of active rooms"
+                    centerLabel="Active Rooms"
+                    centerValue={String(summary.occupancy.activeRooms)}
+                    data={[
+                      { label: 'AVAILABLE', value: summary.occupancy.roomsByStatus?.AVAILABLE ?? 0, color: '#059669' },
+                      { label: 'OCCUPIED', value: summary.occupancy.roomsByStatus?.OCCUPIED ?? 0, color: '#0284c7' },
+                      { label: 'MAINTENANCE', value: summary.occupancy.roomsByStatus?.MAINTENANCE ?? 0, color: '#d97706' },
+                      { label: 'INACTIVE', value: summary.occupancy.roomsByStatus?.INACTIVE ?? 0, color: '#a8a29e' },
+                    ]}
+                  />
+                </div>
               </section>
             )}
 
@@ -377,6 +484,32 @@ export default function ReportsPage() {
                     </div>
                   </div>
                 </section>
+
+                <DonutChart
+                  title="Completed Revenue by Payment Method"
+                  subtitle="Share of Cash, Card, Bank Transfer, and Online payments"
+                  centerLabel="Gross Paid"
+                  centerValue={formatCurrencyLkr(summary.revenue.grossCompletedPayments)}
+                  formatValue={formatCurrencyLkr}
+                  data={(summary.revenue.byMethod || []).map((m) => ({
+                    label: m.method,
+                    value: m.total,
+                    color: METHOD_COLORS[m.method] || '#78716c',
+                  }))}
+                />
+
+                <DonutChart
+                  title="Payments by Transaction Type"
+                  subtitle="Deposits, partial payments, full settlements, and refunds"
+                  centerLabel="Net Revenue"
+                  centerValue={formatCurrencyLkr(summary.revenue.netRevenue)}
+                  formatValue={formatCurrencyLkr}
+                  data={(summary.revenue.byType || []).map((t) => ({
+                    label: t.type,
+                    value: t.total,
+                    color: TYPE_COLORS[t.type] || '#78716c',
+                  }))}
+                />
               </div>
             )}
 

@@ -18,6 +18,8 @@ import bookingApi, {
   calculateNights,
   formatLkr,
   formatUtcDate,
+  toIsoDateOnly,
+  todayIsoUtc,
 } from '../../api/bookingApi';
 import paymentApi from '../../api/paymentApi';
 import { useAuth } from '../../hooks/useAuth';
@@ -406,6 +408,12 @@ export default function ManageRoomBookings() {
               'border-stone-200 bg-stone-100 text-stone-700';
             const balanceNum = Number(booking.remainingBalance ?? booking.totalPrice ?? 0);
             const isBusy = busyId === booking.id;
+            const todayDate = todayIsoUtc();
+            const checkInDay = toIsoDateOnly(booking.checkInDate);
+            const checkOutDay = toIsoDateOnly(booking.checkOutDate);
+            const isWithinStayPeriod = Boolean(
+              checkInDay && checkOutDay && todayDate >= checkInDay && todayDate <= checkOutDay
+            );
 
             return (
               <article
@@ -567,12 +575,21 @@ export default function ManageRoomBookings() {
                       !booking.assignment.checkedInAt && (
                         <button
                           type="button"
-                          disabled={isBusy}
+                          disabled={isBusy || !isWithinStayPeriod}
+                          title={
+                            !isWithinStayPeriod
+                              ? `Check-in is only allowed within stay period (${checkInDay} to ${checkOutDay})`
+                              : ''
+                          }
                           onClick={() => handleCheckInOut('check-in', booking)}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-sky-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-sky-800 disabled:opacity-60"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-sky-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-sky-800 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           <DoorOpen className="h-3.5 w-3.5" />
-                          {isBusy ? 'Updating...' : 'Check In Guest'}
+                          {isBusy
+                            ? 'Updating...'
+                            : !isWithinStayPeriod && todayDate < checkInDay
+                              ? `Check-in Opens ${formatUtcDate(booking.checkInDate)}`
+                              : 'Check In Guest'}
                         </button>
                       )}
 
@@ -581,9 +598,14 @@ export default function ManageRoomBookings() {
                       !booking.assignment.checkedOutAt && (
                         <button
                           type="button"
-                          disabled={isBusy}
+                          disabled={isBusy || !isWithinStayPeriod}
+                          title={
+                            !isWithinStayPeriod
+                              ? `Check-out is only allowed within stay period (${checkInDay} to ${checkOutDay})`
+                              : ''
+                          }
                           onClick={() => handleCheckInOut('check-out', booking)}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-stone-800 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-stone-900 disabled:opacity-60"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-stone-800 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-stone-900 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           <CheckOutIcon className="h-3.5 w-3.5" />
                           {isBusy ? 'Updating...' : 'Check Out Guest'}
