@@ -10,6 +10,23 @@ const ROOM_STATUSES = [
   'INACTIVE',
 ];
 
+const ROOM_CATEGORIES = [
+  'Standard',
+  'Deluxe',
+  'Super Deluxe',
+  'Luxury',
+  'Suite',
+  'Family',
+];
+const BED_TYPES = [
+  'Single Bed',
+  'Twin Beds',
+  'Double Bed',
+  'Queen Bed',
+  'King Bed',
+  'King Bed + Sofa Bed',
+];
+
 const STATUS_BADGES = {
   AVAILABLE: 'bg-[#123D35]/10 text-[#123D35] border-[#123D35]/25',
   OCCUPIED: 'bg-[#C5A46D]/20 text-[#26332F] border-[#C5A46D]/50',
@@ -295,6 +312,13 @@ export default function RoomManagementPage() {
     }
   };
 
+  const categoryOptions = Array.from(
+    new Set([...ROOM_CATEGORIES, ...rooms.map((r) => r.category).filter(Boolean), form.category].filter(Boolean))
+  );
+  const bedTypeOptions = Array.from(
+    new Set([...BED_TYPES, ...rooms.map((r) => r.bedType).filter(Boolean), form.bedType].filter(Boolean))
+  );
+
   return (
     <div className="min-h-screen bg-[#F7F4ED] px-4 py-8 text-[#26332F] sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-8">
@@ -376,16 +400,20 @@ export default function RoomManagementPage() {
                 <label className="block text-xs font-semibold text-[#26332F]/80">
                   Category *
                 </label>
-                <input
-                  type="text"
+                <select
                   required
                   value={form.category}
                   onChange={(e) =>
                     setForm({ ...form, category: e.target.value })
                   }
-                  placeholder="Deluxe / Suite / Standard"
                   className="mt-1 w-full rounded-xl border border-[#E8E2D6] bg-[#F7F4ED]/50 px-3 py-2 text-sm focus:border-[#123D35] focus:bg-white focus:outline-none"
-                />
+                >
+                  {categoryOptions.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
 
@@ -424,15 +452,19 @@ export default function RoomManagementPage() {
                 <label className="block text-xs font-semibold text-[#26332F]/80">
                   Bed Type
                 </label>
-                <input
-                  type="text"
+                <select
                   value={form.bedType}
                   onChange={(e) =>
                     setForm({ ...form, bedType: e.target.value })
                   }
-                  placeholder="King Bed"
                   className="mt-1 w-full rounded-xl border border-[#E8E2D6] bg-[#F7F4ED]/50 px-3 py-2 text-sm focus:border-[#123D35] focus:bg-white focus:outline-none"
-                />
+                >
+                  {bedTypeOptions.map((bed) => (
+                    <option key={bed} value={bed}>
+                      {bed}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>
@@ -547,7 +579,14 @@ export default function RoomManagementPage() {
                       const isInactive =
                         room.isActive === false || room.status === 'INACTIVE';
 
-                      return (
+                      const categoryOptions = Array.from(
+    new Set([...ROOM_CATEGORIES, ...rooms.map((r) => r.category).filter(Boolean), form.category].filter(Boolean))
+  );
+  const bedTypeOptions = Array.from(
+    new Set([...BED_TYPES, ...rooms.map((r) => r.bedType).filter(Boolean), form.bedType].filter(Boolean))
+  );
+
+  return (
                         <tr
                           key={room.id}
                           className={isInactive ? 'opacity-60' : ''}

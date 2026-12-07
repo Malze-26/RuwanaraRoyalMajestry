@@ -6,6 +6,21 @@ import { extractApiError } from '../../api/reportApi';
 import { useAuth } from '../../hooks/useAuth';
 import { PERMISSION_LABELS, formatDateShort } from '../../utils/dashboardFormat';
 
+const STAFF_POSITIONS = [
+  'General Manager',
+  'Hotel Manager',
+  'Front Office Manager',
+  'Receptionist',
+  'Reservation Officer',
+  'Accountant / Cashier',
+  'Event Coordinator',
+  'Food & Beverage Manager',
+  'Restaurant Supervisor',
+  'Housekeeping Supervisor',
+  'Marketing Executive',
+  'System Administrator',
+];
+
 const EMPTY_STAFF_FORM = {
   email: '',
   password: '',
@@ -78,6 +93,20 @@ export default function ManageStaffPage() {
   const assignableRoles = useMemo(
     () => roles.filter((r) => r.name !== 'CUSTOMER'),
     [roles]
+  );
+
+  const positionOptions = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          [
+            ...STAFF_POSITIONS,
+            ...staffList.map((s) => s.position).filter(Boolean),
+            staffForm.position,
+          ].filter(Boolean)
+        )
+      ),
+    [staffList, staffForm.position]
   );
 
   const filteredStaff = useMemo(() => {
@@ -653,13 +682,19 @@ export default function ManageStaffPage() {
               </div>
               <div>
                 <label className="block text-xs font-medium text-stone-700">Position *</label>
-                <input
+                <select
                   required
-                  placeholder="Receptionist"
                   value={staffForm.position}
                   onChange={(e) => setStaffForm({ ...staffForm, position: e.target.value })}
                   className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                />
+                >
+                  <option value="">Select Position</option>
+                  {positionOptions.map((pos) => (
+                    <option key={pos} value={pos}>
+                      {pos}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div>
                 <label className="block text-xs font-medium text-stone-700">Joined Date</label>

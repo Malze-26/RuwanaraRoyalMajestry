@@ -59,7 +59,7 @@ function DeleteButton({ onConfirm }) {
 
 /* ---------- Restaurants & Facilities (generic CRUD panel) ---------- */
 
-function ResourcePanel({ label, api, typeKey, typeOptions }) {
+function ResourcePanel({ label, api, typeKey, typeOptions, namePlaceholder }) {
   const empty = {
     name: '',
     [typeKey]: typeOptions[0],
@@ -150,7 +150,7 @@ function ResourcePanel({ label, api, typeKey, typeOptions }) {
         </h3>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Name">
-            <input required className={input} value={form.name} onChange={set('name')} />
+            <input required className={input} placeholder={namePlaceholder} value={form.name} onChange={set('name')} />
           </Field>
           <Field label={typeKey === 'type' ? 'Type' : 'Category'}>
             <select className={input} value={form[typeKey]} onChange={set(typeKey)}>
@@ -494,11 +494,25 @@ export default function ManageMenusPage() {
 
         <div className="mt-6">
           {tab === 'Restaurants' && (
-            <ResourcePanel key="r" label="Restaurant" api={restaurantsApi} typeKey="type" typeOptions={RESTAURANT_TYPES} />
+            <ResourcePanel
+              key="r"
+              label="Restaurant"
+              api={restaurantsApi}
+              typeKey="type"
+              typeOptions={RESTAURANT_TYPES}
+              namePlaceholder="The Royal Pavilion Restaurant"
+            />
           )}
           {tab === 'Menu' && <MenuPanel />}
           {tab === 'Facilities' && (
-            <ResourcePanel key="f" label="Facility" api={facilitiesApi} typeKey="category" typeOptions={FACILITY_CATEGORIES} />
+            <ResourcePanel
+              key="f"
+              label="Facility"
+              api={facilitiesApi}
+              typeKey="category"
+              typeOptions={FACILITY_CATEGORIES}
+              namePlaceholder="Infinity Swimming Pool"
+            />
           )}
         </div>
       </div>

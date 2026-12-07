@@ -484,7 +484,7 @@ test('full booking lifecycle: pending request, double-booking conflict protectio
   assert.equal(reject2.status, 200);
   assert.equal((await reject2.json()).data.status, 'REJECTED');
 
-  // 7. Assign room, check-in, check-out
+  // 7. Assign room; early check-in before checkInDate is blocked (409)
   const assignRes = await fetch(`${base}/room-assignments`, {
     method: 'POST',
     headers: authHeaders(3),
@@ -493,12 +493,12 @@ test('full booking lifecycle: pending request, double-booking conflict protectio
   assert.equal(assignRes.status, 201);
   const assignment = (await assignRes.json()).data;
 
-  const checkInRes = await fetch(`${base}/room-assignments/${assignment.id}/check-in`, {
+  const earlyCheckInRes = await fetch(`${base}/room-assignments/${assignment.id}/check-in`, {
     method: 'PATCH',
     headers: authHeaders(3),
   });
-  assert.equal(checkInRes.status, 200);
-  assert.equal(state.rooms[0].status, 'OCCUPIED');
+  assert.equal(earlyCheckInRes.status, 409);
+  assert.equal(state.rooms[0].status, 'AVAILABLE');
 
   // 8. Cashier records deposit (20,000), rejects overpayment (40,000), then records full remaining (30,000)
   const depRes = await fetch(`${base}/payments`, {
@@ -547,8 +547,40 @@ test('full booking lifecycle: pending request, double-booking conflict protectio
   assert.equal(myPay.balances[0].balance, '0.00');
   assert.equal(myPay.balances[0].paymentSummaryStatus, 'PAID');
 
-  // 10. Check-out restores room status to AVAILABLE
-  const checkOutRes = await fetch(`${base}/room-assignments/${assignment.id}/check-out`, {
+  // 10. Current-stay booking allows check-in and check-out within stay period
+  const stayCreate = await fetch(`${base}/room-bookings`, {
+    method: 'POST',
+    headers: authHeaders(1),
+    body: JSON.stringify({
+      roomId: 1,
+      checkInDate: futureDate(0),
+      checkOutDate: futureDate(2),
+      guestCount: 2,
+    }),
+  });
+  assert.equal(stayCreate.status, 201);
+  const stayBooking = (await stayCreate.json()).data;
+  const stayConfirm = await fetch(`${base}/room-bookings/${stayBooking.id}/confirm`, {
+    method: 'PATCH',
+    headers: authHeaders(3),
+  });
+  assert.equal(stayConfirm.status, 200);
+  const stayAssign = await fetch(`${base}/room-assignments`, {
+    method: 'POST',
+    headers: authHeaders(3),
+    body: JSON.stringify({ roomBookingId: stayBooking.id }),
+  });
+  assert.equal(stayAssign.status, 201);
+  const stayAssignment = (await stayAssign.json()).data;
+
+  const checkInRes = await fetch(`${base}/room-assignments/${stayAssignment.id}/check-in`, {
+    method: 'PATCH',
+    headers: authHeaders(3),
+  });
+  assert.equal(checkInRes.status, 200);
+  assert.equal(state.rooms[0].status, 'OCCUPIED');
+
+  const checkOutRes = await fetch(`${base}/room-assignments/${stayAssignment.id}/check-out`, {
     method: 'PATCH',
     headers: authHeaders(3),
   });

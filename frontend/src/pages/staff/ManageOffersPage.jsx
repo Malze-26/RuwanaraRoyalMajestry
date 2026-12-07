@@ -89,7 +89,7 @@ export default function ManageOffersPage() {
           <form onSubmit={save} className="max-h-[90vh] w-full max-w-xl space-y-3 overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
             <h2 className="text-lg font-bold text-stone-900">{editId ? 'Edit offer' : 'New offer'}</h2>
             {formError && <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
-            <input className="w-full rounded border border-stone-300 px-3 py-2 text-sm" placeholder="Title" value={form.title} onChange={set('title')} required />
+            <input className="w-full rounded border border-stone-300 px-3 py-2 text-sm" placeholder="Title (e.g. Weekend Spa & Stay Getaway)" value={form.title} onChange={set('title')} required />
             <textarea className="w-full rounded border border-stone-300 px-3 py-2 text-sm" rows="3" placeholder="Description" value={form.description} onChange={set('description')} required />
             <input className="w-full rounded border border-stone-300 px-3 py-2 text-sm" placeholder="Banner image: https://... or /assets/halls/kings-court.jpg" value={form.bannerImageUrl} onChange={set('bannerImageUrl')} />
             <div className="grid grid-cols-2 gap-3">
