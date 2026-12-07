@@ -7,10 +7,12 @@ import {
   CalendarClock,
   CreditCard,
   Edit3,
+  Eye,
   MessageSquare,
   XCircle,
 } from 'lucide-react';
 import { customerApi } from '../../api/customerApi';
+import { HALL_VISIT_STATUS_STYLES, hallVisitApi } from '../../api/hallApi';
 import { extractApiError } from '../../api/reportApi';
 import {
   formatCurrencyLkr,
@@ -30,6 +32,7 @@ function StatusBadge({ status }) {
 
 export default function CustomerDashboardPage() {
   const [dashboard, setDashboard] = useState(null);
+  const [hallVisits, setHallVisits] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -55,8 +58,13 @@ export default function CustomerDashboardPage() {
   const loadDashboard = useCallback(async () => {
     setError('');
     try {
-      const res = await customerApi.getDashboard();
+      const [res, visitsRes] = await Promise.all([
+        customerApi.getDashboard(),
+        hallVisitApi.getMyVisits().catch(() => null),
+      ]);
       setDashboard(res.data?.data || null);
+      const visitData = visitsRes?.data?.data;
+      setHallVisits(Array.isArray(visitData) ? visitData : visitData?.visits || []);
     } catch (err) {
       setError(extractApiError(err, 'Unable to load your dashboard.'));
     } finally {
@@ -174,6 +182,7 @@ export default function CustomerDashboardPage() {
   const roomBookings = dashboard?.roomBookings || [];
   const hallReservations = dashboard?.hallReservations || [];
   const recentPayments = dashboard?.recentPayments || [];
+  const upcomingVisits = hallVisits.filter((v) => v.status === 'REQUESTED' || v.status === 'CONFIRMED').length;
 
   return (
     <div className="space-y-6">
@@ -235,6 +244,9 @@ export default function CustomerDashboardPage() {
           <p className="mt-2 text-2xl font-bold text-stone-900">{summary.totalHallReservations ?? 0}</p>
           <p className="mt-1 text-xs text-stone-500">
             {summary.confirmedHallReservations ?? 0} confirmed · {summary.pendingHallReservations ?? 0} pending
+          </p>
+          <p className="mt-0.5 text-xs text-stone-500">
+            {hallVisits.length} hall visit(s) · {upcomingVisits} upcoming
           </p>
         </div>
 
@@ -351,9 +363,41 @@ export default function CustomerDashboardPage() {
           </Link>
         </div>
 
+        {hallVisits.length > 0 && (
+          <div className="space-y-2">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-stone-700">
+              <Eye className="h-4 w-4 text-royal-700" />
+              Hall Visits
+            </h3>
+            {hallVisits.slice(0, 5).map((v) => (
+              <article key={v.id} className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-stone-200 p-4">
+                <div>
+                  <p className="font-semibold text-stone-900">
+                    {(v.hall?.name || 'Hall') + ' visit'} ·{' '}
+                    <span className="font-mono text-xs text-stone-500">{v.visitReference}</span>
+                  </p>
+                  <p className="mt-1 text-sm text-stone-600">
+                    {formatDateShort(v.visitDate)} · {formatTimeShort(v.startTime)}–{formatTimeShort(v.endTime)}
+                  </p>
+                  {v.staffNote && <p className="mt-1 text-xs text-stone-500">Hotel note: {v.staffNote}</p>}
+                </div>
+                <span
+                  className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                    HALL_VISIT_STATUS_STYLES[v.status] || 'bg-stone-100 text-stone-700 border-stone-200'
+                  }`}
+                >
+                  {String(v.status || '').replaceAll('_', ' ')}
+                </span>
+              </article>
+            ))}
+          </div>
+        )}
+
         {!hallReservations.length ? (
           <div className="rounded-lg border border-dashed border-stone-300 bg-stone-50 p-5 text-sm text-stone-600">
-            No wedding or conference hall reservations yet.{' '}
+            {hallVisits.length > 0
+              ? 'No hall reservations yet. Our staff will book the hall for your event after your visit.'
+              : 'No wedding or conference hall reservations yet.'}{' '}
             <Link to="/halls" className="font-semibold text-royal-700 hover:underline">
               Explore halls
             </Link>
