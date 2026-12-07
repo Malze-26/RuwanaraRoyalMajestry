@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { authApi } from '../../api/authApi';
 import { extractApiError } from '../../api/reportApi';
@@ -12,7 +12,11 @@ function getLandingPath(roleName) {
 
 export default function LoginPage() {
   const { isAuthenticated, user, login, loading } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
+
+  const from = location.state?.from;
+  const safeFrom = typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') ? from : null;
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -21,7 +25,8 @@ export default function LoginPage() {
   const [error, setError] = useState('');
 
   if (!loading && isAuthenticated && user?.role?.name) {
-    return <Navigate to={getLandingPath(user.role.name)} replace />;
+    const dest = user.role.name === 'CUSTOMER' && safeFrom ? safeFrom : getLandingPath(user.role.name);
+    return <Navigate to={dest} replace />;
   }
 
   const handleSubmit = async (e) => {
@@ -37,7 +42,11 @@ export default function LoginPage() {
       }
 
       login(token, loggedInUser);
-      navigate(getLandingPath(loggedInUser.role?.name), { replace: true });
+      const dest =
+        loggedInUser.role?.name === 'CUSTOMER' && safeFrom
+          ? safeFrom
+          : getLandingPath(loggedInUser.role?.name);
+      navigate(dest, { replace: true });
     } catch (err) {
       setError(extractApiError(err, 'Unable to sign in. Please check your credentials.'));
     } finally {

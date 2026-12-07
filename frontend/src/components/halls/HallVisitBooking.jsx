@@ -123,7 +123,7 @@ export default function HallVisitBooking({ hall }) {
           </Link>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+        <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-3">
           {isCustomer && customerName && (
             <div className="flex items-center gap-2 rounded-md border border-royal-100 bg-white px-3 py-2 text-xs text-stone-700">
               <UserRound className="h-4 w-4 text-royal-700" />
@@ -213,6 +213,7 @@ export default function HallVisitBooking({ hall }) {
           {!isAuthenticated ? (
             <Link
               to="/login"
+              state={{ from: hall?.id ? `/halls/${hall.id}#visit` : '/halls' }}
               className="block rounded-md bg-royal-700 px-3 py-2 text-center text-sm font-semibold text-white hover:bg-royal-800"
             >
               Log in to book a visit
@@ -224,7 +225,7 @@ export default function HallVisitBooking({ hall }) {
           ) : (
             <button
               type="submit"
-              disabled={submitting || !startTime}
+              disabled={submitting}
               className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-royal-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-royal-800 disabled:opacity-60"
             >
               <CalendarClock className="h-4 w-4" />
