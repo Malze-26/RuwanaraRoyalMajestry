@@ -1,5 +1,5 @@
 /**
- * Prisma Database Seed Script — Ruwanara Royal Majesty
+ * Prisma Database Seed Script — Ruwanara Royal Majestry
  *
  * Prerequisites inside backend/:
  *   npm install @prisma/client bcryptjs
@@ -13,7 +13,7 @@ const bcrypt = require('bcryptjs');
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('Seeding Ruwanara Royal Majesty database...');
+  console.log('Seeding Ruwanara Royal Majestry database...');
 
   // 1. Seed Roles
   const customerRole = await prisma.role.upsert({
@@ -90,10 +90,9 @@ async function main() {
   });
 
   // 3. Seed Sample Room & Images
-  await prisma.room.upsert({
-    where: { roomNumber: '101' },
-    update: {},
-    create: {
+  // 3. Seed Sample Rooms & Images
+  const sampleRooms = [
+    {
       roomNumber: '101',
       title: 'Royal Deluxe King Room',
       category: 'Deluxe',
@@ -103,18 +102,158 @@ async function main() {
       description: 'Spacious deluxe room with garden view, air conditioning, Wi-Fi, and private balcony.',
       amenities: ['Wi-Fi', 'Air Conditioning', 'Mini Bar', 'Balcony', 'Smart TV'],
       status: 'AVAILABLE',
-      images: {
-        create: [
-          {
-            imageUrl: '/assets/rooms/deluxe-101-main.jpg',
-            caption: 'Royal Deluxe King Room Interior',
-            isPrimary: true,
-            sortOrder: 1,
-          },
-        ],
-      },
+      imageUrl: 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=900&q=80',
+      caption: 'Royal Deluxe King Room Interior',
     },
-  });
+    {
+      roomNumber: '102',
+      title: 'Garden View Standard Twin',
+      category: 'Standard',
+      capacity: 2,
+      bedType: 'Twin Beds',
+      pricePerNight: '16500.00',
+      description: 'Cozy ground-floor room overlooking the tropical courtyard garden, ideal for short stays and business travelers.',
+      amenities: ['Wi-Fi', 'Air Conditioning', 'Tea/Coffee Maker', 'Work Desk'],
+      status: 'AVAILABLE',
+      imageUrl: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=900&q=80',
+      caption: 'Twin Bedroom with Garden Light',
+    },
+    {
+      roomNumber: '108',
+      title: 'Courtyard Classic Double',
+      category: 'Standard',
+      capacity: 2,
+      bedType: 'Double Bed',
+      pricePerNight: '15000.00',
+      description: 'Comfortable classic room near the main lobby and restaurant wing with warm wooden finishes.',
+      amenities: ['Wi-Fi', 'Air Conditioning', 'Hot Water', 'Smart TV'],
+      status: 'MAINTENANCE',
+      imageUrl: 'https://images.unsplash.com/photo-1595576508898-0ad5c879a061?auto=format&fit=crop&w=900&q=80',
+      caption: 'Courtyard Classic Double Room',
+    },
+    {
+      roomNumber: '201',
+      title: 'Royal Heritage Deluxe Double',
+      category: 'Deluxe',
+      capacity: 2,
+      bedType: 'Queen Bed',
+      pricePerNight: '24000.00',
+      description: 'Elegantly furnished deluxe room featuring warm timber accents, rain shower, and private seating area.',
+      amenities: ['Wi-Fi', 'Air Conditioning', 'Mini Bar', 'Rain Shower', 'Smart TV'],
+      status: 'AVAILABLE',
+      imageUrl: 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=900&q=80',
+      caption: 'Queen Bed and Lounge Corner',
+    },
+    {
+      roomNumber: '205',
+      title: 'Poolside Premier Deluxe',
+      category: 'Deluxe',
+      capacity: 3,
+      bedType: 'King Bed',
+      pricePerNight: '28500.00',
+      description: 'Spacious poolside room with direct terrace access, plush king bedding, and complimentary breakfast.',
+      amenities: ['Wi-Fi', 'Air Conditioning', 'Pool Access', 'Balcony', 'Mini Bar', 'Safe'],
+      status: 'AVAILABLE',
+      imageUrl: '/images/hotel/pool-building-balconies.jpg',
+      caption: 'Poolside Premier Balcony View',
+    },
+
+    {
+      roomNumber: '301',
+      title: 'Majestry Executive Suite',
+      category: 'Suite',
+      capacity: 4,
+      bedType: 'King Bed + Sofa Bed',
+      pricePerNight: '42000.00',
+      description: 'Expansive corner suite with separate living lounge, panoramic balcony, luxury bathtub, and personalized butler service.',
+      amenities: ['Wi-Fi', 'Air Conditioning', 'Living Lounge', 'Bathtub', 'Private Balcony', 'Espresso Machine', 'Mini Bar'],
+      status: 'AVAILABLE',
+      imageUrl: '/images/hotel/suite-lounge-room.jpg',
+      caption: 'Majestry Executive Suite Interior & Lounge',
+    },
+    {
+      roomNumber: '304',
+      title: 'Royal Family Residence Suite',
+      category: 'Suite',
+      capacity: 5,
+      bedType: '2 Queen Beds',
+      pricePerNight: '48000.00',
+      description: 'Two-zone family suite designed for group and wedding guests, complete with dining nook and garden veranda.',
+      amenities: ['Wi-Fi', 'Air Conditioning', 'Dining Area', 'Veranda', 'Smart TV', 'Mini Bar'],
+      status: 'OCCUPIED',
+      imageUrl: 'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=900&q=80',
+      caption: 'Spacious Family Residence Suite',
+    },
+  ];
+
+  for (const roomData of sampleRooms) {
+    const { imageUrl, caption, ...roomFields } = roomData;
+
+    const room = await prisma.room.upsert({
+      where: { roomNumber: roomFields.roomNumber },
+      update: {
+        ...roomFields,
+        isActive: true,
+      },
+      create: {
+        ...roomFields,
+        isActive: true,
+        images: {
+          create: [
+            {
+              imageUrl,
+              caption,
+              isPrimary: true,
+              sortOrder: 1,
+            },
+          ],
+        },
+      },
+    });
+
+    // Sync full multi-photo gallery for each room (primary + authentic hotel/pool/balcony views)
+    const secondaryByRoom = {
+      '101': [
+        { imageUrl: '/images/hotel/guest-room.jpg', caption: 'Deluxe Room Seating & Interior', sortOrder: 2 },
+        { imageUrl: '/images/hotel/pool-courtyard.jpg', caption: 'Garden & Courtyard View', sortOrder: 3 },
+      ],
+      '102': [
+        { imageUrl: '/images/hotel/pool-courtyard.jpg', caption: 'Courtyard Garden Terrace', sortOrder: 2 },
+        { imageUrl: '/images/hotel/exterior-facade-signage.jpg', caption: 'Hotel Main Entrance', sortOrder: 3 },
+      ],
+      '108': [
+        { imageUrl: '/images/hotel/guest-room.jpg', caption: 'Classic Guest Room View', sortOrder: 2 },
+      ],
+      '201': [
+        { imageUrl: '/images/hotel/suite-lounge-room.jpg', caption: 'Lounge & Desk Corner', sortOrder: 2 },
+        { imageUrl: '/images/hotel/pool-view.jpg', caption: 'Pool View From Terrace', sortOrder: 3 },
+      ],
+      '205': [
+        { imageUrl: '/images/hotel/pool-view.jpg', caption: 'Courtyard Swimming Pool', sortOrder: 2 },
+        { imageUrl: '/images/hotel/night-pool.jpg', caption: 'Evening Poolside Ambience', sortOrder: 3 },
+        { imageUrl: '/images/hotel/guest-room.jpg', caption: 'Poolside Guest Interior', sortOrder: 4 },
+      ],
+      '301': [
+        { imageUrl: '/images/hotel/pool-building-balconies.jpg', caption: 'Private Balcony Overlooking Pool', sortOrder: 2 },
+        { imageUrl: '/images/hotel/night-pool.jpg', caption: 'Evening Courtyard View', sortOrder: 3 },
+        { imageUrl: '/images/hotel/exterior-facade-signage.jpg', caption: 'Ruwanara Royal Majestry', sortOrder: 4 },
+      ],
+      '304': [
+        { imageUrl: '/images/hotel/suite-lounge-room.jpg', caption: 'Family Suite Lounge Area', sortOrder: 2 },
+        { imageUrl: '/images/hotel/pool-building-balconies.jpg', caption: 'Poolside Balconies', sortOrder: 3 },
+      ],
+    };
+
+    const fullImages = [
+      { imageUrl, caption, isPrimary: true, sortOrder: 1 },
+      ...(secondaryByRoom[room.roomNumber] || []).map((img) => ({ ...img, isPrimary: false })),
+    ];
+
+    await prisma.roomImage.deleteMany({ where: { roomId: room.id } });
+    await prisma.roomImage.createMany({
+      data: fullImages.map((img) => ({ ...img, roomId: room.id })),
+    });
+  }
 
   // 4. Seed Sample Hall, Package & Service
   const grandBallroom = await prisma.hall.upsert({

@@ -1,7 +1,7 @@
 // ============================================================================
 // Prisma Schema — Ruwanara Royal Majesty Hotel Website & Booking System
 // Database: PostgreSQL
-// Total Models: 22 (mapped to the 22 required tables)
+// Total Models: 32 (22 core tables + 1 M3 room audit table + 9 M1 public website tables)
 // ============================================================================
 
 generator client {
@@ -22,6 +22,8 @@ enum RoomStatus {
   OCCUPIED
   MAINTENANCE
   INACTIVE
+  CLEANING
+  OUT_OF_SERVICE
 }
 
 enum BookingStatus {
@@ -46,6 +48,15 @@ enum HallReservationStatus {
   REJECTED
   CANCELLED
   COMPLETED
+}
+
+// Member 5: a customer books a time slot to visit and see a hall before reserving it.
+enum HallVisitStatus {
+  REQUESTED
+  CONFIRMED
+  VISITED
+  CANCELLED
+  NO_SHOW
 }
 
 enum RestaurantType {
@@ -123,6 +134,16 @@ enum ComplaintStatus {
   CLOSED
 }
 
+enum GalleryCategory {
+  HOTEL
+  ROOMS
+  BANQUET_HALLS
+  RESTAURANT
+  POOLS
+  FACILITIES
+  EVENTS
+}
+
 // ============================================================================
 // 1. AUTHENTICATION, ROLES & PROFILES (4 Tables)
 // ============================================================================
@@ -157,13 +178,20 @@ model User {
   staff    Staff?
 
   notifications           Notification[]
-  decidedRoomBookings     RoomBooking[]     @relation("RoomBookingDecidedBy")
-  decidedHallReservations HallReservation[] @relation("HallReservationDecidedBy")
-  roomAssignmentsMade     RoomAssignment[]  @relation("RoomAssignedBy")
-  paymentsRecorded        Payment[]         @relation("PaymentRecordedBy")
-  enquiriesHandled        Enquiry[]         @relation("EnquiryHandledBy")
-  complaintsHandled       Complaint[]       @relation("ComplaintHandledBy")
-  offersCreated           Offer[]           @relation("OfferCreatedBy")
+  decidedRoomBookings     RoomBooking[]        @relation("RoomBookingDecidedBy")
+  decidedHallReservations HallReservation[]    @relation("HallReservationDecidedBy")
+  handledHallVisits       HallVisit[]          @relation("HallVisitHandledBy")
+  roomAssignmentsMade     RoomAssignment[]     @relation("RoomAssignedBy")
+  roomStatusAudits        RoomStatusAuditLog[] @relation("RoomStatusChangedBy")
+  paymentsRecorded        Payment[]            @relation("PaymentRecordedBy")
+  enquiriesHandled        Enquiry[]            @relation("EnquiryHandledBy")
+  complaintsHandled       Complaint[]          @relation("ComplaintHandledBy")
+  offersCreated           Offer[]              @relation("OfferCreatedBy")
+
+  // Public website content tracking (Member 01)
+  hotelInfoUpdates      HotelInfo[]
+  aboutContentUpdates   AboutContent[]
+  galleryImagesUploaded GalleryImages[]
 
   @@index([roleId])
   @@map("Users")
@@ -185,6 +213,7 @@ model Customer {
   user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   roomBookings     RoomBooking[]
   hallReservations HallReservation[]
+  hallVisits       HallVisit[]
   payments         Payment[]
   enquiries        Enquiry[]
   feedbacks        Feedback[]
@@ -212,7 +241,7 @@ model Staff {
 }
 
 // ============================================================================
-// 2. ROOMS & ROOM BOOKINGS (4 Tables)
+// 2. ROOMS & ROOM BOOKINGS (4 Base Tables + RoomStatusAuditLog)
 // ============================================================================
 
 model Room {
@@ -233,6 +262,7 @@ model Room {
   images          RoomImage[]
   roomBookings    RoomBooking[]
   roomAssignments RoomAssignment[]
+  statusAudits    RoomStatusAuditLog[]
 
   @@index([category, status, isActive])
   @@map("Rooms")
@@ -307,6 +337,23 @@ model RoomAssignment {
   @@map("RoomAssignments")
 }
 
+model RoomStatusAuditLog {
+  id             Int        @id @default(autoincrement())
+  roomId         Int
+  previousStatus RoomStatus
+  newStatus      RoomStatus
+  reason         String?    @db.VarChar(255)
+  changedById    Int
+  changedAt      DateTime   @default(now())
+
+  room      Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  changedBy User @relation("RoomStatusChangedBy", fields: [changedById], references: [id], onDelete: Restrict)
+
+  @@index([roomId, changedAt])
+  @@index([changedById])
+  @@map("RoomStatusAuditLogs")
+}
+
 // ============================================================================
 // 3. WEDDING & CONFERENCE HALLS (4 Tables)
 // ============================================================================
@@ -326,6 +373,7 @@ model Hall {
 
   packages     HallPackage[]
   reservations HallReservation[]
+  visits       HallVisit[]
 
   @@map("Halls")
 }
@@ -399,6 +447,33 @@ model HallReservation {
   @@map("HallReservations")
 }
 
+// Member 5: hall viewing appointment booked before a reservation.
+model HallVisit {
+  id              Int             @id @default(autoincrement())
+  visitReference  String          @unique @db.VarChar(30)
+  customerId      Int
+  hallId          Int
+  visitDate       DateTime        @db.Date
+  startTime       DateTime        @db.Time(0)
+  endTime         DateTime        @db.Time(0)
+  contactPhone    String?         @db.VarChar(30)
+  customerNote    String?         @db.Text
+  staffNote       String?         @db.Text
+  status          HallVisitStatus @default(REQUESTED)
+  statusUpdatedAt DateTime?
+  handledById     Int?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  customer  Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  hall      Hall     @relation(fields: [hallId], references: [id], onDelete: Restrict)
+  handledBy User?    @relation("HallVisitHandledBy", fields: [handledById], references: [id], onDelete: SetNull)
+
+  @@index([customerId, status])
+  @@index([hallId, visitDate, status])
+  @@map("HallVisits")
+}
+
 // ============================================================================
 // 4. RESTAURANT, BAR & FACILITIES (4 Tables)
 // ============================================================================
@@ -466,6 +541,13 @@ model Facility {
   isActive     Boolean          @default(true)
   createdAt    DateTime         @default(now())
   updatedAt    DateTime         @updatedAt
+
+  // Added for public website (Member 01)
+  iconUrl      String?
+  displayOrder Int              @default(0)
+
+  hours  FacilityHours[]
+  images FacilityImages[]
 
   @@map("Facilities")
 }
@@ -574,6 +656,7 @@ model Feedback {
   rating            Int      // 1 to 5 (validated on backend)
   comment           String   @db.Text
   isPublished       Boolean  @default(false)
+  isFeatured        Boolean  @default(false) // Member 01: show on Home page testimonials
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
@@ -607,4 +690,131 @@ model Complaint {
 
   @@index([customerId, status])
   @@map("Complaints")
+}
+
+// ============================================================================
+// 6. PUBLIC WEBSITE & HOTEL INFORMATION (9 Tables) — Member 01
+// ============================================================================
+
+/// DB enforces CHECK (id = 1): single row only
+model HotelInfo {
+  id           Int      @id @default(1)
+  name         String   @db.VarChar(150)
+  tagline      String?  @db.VarChar(255)
+  address      String
+  city         String?  @db.VarChar(100)
+  country      String?  @db.VarChar(100)
+  phone1       String   @db.VarChar(30)
+  phone2       String?  @db.VarChar(30)
+  email        String   @db.VarChar(150)
+  mapEmbedUrl  String?
+  checkInTime  String?  @db.VarChar(10)
+  checkOutTime String?  @db.VarChar(10)
+  logoUrl      String?
+  updatedById  Int?     @map("updatedBy")
+  updatedAt    DateTime @default(now()) @updatedAt
+
+  updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+}
+
+/// DB enforces CHECK (id = 1): single row only
+model AboutContent {
+  id          Int      @id @default(1)
+  title       String   @db.VarChar(200)
+  overview    String
+  history     String?
+  vision      String?
+  mission     String?
+  imageUrl    String?
+  updatedById Int?     @map("updatedBy")
+  updatedAt   DateTime @default(now()) @updatedAt
+
+  updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+}
+
+model HeroSlides {
+  id           Int      @id @default(autoincrement())
+  title        String   @db.VarChar(200)
+  subtitle     String?  @db.VarChar(300)
+  imageUrl     String
+  buttonText   String?  @db.VarChar(50)
+  buttonLink   String?  @db.VarChar(255)
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now()) @updatedAt
+}
+
+model HomeHighlights {
+  id           Int      @id @default(autoincrement())
+  title        String   @db.VarChar(150)
+  description  String
+  icon         String?  @db.VarChar(100)
+  imageUrl     String?
+  linkUrl      String?  @db.VarChar(255)
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now()) @updatedAt
+}
+
+model GalleryImages {
+  id           Int             @id @default(autoincrement())
+  title        String?         @db.VarChar(150)
+  imageUrl     String
+  altText      String?         @db.VarChar(255)
+  category     GalleryCategory
+  displayOrder Int             @default(0)
+  isActive     Boolean         @default(true)
+  uploadedById Int?            @map("uploadedBy")
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @default(now()) @updatedAt
+
+  uploadedBy User? @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([category])
+}
+
+model FacilityImages {
+  id           Int     @id @default(autoincrement())
+  facilityId   Int
+  imageUrl     String
+  altText      String? @db.VarChar(255)
+  isPrimary    Boolean @default(false)
+  displayOrder Int     @default(0)
+
+  facility Facility @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+
+  @@index([facilityId])
+}
+
+/// DB enforces CHECK (dayOfWeek BETWEEN 0 AND 6), 0 = Sunday
+model FacilityHours {
+  id         Int     @id @default(autoincrement())
+  facilityId Int
+  dayOfWeek  Int     @db.SmallInt
+  openTime   String? @db.VarChar(10)
+  closeTime  String? @db.VarChar(10)
+  isClosed   Boolean @default(false)
+
+  facility Facility @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+
+  @@unique([facilityId, dayOfWeek])
+}
+
+model SocialLinks {
+  id       Int     @id @default(autoincrement())
+  platform String  @unique @db.VarChar(50)
+  url      String
+  isActive Boolean @default(true)
+}
+
+model Faqs {
+  id           Int      @id @default(autoincrement())
+  question     String   @db.VarChar(300)
+  answer       String
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now()) @updatedAt
 }

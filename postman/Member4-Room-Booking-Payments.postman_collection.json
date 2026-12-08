@@ -1,0 +1,259 @@
+{
+  "info": {
+    "_postman_id": "m4-room-booking-payments-collection",
+    "name": "Member 04 - Room Booking & Payment Management (Ruwanara Royal Majesty)",
+    "description": "Complete Postman test suite for Member 04 endpoints: public room availability search, customer room booking lifecycle, staff confirmation/rejection/assignment/check-in/check-out, and deposit/payment/refund tracking.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "customerToken", "value": "" },
+    { "key": "staffToken", "value": "" },
+    { "key": "roomId", "value": "1" },
+    { "key": "bookingId", "value": "1" },
+    { "key": "assignmentId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. Public Room Availability",
+      "item": [
+        {
+          "name": "Search Available Rooms by Dates & Guests",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/room-bookings/available-rooms?checkInDate=2026-12-20&checkOutDate=2026-12-22&guestCount=2&category=Deluxe"
+          }
+        },
+        {
+          "name": "Check Single Room Availability & Estimate",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/room-bookings/availability?roomId={{roomId}}&checkInDate=2026-12-20&checkOutDate=2026-12-22"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Customer Room Bookings",
+      "item": [
+        {
+          "name": "Submit Room Booking Request (PENDING)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomId\": 1,\n  \"checkInDate\": \"2026-12-20\",\n  \"checkOutDate\": \"2026-12-22\",\n  \"guestCount\": 2,\n  \"specialRequests\": \"Early check-in if possible\"\n}"
+            },
+            "url": "{{baseUrl}}/room-bookings"
+          }
+        },
+        {
+          "name": "List My Room Bookings",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "url": "{{baseUrl}}/room-bookings/my"
+          }
+        },
+        {
+          "name": "Modify Pending Booking Request",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomId\": 1,\n  \"checkInDate\": \"2026-12-21\",\n  \"checkOutDate\": \"2026-12-23\",\n  \"guestCount\": 2,\n  \"specialRequests\": \"Updated dates\"\n}"
+            },
+            "url": "{{baseUrl}}/room-bookings/{{bookingId}}/change-request"
+          }
+        },
+        {
+          "name": "Cancel Own Booking",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "url": "{{baseUrl}}/room-bookings/{{bookingId}}/cancel"
+          }
+        },
+        {
+          "name": "View My Payments & Outstanding Balances",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "url": "{{baseUrl}}/payments/my"
+          }
+        },
+        {
+          "name": "Initiate Online Payment Checkout (PayHere / Sandbox)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomBookingId\": 1,\n  \"amount\": \"15000.00\",\n  \"paymentType\": \"DEPOSIT\",\n  \"paymentMethod\": \"CARD\"\n}"
+            },
+            "url": "{{baseUrl}}/payments/online/initiate"
+          }
+        },
+        {
+          "name": "Complete Sandbox Online Checkout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"outcome\": \"SUCCESS\",\n  \"cardLast4\": \"4242\",\n  \"cardBrand\": \"Visa\"\n}"
+            },
+            "url": "{{baseUrl}}/payments/online/1/complete"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Staff Booking & Room Assignment Management",
+      "item": [
+        {
+          "name": "List / Filter All Room Bookings",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{staffToken}}" }
+            ],
+            "url": "{{baseUrl}}/room-bookings?status=PENDING"
+          }
+        },
+        {
+          "name": "Verify & Confirm Room Booking (Double-Booking Lock)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{staffToken}}" }
+            ],
+            "url": "{{baseUrl}}/room-bookings/{{bookingId}}/confirm"
+          }
+        },
+        {
+          "name": "Reject Pending Room Booking",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{staffToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Selected dates conflict with an existing confirmed reservation.\"\n}"
+            },
+            "url": "{{baseUrl}}/room-bookings/{{bookingId}}/reject"
+          }
+        },
+        {
+          "name": "List Assignable Rooms for Booking",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{staffToken}}" }
+            ],
+            "url": "{{baseUrl}}/room-assignments/available-rooms/{{bookingId}}"
+          }
+        },
+        {
+          "name": "Assign Room to Confirmed Booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{staffToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomBookingId\": 1,\n  \"roomId\": 1,\n  \"notes\": \"Key cards prepared at front desk\"\n}"
+            },
+            "url": "{{baseUrl}}/room-assignments"
+          }
+        },
+        {
+          "name": "Check In Guest",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{staffToken}}" }
+            ],
+            "url": "{{baseUrl}}/room-assignments/{{assignmentId}}/check-in"
+          }
+        },
+        {
+          "name": "Check Out Guest",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{staffToken}}" }
+            ],
+            "url": "{{baseUrl}}/room-assignments/{{assignmentId}}/check-out"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Staff Payment & Deposit Management",
+      "item": [
+        {
+          "name": "List Payable Room & Hall Reservations",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{staffToken}}" }
+            ],
+            "url": "{{baseUrl}}/payments/payable-reservations"
+          }
+        },
+        {
+          "name": "Record Deposit / Partial / Full / Refund Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{staffToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomBookingId\": 1,\n  \"amount\": \"20000.00\",\n  \"paymentType\": \"DEPOSIT\",\n  \"paymentMethod\": \"BANK_TRANSFER\",\n  \"referenceNo\": \"SLIP-2026-0041\",\n  \"notes\": \"Advance room deposit\"\n}"
+            },
+            "url": "{{baseUrl}}/payments"
+          }
+        },
+        {
+          "name": "List All Recorded Payments (With Filters)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{staffToken}}" }
+            ],
+            "url": "{{baseUrl}}/payments?paymentType=DEPOSIT&paymentMethod=BANK_TRANSFER"
+          }
+        }
+      ]
+    }
+  ]
+}

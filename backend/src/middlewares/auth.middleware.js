@@ -70,25 +70,55 @@ function authorize(...allowedRoles) {
 }
 
 /**
- * Enforce granular permission flags from Role.permissions JSON (ADMIN bypasses with permissions.all).
+ * Allow any authenticated non-customer staff role (STAFF, ADMIN, or custom roles created by admin).
  */
-function requirePermission(permissionKey) {
+function requireStaffMember(req, res, next) {
+  if (!req.user || !req.user.role) {
+    return next(new AppError('Authentication required.', 401));
+  }
+
+  if (req.user.role.name === 'CUSTOMER') {
+    return next(new AppError('You do not have permission to perform this action.', 403));
+  }
+
+  return next();
+}
+
+/**
+ * Enforce granular permission flags from Role.permissions JSON (ADMIN bypasses with permissions.all).
+ * Accepts one or more permission keys (any matching key grants access).
+ */
+function requirePermission(...permissionKeys) {
   return (req, res, next) => {
     if (!req.user || !req.user.role) {
       return next(new AppError('Authentication required.', 401));
     }
 
     const permissions = req.user.role.permissions || {};
-    if (req.user.role.name === 'ADMIN' || permissions.all === true || permissions[permissionKey] === true) {
+    if (req.user.role.name === 'ADMIN' || permissions.all === true) {
       return next();
     }
 
-    return next(new AppError(`Missing required permission: ${permissionKey}`, 403));
+    const hasMatch = permissionKeys.some((key) => {
+      if (permissions[key] === true) return true;
+      // Preserve backwards compatibility for seeded STAFF role before manageOffers flag existed
+      if (key === 'manageOffers' && req.user.role.name === 'STAFF' && permissions.manageOffers === undefined) {
+        return true;
+      }
+      return false;
+    });
+
+    if (hasMatch) {
+      return next();
+    }
+
+    return next(new AppError(`Missing required permission: ${permissionKeys.join(' or ')}`, 403));
   };
 }
 
 module.exports = {
   authenticate,
   authorize,
+  requireStaffMember,
   requirePermission,
 };
