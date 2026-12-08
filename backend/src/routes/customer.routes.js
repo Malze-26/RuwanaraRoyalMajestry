@@ -1,6 +1,6 @@
 const express = require('express');
 const customerController = require('../controllers/customer.controller');
-const { authenticate, authorize, requirePermission } = require('../middlewares/auth.middleware');
+const { authenticate, authorize, requireStaffMember, requirePermission } = require('../middlewares/auth.middleware');
 const { ROLES } = require('../constants');
 
 const router = express.Router();
@@ -13,7 +13,7 @@ router.patch('/profile', authorize(ROLES.CUSTOMER), customerController.updateMyP
 router.get('/dashboard', authorize(ROLES.CUSTOMER), customerController.getMyDashboard);
 
 // Staff CRM customer directory endpoints
-router.get('/', authorize(ROLES.STAFF, ROLES.ADMIN), requirePermission('manageEnquiries'), customerController.listCustomers);
-router.get('/:id', authorize(ROLES.STAFF, ROLES.ADMIN), requirePermission('manageEnquiries'), customerController.getCustomerById);
+router.get('/', requireStaffMember, requirePermission('manageEnquiries'), customerController.listCustomers);
+router.get('/:id', requireStaffMember, requirePermission('manageEnquiries'), customerController.getCustomerById);
 
 module.exports = router;

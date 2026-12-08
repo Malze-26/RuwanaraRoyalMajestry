@@ -1,7 +1,7 @@
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 
-export default function ProtectedRoute({ allowedRoles = [] }) {
+export default function ProtectedRoute({ allowedRoles = [], disallowedRoles = [] }) {
   const { isAuthenticated, user, loading } = useAuth();
 
   if (loading) {
@@ -18,6 +18,9 @@ export default function ProtectedRoute({ allowedRoles = [] }) {
 
   const userRole = user?.role?.name;
   if (allowedRoles.length > 0 && !allowedRoles.includes(userRole)) {
+    return <Navigate to="/" replace />;
+  }
+  if (disallowedRoles.length > 0 && (!userRole || disallowedRoles.includes(userRole))) {
     return <Navigate to="/" replace />;
   }
 

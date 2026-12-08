@@ -1,9 +1,9 @@
 const express = require('express');
 const c = require('../controllers/offer.controller');
-const { authenticate, authorize } = require('../middlewares/auth.middleware');
+const { authenticate, requireStaffMember, requirePermission } = require('../middlewares/auth.middleware');
 
 const router = express.Router();
-const staff = [authenticate, authorize('STAFF', 'ADMIN')];
+const staff = [authenticate, requireStaffMember, requirePermission('manageOffers')];
 
 // Public
 router.get('/', c.listPublic);

@@ -1,12 +1,11 @@
 const express = require('express');
 const controller = require('../controllers/restaurant.controller');
 const { validateRestaurant } = require('../validators/restaurant.validator');
-const { authenticate, authorize } = require('../middlewares/auth.middleware');
-const { ROLES } = require('../constants');
+const { authenticate, requireStaffMember, requirePermission } = require('../middlewares/auth.middleware');
 
 const router = express.Router();
 
-const staffOnly = [authenticate, authorize(ROLES.STAFF, ROLES.ADMIN)];
+const staffOnly = [authenticate, requireStaffMember, requirePermission('manageMenus')];
 
 // Public
 router.get('/', controller.getPublicRestaurants);

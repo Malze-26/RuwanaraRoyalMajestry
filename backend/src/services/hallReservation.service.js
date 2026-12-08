@@ -11,6 +11,7 @@ const {
   PAYMENT_STATUS,
 } = require('../constants');
 const { calculateHallEstimateDecimal } = require('./hall.service');
+const { validatePromoCode } = require('./offer.service');
 const { packageFitsEventType } = require('../validators/hallReservation.validator');
 
 const RESERVATION_INCLUDE = {
@@ -19,6 +20,9 @@ const RESERVATION_INCLUDE = {
   },
   package: {
     select: { id: true, name: true, price: true, inclusions: true },
+  },
+  offer: {
+    select: { id: true, title: true, promoCode: true, discountType: true, discountValue: true },
   },
   services: {
     select: { id: true, name: true, price: true },
@@ -204,19 +208,35 @@ async function createReservationRecord({ customerId, customerUserId, actorUserId
     services: selectedServices,
   });
 
+  let offerId = null;
+  let discountAmount = '0.00';
+  let finalTotal = pricing.estimatedTotal;
+
+  if (payload.promoCode) {
+    const promo = await validatePromoCode({
+      code: payload.promoCode,
+      service: 'HALLS',
+      amount: pricing.estimatedTotal,
+    });
+    offerId = promo.offer.id;
+    discountAmount = new Prisma.Decimal(promo.discountAmount).toFixed(2);
+    finalTotal = new Prisma.Decimal(promo.finalAmount).toFixed(2);
+  }
+
   const created = await prisma.hallReservation.create({
     data: {
       reservationReference: generateReservationReference(payload.eventDate),
       customerId,
       hallId: hall.id,
       packageId: selectedPackage ? selectedPackage.id : null,
+      offerId,
       eventType: payload.eventType,
       eventDate: payload.eventDate,
       startTime: payload.startTime,
       endTime: payload.endTime,
       guestCount: payload.guestCount,
-      discountAmount: '0.00',
-      totalPrice: pricing.estimatedTotal,
+      discountAmount,
+      totalPrice: finalTotal,
       specialRequests: payload.specialRequests,
       status: HALL_RESERVATION_STATUS.PENDING,
       statusUpdatedAt: new Date(),
@@ -511,10 +531,34 @@ async function updateStaffQuotation(staffUser, reservationId, payload) {
     }
   }
 
-  const discount =
+  let offerId = existing.offerId;
+  let discount =
     payload.discountAmount !== undefined ? payload.discountAmount : existing.discountAmount;
-
   let finalTotal = payload.totalPrice;
+
+  if (payload.promoCode !== undefined) {
+    if (payload.promoCode === null) {
+      offerId = null;
+      if (payload.discountAmount === undefined) discount = '0.00';
+    } else {
+      const subtotalPricing = calculateHallEstimateDecimal({
+        basePrice: existing.hall.basePrice,
+        packagePrice: nextPackage ? nextPackage.price : null,
+        services: nextServices,
+      });
+      const promo = await validatePromoCode({
+        code: payload.promoCode,
+        service: 'HALLS',
+        amount: subtotalPricing.estimatedTotal,
+      });
+      offerId = promo.offer.id;
+      discount = new Prisma.Decimal(promo.discountAmount).toFixed(2);
+      if (finalTotal === undefined) {
+        finalTotal = new Prisma.Decimal(promo.finalAmount).toFixed(2);
+      }
+    }
+  }
+
   if (finalTotal === undefined) {
     const pricing = calculateHallEstimateDecimal({
       basePrice: existing.hall.basePrice,
@@ -531,6 +575,7 @@ async function updateStaffQuotation(staffUser, reservationId, payload) {
       ...(payload.packageId !== undefined ? { packageId: payload.packageId } : {}),
       ...(payload.guestCount !== undefined ? { guestCount: payload.guestCount } : {}),
       ...(payload.specialRequests !== undefined ? { specialRequests: payload.specialRequests } : {}),
+      offerId,
       discountAmount: discount,
       totalPrice: finalTotal,
       statusUpdatedAt: new Date(),

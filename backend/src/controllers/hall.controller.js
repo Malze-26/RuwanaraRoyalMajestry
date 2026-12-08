@@ -15,7 +15,7 @@ const {
 async function getAllHalls(req, res, next) {
   try {
     const filters = validateHallListQuery(req.query);
-    const isStaff = req.user?.role?.name === 'STAFF' || req.user?.role?.name === 'ADMIN';
+    const isStaff = Boolean(req.user?.role?.name && req.user.role.name !== 'CUSTOMER');
     const data = await hallService.listHalls(filters, isStaff);
     return sendSuccess(res, { message: 'Halls retrieved successfully.', data });
   } catch (error) {
@@ -26,7 +26,7 @@ async function getAllHalls(req, res, next) {
 async function getHallDetails(req, res, next) {
   try {
     const hallId = parsePositiveInt(req.params.id, 'hallId');
-    const isStaff = req.user?.role?.name === 'STAFF' || req.user?.role?.name === 'ADMIN';
+    const isStaff = Boolean(req.user?.role?.name && req.user.role.name !== 'CUSTOMER');
     const data = await hallService.getHallById(hallId, isStaff && req.query.includeInactive === 'true');
     return sendSuccess(res, { message: 'Hall details retrieved successfully.', data });
   } catch (error) {

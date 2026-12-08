@@ -1,11 +1,11 @@
 const express = require('express');
 const hallVisitController = require('../controllers/hallVisit.controller');
-const { authenticate, authorize, requirePermission } = require('../middlewares/auth.middleware');
+const { authenticate, authorize, requireStaffMember, requirePermission } = require('../middlewares/auth.middleware');
 const { ROLES } = require('../constants');
 
 const router = express.Router();
 const customer = [authenticate, authorize(ROLES.CUSTOMER)];
-const staff = [authenticate, authorize(ROLES.STAFF, ROLES.ADMIN), requirePermission('manageReservations')];
+const staff = [authenticate, requireStaffMember, requirePermission('manageReservations')];
 
 // Public: which viewing slots are free for a hall on a date
 router.get('/slots', hallVisitController.getSlots);

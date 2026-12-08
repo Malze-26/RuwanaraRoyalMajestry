@@ -42,22 +42,7 @@ async function listRooms(filters = {}) {
 async function getRoomById(roomId) {
   const room = await prisma.room.findUnique({
     where: { id: roomId },
-    include: {
-      ...roomIncludeConfig,
-      statusAudits: {
-        orderBy: { changedAt: 'desc' },
-        take: 20,
-        include: {
-          changedBy: {
-            select: {
-              id: true,
-              email: true,
-              staff: { select: { firstName: true, lastName: true, position: true } },
-            },
-          },
-        },
-      },
-    },
+    include: roomIncludeConfig,
   });
 
   if (!room) {

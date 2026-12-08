@@ -9,6 +9,7 @@ const {
 } = require('../src/validators/hall.validator');
 const {
   validateCreateHallReservation,
+  validateStaffQuotation,
   validateRejectBody,
   validateRecordDeposit,
 } = require('../src/validators/hallReservation.validator');
@@ -74,9 +75,14 @@ test('validators enforce date/time ordering and required reservation fields', ()
     endTime: '16:30',
     guestCount: 300,
     serviceIds: [1, 1, 2],
+    promoCode: '  royal20 ',
   });
   assert.equal(validRes.hallId, 1);
   assert.deepEqual(validRes.serviceIds, [1, 2]);
+  assert.equal(validRes.promoCode, 'ROYAL20');
+
+  const quoteUpdate = validateStaffQuotation({ promoCode: ' wedding10 ' });
+  assert.equal(quoteUpdate.promoCode, 'WEDDING10');
 
   assert.throws(() => validateRejectBody({ rejectionReason: 'no' }), /at least 3 characters/);
   assert.throws(() => validateRecordDeposit({ amount: '0' }), /greater than zero/);

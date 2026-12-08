@@ -1,6 +1,6 @@
 const express = require('express');
 const enquiryController = require('../controllers/enquiry.controller');
-const { authenticate, authorize, requirePermission } = require('../middlewares/auth.middleware');
+const { authenticate, authorize, requireStaffMember, requirePermission } = require('../middlewares/auth.middleware');
 const { ROLES } = require('../constants');
 
 const router = express.Router();
@@ -20,8 +20,8 @@ router.post('/', optionalAuthenticate, enquiryController.createEnquiry);
 
 router.get('/my', authenticate, authorize(ROLES.CUSTOMER), enquiryController.listMyEnquiries);
 
-router.get('/', authenticate, authorize(ROLES.STAFF, ROLES.ADMIN), requirePermission('manageEnquiries'), enquiryController.listAllEnquiries);
-router.patch('/:id', authenticate, authorize(ROLES.STAFF, ROLES.ADMIN), requirePermission('manageEnquiries'), enquiryController.respondToEnquiry);
-router.patch('/:id/respond', authenticate, authorize(ROLES.STAFF, ROLES.ADMIN), requirePermission('manageEnquiries'), enquiryController.respondToEnquiry);
+router.get('/', authenticate, requireStaffMember, requirePermission('manageEnquiries'), enquiryController.listAllEnquiries);
+router.patch('/:id', authenticate, requireStaffMember, requirePermission('manageEnquiries'), enquiryController.respondToEnquiry);
+router.patch('/:id/respond', authenticate, requireStaffMember, requirePermission('manageEnquiries'), enquiryController.respondToEnquiry);
 
 module.exports = router;

@@ -141,6 +141,35 @@ export default function RoomBookingPage() {
     []
   );
 
+  // Auto-search available rooms when arriving from the Home quick-planner bar
+  useEffect(() => {
+    if (id || searchParams.get('autoSearch') !== '1') return;
+    if (!defaultCheckIn || !defaultCheckOut || defaultCheckOut <= defaultCheckIn) return;
+    let active = true;
+    setSearchingRooms(true);
+    setSearchError('');
+    bookingApi
+      .searchAvailableRooms({
+        checkInDate: defaultCheckIn,
+        checkOutDate: defaultCheckOut,
+        guestCount: searchParams.get('guests') || 1,
+      })
+      .then((data) => {
+        if (active) setAvailableRooms(data?.rooms || []);
+      })
+      .catch((err) => {
+        if (active) {
+          setSearchError(err.response?.data?.message || 'Failed to search available rooms.');
+        }
+      })
+      .finally(() => {
+        if (active) setSearchingRooms(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [id, defaultCheckIn, defaultCheckOut, searchParams]);
+
   // Auto-check availability when room or valid dates change
   useEffect(() => {
     if (selectedRoomId && checkInDate && checkOutDate) {

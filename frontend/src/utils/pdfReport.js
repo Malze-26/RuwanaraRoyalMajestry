@@ -68,7 +68,7 @@ function buildPdfBlob(lines) {
 
     // Page footer
     ops.push(
-      `BT 0.45 0.45 0.45 rg /F1 8 Tf ${MARGIN_X} 26 Td (Ruwanara Royal Majesty Hotel - Confidential Management Report) Tj ET`
+      `BT 0.45 0.45 0.45 rg /F1 8 Tf ${MARGIN_X} 26 Td (Ruwanara Royal Majestry Hotel - Confidential Management Report) Tj ET`
     );
     ops.push(
       `BT 0.45 0.45 0.45 rg /F1 8 Tf ${PAGE_W - MARGIN_X - 45} 26 Td (Page ${idx + 1} of ${pages.length}) Tj ET`
@@ -121,7 +121,7 @@ export function downloadBusinessReportPdf(summary) {
   const generatedAt = new Date().toISOString().slice(0, 19).replace('T', ' ') + ' UTC';
 
   const lines = [
-    { text: 'RUWANARA ROYAL MAJESTY', font: 'bold', size: 17, color: '0.07 0.24 0.21', gap: 20 },
+    { text: 'RUWANARA ROYAL MAJESTRY', font: 'bold', size: 17, color: '0.07 0.24 0.21', gap: 20 },
     { text: 'Business Operations & Financial Summary Report', font: 'bold', size: 12, color: '0.45 0.35 0.18', gap: 18 },
     { text: `Report Period: ${periodLabel}    |    Generated: ${generatedAt}`, size: 9, color: '0.35 0.35 0.35', gap: 12 },
     { rule: true, gap: 14 },

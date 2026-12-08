@@ -87,17 +87,66 @@ export default function AppRoutes() {
         </Route>
       </Route>
 
-      {/* Staff & Admin Dashboard Routes */}
-      <Route element={<ProtectedRoute allowedRoles={['STAFF', 'ADMIN']} />}>
+      {/* Staff & Admin Dashboard Routes (supports STAFF, ADMIN, and custom staff roles) */}
+      <Route element={<ProtectedRoute disallowedRoles={['CUSTOMER']} />}>
         <Route path="/staff" element={<StaffLayout />}>
           <Route index element={<DashboardOverviewPage />} />
-          <Route path="rooms" element={<RoomManagementPage />} />
-          <Route path="room-bookings" element={<ManageRoomBookings />} />
-          <Route path="payments" element={<ManagePayments />} />
-          <Route path="halls" element={<ManageHallsPage />} />
-          <Route path="hall-reservations" element={<ManageHallReservationsPage />} />
-          <Route path="menus" element={<ManageMenusPage />} />
-          <Route path="offers" element={<ManageOffersPage />} />
+          <Route
+            path="rooms"
+            element={
+              <RoleGuard requiredPermission="manageRooms">
+                <RoomManagementPage />
+              </RoleGuard>
+            }
+          />
+          <Route
+            path="room-bookings"
+            element={
+              <RoleGuard requiredPermission="manageBookings">
+                <ManageRoomBookings />
+              </RoleGuard>
+            }
+          />
+          <Route
+            path="payments"
+            element={
+              <RoleGuard requiredPermission="recordPayments">
+                <ManagePayments />
+              </RoleGuard>
+            }
+          />
+          <Route
+            path="halls"
+            element={
+              <RoleGuard requiredPermission="manageHalls">
+                <ManageHallsPage />
+              </RoleGuard>
+            }
+          />
+          <Route
+            path="hall-reservations"
+            element={
+              <RoleGuard requiredPermission="manageReservations">
+                <ManageHallReservationsPage />
+              </RoleGuard>
+            }
+          />
+          <Route
+            path="menus"
+            element={
+              <RoleGuard requiredPermission="manageMenus">
+                <ManageMenusPage />
+              </RoleGuard>
+            }
+          />
+          <Route
+            path="offers"
+            element={
+              <RoleGuard requiredPermission="manageOffers">
+                <ManageOffersPage />
+              </RoleGuard>
+            }
+          />
           <Route
             path="enquiries"
             element={

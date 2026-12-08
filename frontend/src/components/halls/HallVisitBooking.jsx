@@ -11,11 +11,20 @@ export default function HallVisitBooking({ hall }) {
   const minDate = colomboDateIso(1);
   const maxDate = colomboDateIso(90);
 
+  const plannerState = location.state || {};
+  const initialNote = (() => {
+    const parts = [];
+    if (plannerState.eventType) parts.push(`Event: ${plannerState.eventType.replaceAll('_', ' ')}`);
+    if (plannerState.guests) parts.push(`Approx. ${plannerState.guests} guests`);
+    if (plannerState.preferredEventDate) parts.push(`Preferred event date: ${plannerState.preferredEventDate}`);
+    return parts.join(' | ');
+  })();
+
   const [visitDate, setVisitDate] = useState('');
   const [slots, setSlots] = useState([]);
   const [startTime, setStartTime] = useState('');
   const [contactPhone, setContactPhone] = useState('');
-  const [customerNote, setCustomerNote] = useState('');
+  const [customerNote, setCustomerNote] = useState(initialNote);
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');

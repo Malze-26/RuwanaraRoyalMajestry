@@ -23,7 +23,7 @@ async function request(path, method = 'GET', body) {
 }
 
 const crud = (resource) => ({
-  list: () => request(`/${resource}`),
+  list: () => request(`/${resource}/admin/all`),
   create: (data) => request(`/${resource}`, 'POST', data),
   update: (id, data) => request(`/${resource}/${id}`, 'PUT', data),
   remove: (id) => request(`/${resource}/${id}`, 'DELETE'),
@@ -34,7 +34,7 @@ export const restaurantsApi = crud('restaurants');
 export const facilitiesApi = crud('facilities');
 
 export const menuApi = {
-  getByRestaurant: (restaurantId) => request(`/menus/restaurant/${restaurantId}`),
+  getByRestaurant: (restaurantId) => request(`/menus/restaurant/${restaurantId}/admin`),
   createCategory: (data) => request('/menus/categories', 'POST', data),
   updateCategory: (id, data) => request(`/menus/categories/${id}`, 'PUT', data),
   deleteCategory: (id) => request(`/menus/categories/${id}`, 'DELETE'),

@@ -1,9 +1,10 @@
 const express = require('express');
 const hallReservationController = require('../controllers/hallReservation.controller');
-const { authenticate, authorize, requirePermission } = require('../middlewares/auth.middleware');
+const { authenticate, authorize, requireStaffMember, requirePermission } = require('../middlewares/auth.middleware');
 const { ROLES } = require('../constants');
 
 const router = express.Router();
+const staffAccess = [authenticate, requireStaffMember, requirePermission('manageReservations')];
 
 // Customer endpoints
 router.post(
@@ -32,47 +33,12 @@ router.patch(
 );
 
 // Staff & Admin endpoints
-router.get(
-  '/',
-  authenticate,
-  authorize(ROLES.STAFF, ROLES.ADMIN), requirePermission('manageReservations'),
-  hallReservationController.getAllReservations
-);
-router.post(
-  '/from-visit/:visitId',
-  authenticate,
-  authorize(ROLES.STAFF, ROLES.ADMIN), requirePermission('manageReservations'),
-  hallReservationController.createReservationFromVisit
-);
-router.patch(
-  '/:id/quotation',
-  authenticate,
-  authorize(ROLES.STAFF, ROLES.ADMIN), requirePermission('manageReservations'),
-  hallReservationController.updateQuotation
-);
-router.patch(
-  '/:id/confirm',
-  authenticate,
-  authorize(ROLES.STAFF, ROLES.ADMIN), requirePermission('manageReservations'),
-  hallReservationController.confirmReservation
-);
-router.patch(
-  '/:id/reject',
-  authenticate,
-  authorize(ROLES.STAFF, ROLES.ADMIN), requirePermission('manageReservations'),
-  hallReservationController.rejectReservation
-);
-router.patch(
-  '/:id/complete',
-  authenticate,
-  authorize(ROLES.STAFF, ROLES.ADMIN), requirePermission('manageReservations'),
-  hallReservationController.completeReservation
-);
-router.post(
-  '/:id/deposits',
-  authenticate,
-  authorize(ROLES.STAFF, ROLES.ADMIN), requirePermission('manageReservations'),
-  hallReservationController.addDeposit
-);
+router.get('/', ...staffAccess, hallReservationController.getAllReservations);
+router.post('/from-visit/:visitId', ...staffAccess, hallReservationController.createReservationFromVisit);
+router.patch('/:id/quotation', ...staffAccess, hallReservationController.updateQuotation);
+router.patch('/:id/confirm', ...staffAccess, hallReservationController.confirmReservation);
+router.patch('/:id/reject', ...staffAccess, hallReservationController.rejectReservation);
+router.patch('/:id/complete', ...staffAccess, hallReservationController.completeReservation);
+router.post('/:id/deposits', ...staffAccess, hallReservationController.addDeposit);
 
 module.exports = router;

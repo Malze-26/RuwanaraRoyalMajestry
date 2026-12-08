@@ -89,6 +89,13 @@ function validateCreateHallReservation(body) {
     body.specialRequests !== undefined && body.specialRequests !== null
       ? String(body.specialRequests).trim() || null
       : null;
+  const promoCode =
+    body.promoCode !== undefined && body.promoCode !== null
+      ? String(body.promoCode).trim().toUpperCase() || null
+      : null;
+  if (promoCode && promoCode.length > 40) {
+    throw new AppError('promoCode must be 40 characters or fewer.', 400);
+  }
 
   return {
     hallId,
@@ -100,6 +107,7 @@ function validateCreateHallReservation(body) {
     endTime,
     guestCount,
     specialRequests,
+    promoCode,
   };
 }
 
@@ -145,6 +153,14 @@ function validateChangeRequest(body) {
 
   if (body.specialRequests !== undefined) {
     data.specialRequests = body.specialRequests ? String(body.specialRequests).trim() : null;
+  }
+
+  if (body.promoCode !== undefined) {
+    const code = body.promoCode ? String(body.promoCode).trim().toUpperCase() : null;
+    if (code && code.length > 40) {
+      throw new AppError('promoCode must be 40 characters or fewer.', 400);
+    }
+    data.promoCode = code;
   }
 
   if (Object.keys(data).length === 0) {
@@ -208,6 +224,14 @@ function validateStaffQuotation(body) {
 
   if (body.specialRequests !== undefined) {
     data.specialRequests = body.specialRequests ? String(body.specialRequests).trim() : null;
+  }
+
+  if (body.promoCode !== undefined) {
+    const code = body.promoCode ? String(body.promoCode).trim().toUpperCase() : null;
+    if (code && code.length > 40) {
+      throw new AppError('promoCode must be 40 characters or fewer.', 400);
+    }
+    data.promoCode = code;
   }
 
   if (Object.keys(data).length === 0) {

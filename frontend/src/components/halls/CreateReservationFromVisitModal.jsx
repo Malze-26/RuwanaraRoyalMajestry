@@ -9,6 +9,7 @@ import {
   packageFitsEventType,
 } from '../../api/hallApi';
 import TimeSelect from './TimeSelect';
+import PromoCodeInput from '../public/PromoCodeInput';
 
 const EVENT_TYPES = ['Wedding', 'Homecoming', 'Corporate Conference', 'Private Event', 'Banquet'];
 
@@ -33,6 +34,7 @@ export default function CreateReservationFromVisitModal({ visit, onClose, onCrea
   const [packageId, setPackageId] = useState('');
   const [serviceIds, setServiceIds] = useState([]);
   const [specialRequests, setSpecialRequests] = useState(visit.customerNote || '');
+  const [promo, setPromo] = useState(null);
 
   const [availability, setAvailability] = useState(null);
   const [checking, setChecking] = useState(false);
@@ -71,6 +73,12 @@ export default function CreateReservationFromVisitModal({ visit, onClose, onCrea
     const extras = services.filter((s) => serviceIds.includes(s.id)).reduce((sum, s) => sum + Number(s.price), 0);
     return base + extras;
   }, [hall, packageId, services, serviceIds]);
+
+  const finalEstimate = Math.max(0, estimate - Number(promo?.discountAmount || 0));
+
+  useEffect(() => {
+    setPromo(null);
+  }, [estimate]);
 
   function choosePreset(presetId) {
     setSlotPreset(presetId);
@@ -121,6 +129,7 @@ export default function CreateReservationFromVisitModal({ visit, onClose, onCrea
         packageId: packageId ? Number(packageId) : null,
         serviceIds,
         specialRequests,
+        promoCode: promo?.promoCode || undefined,
       });
       const created = res.data?.data?.reservation;
       await onCreated(
@@ -316,9 +325,22 @@ export default function CreateReservationFromVisitModal({ visit, onClose, onCrea
           />
         </div>
 
-        <div className="flex items-baseline justify-between rounded bg-stone-900 px-4 py-3 text-white">
-          <span className="text-xs font-semibold uppercase tracking-wider text-royal-100">Estimated Total</span>
-          <span className="text-lg font-bold">{formatLkr(estimate)}</span>
+        <div>
+          <label className="mb-1 block text-xs font-semibold text-stone-700">Promo Code (Optional)</label>
+          <PromoCodeInput key={estimate} service="HALLS" amount={estimate} onChange={setPromo} />
+        </div>
+
+        <div className="rounded bg-stone-900 px-4 py-3 text-white">
+          {promo && (
+            <div className="mb-1 flex items-baseline justify-between text-xs text-emerald-300">
+              <span>Promo ({promo.promoCode})</span>
+              <span>- {formatLkr(promo.discountAmount)}</span>
+            </div>
+          )}
+          <div className="flex items-baseline justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-royal-100">Estimated Total</span>
+            <span className="text-lg font-bold">{formatLkr(finalEstimate)}</span>
+          </div>
         </div>
 
         {error && <p className="rounded bg-rose-50 px-3 py-2 text-xs text-rose-700">{error}</p>}

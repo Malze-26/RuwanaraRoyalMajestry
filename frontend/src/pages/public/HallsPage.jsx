@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Building2, Camera, Check, Sparkles, Users } from 'lucide-react';
 import {
   formatHallType,
@@ -12,10 +12,17 @@ import {
 const HALL_TYPES = ['ALL', 'WEDDING', 'CONFERENCE', 'BANQUET', 'MULTI_PURPOSE'];
 
 export default function HallsPage() {
+  const location = useLocation();
+  const plannerState = location.state || {};
+  const initialType = HALL_TYPES.includes(plannerState.eventType) ? plannerState.eventType : 'ALL';
+  const initialCapacity =
+    plannerState.guests && Number(plannerState.guests) > 0 ? String(plannerState.guests) : '';
+
   const [halls, setHalls] = useState([]);
   const [services, setServices] = useState([]);
-  const [typeFilter, setTypeFilter] = useState('ALL');
-  const [minCapacity, setMinCapacity] = useState('');
+  const [typeFilter, setTypeFilter] = useState(initialType);
+  const [minCapacity, setMinCapacity] = useState(initialCapacity);
+  const [preferredEventDate] = useState(plannerState.eventDate || '');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [availableTypes, setAvailableTypes] = useState([]);
@@ -220,12 +227,30 @@ export default function HallsPage() {
 
                     <Link
                       to={`/halls/${hall.id}`}
+                      state={
+                        preferredEventDate || minCapacity || typeFilter !== 'ALL'
+                          ? {
+                              preferredEventDate,
+                              eventType: typeFilter !== 'ALL' ? typeFilter : plannerState.eventType,
+                              guests: minCapacity ? Number(minCapacity) : plannerState.guests,
+                            }
+                          : undefined
+                      }
                       className="mt-4 block w-full rounded-md bg-royal-700 px-4 py-2 text-center text-sm font-semibold text-white transition hover:bg-royal-800"
                     >
                       View Packages &amp; Details
                     </Link>
                     <Link
                       to={`/halls/${hall.id}#visit`}
+                      state={
+                        preferredEventDate || minCapacity || typeFilter !== 'ALL'
+                          ? {
+                              preferredEventDate,
+                              eventType: typeFilter !== 'ALL' ? typeFilter : plannerState.eventType,
+                              guests: minCapacity ? Number(minCapacity) : plannerState.guests,
+                            }
+                          : undefined
+                      }
                       className="mt-2 block w-full rounded-md border border-royal-700 px-4 py-2 text-center text-sm font-semibold text-royal-700 transition hover:bg-royal-50"
                     >
                       Book a Visit to See This Hall

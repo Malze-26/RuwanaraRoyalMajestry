@@ -171,7 +171,13 @@ export default function HomePage() {
   const handlePlannerSubmit = (e) => {
     e.preventDefault();
     if (plannerMode === 'room') {
-      navigate('/rooms', { state: { checkIn, checkOut, guests: Number(roomGuests) } });
+      const params = new URLSearchParams({
+        checkInDate: checkIn,
+        checkOutDate: checkOut,
+        guests: String(roomGuests || 1),
+        autoSearch: '1',
+      });
+      navigate(`/rooms/book?${params.toString()}`);
     } else {
       navigate('/halls', { state: { eventType, eventDate, guests: Number(hallGuests) } });
     }
