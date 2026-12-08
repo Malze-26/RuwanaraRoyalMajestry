@@ -11,12 +11,13 @@ const STATUS_STYLES = {
 };
 
 const API_ORIGIN = (
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api/v1'
+  import.meta.env.VITE_API_BASE_URL || (import.meta.env.PROD ? '/api/v1' : 'http://localhost:5000/api/v1')
 ).replace(/\/api\/v1\/?$/, '');
 
 function resolveImageUrl(url) {
   if (!url) return 'https://placehold.co/600x400?text=Ruwanara+Room';
   if (url.startsWith('http://') || url.startsWith('https://')) return url;
+  if (url.startsWith('/images/') || url.startsWith('/assets/')) return url;
   return `${API_ORIGIN}${url.startsWith('/') ? '' : '/'}${url}`;
 }
 

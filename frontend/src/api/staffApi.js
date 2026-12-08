@@ -1,6 +1,7 @@
 import axiosClient from './axiosClient';
 
-const BASE = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+const DEFAULT_API_BASE = import.meta.env.PROD ? '/api/v1' : 'http://localhost:5000/api/v1';
+const BASE = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || DEFAULT_API_BASE;
 
 async function request(path, method = 'GET', body) {
   const token = localStorage.getItem('staff_token') || localStorage.getItem('token');
