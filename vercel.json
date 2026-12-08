@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "npm install --prefix backend && npm install --prefix frontend",
-  "buildCommand": "npm --prefix backend run prisma:generate && npm --prefix frontend run build",
+  "installCommand": "node -e \"const p=require('path'),f=require('fs'),c=require('child_process');let d=process.cwd();while(!f.existsSync(p.join(d,'vercel.json'))&&p.dirname(d)!==d)d=p.dirname(d);c.execSync('node scripts/vercel-run.js install',{cwd:d,stdio:'inherit'})\"",
+  "buildCommand": "node -e \"const p=require('path'),f=require('fs'),c=require('child_process');let d=process.cwd();while(!f.existsSync(p.join(d,'vercel.json'))&&p.dirname(d)!==d)d=p.dirname(d);c.execSync('node scripts/vercel-run.js build',{cwd:d,stdio:'inherit'})\"",
   "outputDirectory": "frontend/dist",
   "functions": {
     "api/index.js": {
