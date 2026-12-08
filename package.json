@@ -1,0 +1,11 @@
+{
+  "name": "ruwanara-royal-majestry",
+  "private": true,
+  "engines": {
+    "node": "20.x"
+  },
+  "scripts": {
+    "install:all": "node scripts/vercel-run.js install",
+    "build": "node scripts/vercel-run.js build"
+  }
+}
