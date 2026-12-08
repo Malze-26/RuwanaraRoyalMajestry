@@ -52,6 +52,17 @@ function optionalText(raw, label, max) {
   return clean || null;
 }
 
+// Sri Lankan phone number, 07X XXX XXXX (spaces or dashes allowed), or +94 7X XXX XXXX.
+function requiredPhone(raw) {
+  const clean = typeof raw === 'string' ? raw.trim() : '';
+  if (!clean) throw new AppError('Please enter a contact phone number so our team can call you.', 400);
+  const digits = clean.replace(/[\s-]/g, '');
+  if (!/^(?:0|\+94)\d{9}$/.test(digits)) {
+    throw new AppError('Please enter a valid phone number, for example 077 123 4567.', 400);
+  }
+  return clean;
+}
+
 function validateSlotsQuery(query) {
   return {
     hallId: parsePositiveInt(query.hallId, 'hallId'),
@@ -66,7 +77,7 @@ function validateCreateVisit(body) {
     visitDate: parseVisitDate(body.visitDate),
     startTime: toTimeDate(start),
     endTime: toTimeDate(slotEnd(start)),
-    contactPhone: optionalText(body.contactPhone, 'contactPhone', 30),
+    contactPhone: requiredPhone(body.contactPhone),
     customerNote: optionalText(body.customerNote, 'customerNote', 1000),
   };
 }

@@ -147,11 +147,18 @@ export default function StaffHallVisitsPanel() {
                 return (
                   <tr key={visit.id} className="align-top">
                     <td className="px-4 py-3">
-                      <p className="font-mono text-xs font-semibold text-stone-800">{visit.visitReference}</p>
+                      <p className="text-xs font-bold tracking-wide text-stone-800">{visit.visitReference}</p>
                       <p className="font-medium text-stone-900">
                         {visit.customer?.firstName} {visit.customer?.lastName}
                       </p>
-                      <p className="text-xs text-stone-500">{visit.contactPhone || visit.customer?.phone}</p>
+                      {(visit.contactPhone || visit.customer?.phone) && (
+                        <a
+                          href={`tel:${(visit.contactPhone || visit.customer?.phone).replace(/[\s-]/g, '')}`}
+                          className="block text-xs font-semibold text-royal-700 hover:underline"
+                        >
+                          {visit.contactPhone || visit.customer?.phone}
+                        </a>
+                      )}
                       <p className="text-xs text-stone-500">{visit.customer?.user?.email}</p>
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-stone-800">{visit.hall?.name}</td>
