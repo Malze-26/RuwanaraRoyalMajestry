@@ -25,6 +25,10 @@ function createPrismaClient() {
   return new PrismaClient(options);
 }
 
-const prisma = createPrismaClient();
+const prisma = globalThis.__ruwanaraPrisma || createPrismaClient();
+
+if (env.nodeEnv !== 'test') {
+  globalThis.__ruwanaraPrisma = prisma;
+}
 
 module.exports = prisma;

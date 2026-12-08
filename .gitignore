@@ -50,6 +50,7 @@ temp/
 .parcel-cache/
 .vite/
 .turbo/
+.vercel/
 
 # IDE & Editors
 .vscode/*
