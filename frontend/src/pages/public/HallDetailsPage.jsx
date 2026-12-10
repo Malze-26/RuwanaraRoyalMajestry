@@ -146,7 +146,7 @@ export default function HallDetailsPage() {
                     <span className="rounded bg-royal-50 px-2.5 py-1 text-xs font-semibold text-royal-800">
                       {formatHallType(hall.type)}
                     </span>
-                    <h1 className="mt-2 text-2xl font-bold text-stone-900 sm:text-3xl">
+                    <h1 className="mt-2 font-display text-3xl font-semibold text-hotel-emerald sm:text-4xl">
                       {hall.name}
                     </h1>
                   </div>
@@ -187,7 +187,7 @@ export default function HallDetailsPage() {
 
             {/* Event packages (information only; chosen with staff after the visit) */}
             <div className="rounded-lg border border-stone-200 bg-white p-6">
-              <h2 className="text-lg font-bold text-stone-900">Event Packages</h2>
+              <h2 className="font-display text-xl font-semibold text-hotel-emerald">Event Packages</h2>
               <p className="mt-1 text-xs text-stone-600">
                 You can pick a package, or the hall only, with our events team after your visit.
               </p>
@@ -204,7 +204,25 @@ export default function HallDetailsPage() {
                 </div>
 
                 {(hall.packages || []).map((pkg) => (
-                  <div key={pkg.id} className="rounded-lg border border-stone-200 p-4">
+                  <div key={pkg.id} className="overflow-hidden rounded-lg border border-stone-200">
+                    {pkg.images?.length > 0 && (
+                      <div className={`grid gap-0.5 ${pkg.images.length > 1 ? 'grid-cols-3' : 'grid-cols-1'}`}>
+                        <img
+                          src={pkg.images[0]}
+                          alt={`${pkg.name} photo`}
+                          loading="lazy"
+                          className={`h-36 w-full object-cover ${pkg.images.length > 1 ? 'col-span-2' : ''}`}
+                        />
+                        {pkg.images.length > 1 && (
+                          <div className="grid grid-rows-2 gap-0.5">
+                            {pkg.images.slice(1, 3).map((url) => (
+                              <img key={url} src={url} alt="" loading="lazy" className="h-full min-h-0 w-full object-cover" />
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    <div className="p-4">
                     <span className="block font-semibold text-stone-900">{pkg.name}</span>
                     <span className="mt-0.5 block whitespace-nowrap text-sm font-bold text-royal-800">
                       {formatLkr(pkg.price)}
@@ -217,6 +235,7 @@ export default function HallDetailsPage() {
                         ))}
                       </ul>
                     )}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -227,7 +246,7 @@ export default function HallDetailsPage() {
               <div className="rounded-lg border border-stone-200 bg-white p-6">
                 <div className="flex items-center gap-2">
                   <Sparkles className="h-5 w-5 text-royal-700" />
-                  <h2 className="text-lg font-bold text-stone-900">Add-On Event Services</h2>
+                  <h2 className="font-display text-xl font-semibold text-hotel-emerald">Add-On Event Services</h2>
                 </div>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   {services.map((svc) => (
@@ -251,7 +270,7 @@ export default function HallDetailsPage() {
             <HallVisitBooking hall={hall} />
 
             <div className="rounded-lg border border-stone-200 bg-white p-6 shadow-sm">
-              <h2 className="text-lg font-bold text-stone-900">What Happens Next</h2>
+              <h2 className="font-display text-xl font-semibold text-hotel-emerald">What Happens Next</h2>
               <ol className="mt-4 space-y-4">
                 {NEXT_STEPS.map((step, index) => {
                   const Icon = step.icon;

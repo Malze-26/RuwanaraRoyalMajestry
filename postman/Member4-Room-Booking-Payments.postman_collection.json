@@ -1,7 +1,7 @@
 {
   "info": {
     "_postman_id": "m4-room-booking-payments-collection",
-    "name": "Member 04 - Room Booking & Payment Management (Ruwanara Royal Majesty)",
+    "name": "Member 04 - Room Booking & Payment Management (Ruwanara Royal Majestry)",
     "description": "Complete Postman test suite for Member 04 endpoints: public room availability search, customer room booking lifecycle, staff confirmation/rejection/assignment/check-in/check-out, and deposit/payment/refund tracking.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },

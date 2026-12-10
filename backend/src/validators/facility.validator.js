@@ -28,6 +28,15 @@ function validateFacility(isUpdate = false) {
     if (b.imageUrl != null && String(b.imageUrl).length > 500) {
       errors.push({ field: 'imageUrl', message: 'imageUrl max 500 chars' });
     }
+    if (b.images !== undefined) {
+      const okList =
+        Array.isArray(b.images) &&
+        b.images.length <= 12 &&
+        b.images.every((url) => typeof url === 'string' && url.length <= 500 && (/^https?:\/\//i.test(url) || url.startsWith('/')));
+      if (!okList) {
+        errors.push({ field: 'images', message: 'images must be a list of up to 12 image URLs' });
+      }
+    }
     if (b.isActive !== undefined && typeof b.isActive !== 'boolean') {
       errors.push({ field: 'isActive', message: 'isActive must be true or false' });
     }

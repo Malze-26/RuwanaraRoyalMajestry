@@ -74,6 +74,48 @@ export const HALL_STATUS_STYLES = {
 // ballroom is King's Court and the wood-floor hall with ring chandeliers is Queen's Court.
 export const HALL_GALLERY_PHOTOS = [
   {
+    url: '/images/hotel/ballroom-gold-chandeliers.jpg',
+    hall: 'king',
+    label: "King's Court — Crystal Chandeliers",
+    caption: 'Pillared ballroom with crystal chandeliers, gold Chiavari chairs and white table linen',
+  },
+  {
+    url: '/images/hotel/ballroom-red-chandeliers-dinner.jpg',
+    hall: 'king',
+    label: "King's Court — Crimson Dinner Setup",
+    caption: 'Black and gold banquet tables under crimson cove lighting',
+  },
+  {
+    url: '/images/hotel/ballroom-blue-chandeliers-dinner.jpg',
+    hall: 'king',
+    label: "King's Court — Royal Blue Evening",
+    caption: 'Blue ceiling lighting, floral bridal dais and gold banquet seating',
+  },
+  {
+    url: '/images/hotel/kandyan-dancers-ballroom.jpg',
+    hall: 'king',
+    label: "King's Court — Kandyan Dancers",
+    caption: 'Traditional Kandyan dancers performing a wedding welcome in the ballroom',
+  },
+  {
+    url: '/images/hotel/banquet-table-setting.jpg',
+    hall: 'king',
+    label: 'Black & Gold Banquet Table',
+    caption: 'Round banquet table with gold ring centerpiece and red napkins',
+  },
+  {
+    url: '/images/hotel/exterior-day-glass-facade.jpg',
+    hall: null,
+    label: 'Ruwanara Royal Majestry — Daytime Facade',
+    caption: 'Glass-fronted entrance framed by tropical gardens',
+  },
+  {
+    url: '/images/hotel/exterior-night-illuminated.jpg',
+    hall: null,
+    label: 'Illuminated Evening Entrance',
+    caption: 'The entrance lit in red and gold for an evening celebration',
+  },
+  {
     url: '/images/hotel/ballroom-warm-gold.jpg',
     hall: 'king',
     label: "King's Court — Warm Gold Wedding Setup",
@@ -154,11 +196,23 @@ function hallPhotoKey(hall) {
   return null;
 }
 
-/** Photos for one hall's detail page: its own photos plus shared hotel photos, never another hall's. */
+/**
+ * Photos for one hall's detail page: photos the admin uploaded for this hall first,
+ * then its library photos plus shared hotel photos (never another hall's).
+ */
 export function getHallGalleryPhotos(hall) {
+  const uploaded = (Array.isArray(hall?.images) ? hall.images : []).map((url, i) => ({
+    url,
+    hall: 'uploaded',
+    label: `${hall?.name || 'Hall'} — Photo ${i + 1}`,
+    caption: '',
+  }));
   const key = hallPhotoKey(hall);
-  if (!key) return HALL_GALLERY_PHOTOS;
-  return HALL_GALLERY_PHOTOS.filter((photo) => photo.hall === key || photo.hall === null);
+  const library = key
+    ? HALL_GALLERY_PHOTOS.filter((photo) => photo.hall === key || photo.hall === null)
+    : HALL_GALLERY_PHOTOS;
+  const seen = new Set(uploaded.map((photo) => photo.url));
+  return [...uploaded, ...library.filter((photo) => !seen.has(photo.url))];
 }
 
 // grand-ballroom.jpg (seed default) is the same main-ballroom photograph as ceremony-decor.jpg.

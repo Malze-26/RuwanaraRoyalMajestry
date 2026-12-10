@@ -30,8 +30,8 @@ export default function OfferBanner() {
           <div className="absolute inset-0 bg-gradient-to-t from-stone-900/90 via-stone-900/40 to-transparent" />
           <div className="absolute bottom-8 left-6 right-6 max-w-xl text-white md:left-16">
             <span className="rounded-full bg-[#C5A46D] px-3 py-1 text-xs font-bold text-[#123D35]">{discountLabel(o)}</span>
-            <h2 className="mt-3 text-3xl font-bold md:text-4xl">{o.title}</h2>
-            <Link to="/offers" className="mt-4 inline-block rounded-xl bg-[#C5A46D] px-5 py-2 text-sm font-semibold text-[#123D35] hover:bg-[#d4b782]">View offer</Link>
+            <h2 className="mt-3 font-display text-3xl font-semibold md:text-4xl">{o.title}</h2>
+            <Link to="/offers" className="btn-gold mt-5">View offer</Link>
           </div>
         </div>
       ))}

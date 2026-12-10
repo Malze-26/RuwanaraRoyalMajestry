@@ -36,13 +36,13 @@ export default function Highlights({ items }) {
                     {items.map((item) => {
                         const Icon = ICONS[String(item.icon || '').toLowerCase()] || Sparkles;
                         const card = (
-                            <div className="h-full rounded-lg border border-hotel-beige bg-hotel-ivory p-6 transition hover:border-hotel-gold hover:shadow-md">
+                            <div className="h-full rounded-2xl border border-hotel-beige bg-hotel-ivory p-6 transition duration-300 hover:-translate-y-1 hover:border-hotel-gold hover:shadow-soft">
                                 {item.imageUrl ? (
                                     <img
                                         src={item.imageUrl}
                                         alt=""
                                         loading="lazy"
-                                        className="mb-4 h-40 w-full rounded-md object-cover"
+                                        className="mb-4 h-40 w-full rounded-xl object-cover"
                                     />
                                 ) : (
                                     <span className="mb-4 inline-flex rounded-full bg-hotel-emerald p-3 text-hotel-gold">

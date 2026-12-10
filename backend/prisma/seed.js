@@ -64,7 +64,11 @@ async function main() {
   });
 
   // 2. Seed Default Administrator
-  const adminEmail = process.env.SEED_ADMIN_EMAIL || 'admin@ruwanararoyalmajesty.com';
+  const adminEmail = process.env.SEED_ADMIN_EMAIL || 'admin@ruwanararoyalmajestry.com';
+  // Never create a production admin with a well-known password
+  if (!process.env.SEED_ADMIN_PASSWORD && process.env.NODE_ENV === 'production') {
+    throw new Error('Set SEED_ADMIN_PASSWORD before seeding a production database.');
+  }
   const adminPassword = process.env.SEED_ADMIN_PASSWORD || 'Admin@12345';
   const passwordHash = await bcrypt.hash(adminPassword, 12);
 

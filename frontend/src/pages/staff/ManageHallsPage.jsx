@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Package, Plus, Sparkles, Trash2, Building2 } from 'lucide-react';
+import { Package, Plus, Sparkles, Trash2, Building2, Images } from 'lucide-react';
+import ImageUploader from '../../components/common/ImageUploader';
 import {
   formatHallType,
   formatLkr,
@@ -10,6 +11,23 @@ import {
 
 const HALL_TYPES = ['WEDDING', 'CONFERENCE', 'BANQUET', 'MULTI_PURPOSE'];
 
+const EMPTY_HALL_FORM = {
+  id: null,
+  name: '',
+  type: 'WEDDING',
+  capacity: '300',
+  basePrice: '250000',
+  description: '',
+  amenities: '',
+  images: [],
+};
+
+// Existing halls may only have the single cover photo (imageUrl)
+function hallPhotos(hall) {
+  if (Array.isArray(hall?.images) && hall.images.length > 0) return hall.images;
+  return hall?.imageUrl ? [hall.imageUrl] : [];
+}
+
 export default function ManageHallsPage() {
   const [activeTab, setActiveTab] = useState('halls');
   const [halls, setHalls] = useState([]);
@@ -19,16 +37,7 @@ export default function ManageHallsPage() {
   const [notice, setNotice] = useState('');
 
   // Hall creation/edit form
-  const [hallForm, setHallForm] = useState({
-    id: null,
-    name: '',
-    type: 'WEDDING',
-    capacity: '300',
-    basePrice: '250000',
-    description: '',
-    amenities: '',
-    imageUrl: '',
-  });
+  const [hallForm, setHallForm] = useState(EMPTY_HALL_FORM);
 
   // Package form
   const [pkgForm, setPkgForm] = useState({
@@ -37,7 +46,11 @@ export default function ManageHallsPage() {
     price: '',
     description: '',
     inclusions: '',
+    images: [],
   });
+
+  // Which package's photo editor is open (package id)
+  const [editingPhotosFor, setEditingPhotosFor] = useState(null);
 
   // Service form
   const [svcForm, setSvcForm] = useState({
@@ -83,7 +96,8 @@ export default function ManageHallsPage() {
           .split(',')
           .map((s) => s.trim())
           .filter(Boolean),
-        imageUrl: hallForm.imageUrl || null,
+        images: hallForm.images,
+        imageUrl: hallForm.images[0] || null,
         isActive: hallForm.isActive !== false,
       };
 
@@ -94,16 +108,7 @@ export default function ManageHallsPage() {
         await hallApi.createHall(payload);
         setNotice('New hall added successfully.');
       }
-      setHallForm({
-        id: null,
-        name: '',
-        type: 'WEDDING',
-        capacity: '300',
-        basePrice: '250000',
-        description: '',
-        amenities: '',
-        imageUrl: '',
-      });
+      setHallForm(EMPTY_HALL_FORM);
       await loadCatalog();
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to save hall.');
@@ -135,12 +140,33 @@ export default function ManageHallsPage() {
           .split(',')
           .map((s) => s.trim())
           .filter(Boolean),
+        images: pkgForm.images,
       });
       setNotice('Event package added.');
-      setPkgForm((prev) => ({ ...prev, name: '', price: '', description: '', inclusions: '' }));
+      setPkgForm((prev) => ({ ...prev, name: '', price: '', description: '', inclusions: '', images: [] }));
       await loadCatalog();
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to create package.');
+    }
+  }
+
+  async function handleSavePackagePhotos(hallId, packageId, images) {
+    setError('');
+    setNotice('');
+    // Show the change straight away, then save it
+    setHalls((prev) =>
+      prev.map((h) =>
+        h.id !== hallId
+          ? h
+          : { ...h, packages: (h.packages || []).map((p) => (p.id === packageId ? { ...p, images } : p)) }
+      )
+    );
+    try {
+      await hallApi.updatePackage(hallId, packageId, { images });
+      setNotice('Package photos saved.');
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to save package photos.');
+      await loadCatalog();
     }
   }
 
@@ -304,40 +330,36 @@ export default function ManageHallsPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-stone-700">Image URL</label>
-              <input
-                type="text"
-                value={hallForm.imageUrl}
-                onChange={(e) => setHallForm({ ...hallForm, imageUrl: e.target.value })}
-                placeholder="/assets/halls/kings-court.jpg"
-                className="mt-1 w-full rounded border border-stone-300 px-3 py-1.5 text-sm"
+              <ImageUploader
+                label="Hall Photos"
+                folder="halls"
+                images={hallForm.images}
+                onChange={(images) => setHallForm({ ...hallForm, images })}
               />
+              <p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-stone-500">
+                Or add from the hotel photo library
+              </p>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
-                {HALL_GALLERY_PHOTOS.map((preset) => (
-                  <button
-                    key={preset.url}
-                    type="button"
-                    onClick={() => setHallForm({ ...hallForm, imageUrl: preset.url })}
-                    className={`rounded border px-2 py-0.5 text-[11px] font-medium transition ${
-                      hallForm.imageUrl === preset.url
-                        ? 'border-royal-700 bg-royal-50 text-royal-800'
-                        : 'border-stone-200 bg-stone-50 text-stone-600 hover:bg-stone-100'
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                ))}
+                {HALL_GALLERY_PHOTOS.map((preset) => {
+                  const added = hallForm.images.includes(preset.url);
+                  return (
+                    <button
+                      key={preset.url}
+                      type="button"
+                      disabled={added}
+                      onClick={() => setHallForm({ ...hallForm, images: [...hallForm.images, preset.url] })}
+                      className={`rounded border px-2 py-0.5 text-[11px] font-medium transition ${
+                        added
+                          ? 'border-royal-700 bg-royal-50 text-royal-800'
+                          : 'border-stone-200 bg-stone-50 text-stone-600 hover:bg-stone-100'
+                      }`}
+                    >
+                      {added ? '✓ ' : '+ '}
+                      {preset.label}
+                    </button>
+                  );
+                })}
               </div>
-              {hallForm.imageUrl && (
-                <img
-                  src={hallForm.imageUrl}
-                  alt="Selected hall preview"
-                  onError={(e) => {
-                    e.currentTarget.src = '/assets/halls/kings-court.jpg';
-                  }}
-                  className="mt-2 h-28 w-full rounded border border-stone-200 object-cover"
-                />
-              )}
             </div>
             <div>
               <label className="block text-xs font-semibold text-stone-700">Description</label>
@@ -369,18 +391,7 @@ export default function ManageHallsPage() {
               {hallForm.id && (
                 <button
                   type="button"
-                  onClick={() =>
-                    setHallForm({
-                      id: null,
-                      name: '',
-                      type: 'WEDDING',
-                      capacity: '300',
-                      basePrice: '250000',
-                      description: '',
-                      amenities: '',
-                      imageUrl: '',
-                    })
-                  }
+                  onClick={() => setHallForm(EMPTY_HALL_FORM)}
                   className="rounded border border-stone-300 px-3 py-2 text-xs text-stone-700"
                 >
                   Reset
@@ -421,7 +432,8 @@ export default function ManageHallsPage() {
                       </div>
                       <p className="mt-1 text-xs text-stone-600">
                         Capacity: {h.capacity} guests • Base Price: {formatLkr(h.basePrice)} •{' '}
-                        {h.packages?.length || 0} packages
+                        {h.packages?.length || 0} packages • {hallPhotos(h).length} photo
+                        {hallPhotos(h).length === 1 ? '' : 's'}
                       </p>
                       <p className="mt-1 text-xs text-stone-500">{h.description}</p>
                     </div>
@@ -438,7 +450,7 @@ export default function ManageHallsPage() {
                           basePrice: String(h.basePrice),
                           description: h.description,
                           amenities: (h.amenities || []).join(', '),
-                          imageUrl: h.imageUrl || '',
+                          images: hallPhotos(h),
                           isActive: h.isActive,
                         })
                       }
@@ -528,6 +540,13 @@ export default function ManageHallsPage() {
                 className="mt-1 w-full rounded border border-stone-300 px-3 py-1.5 text-sm"
               />
             </div>
+            <ImageUploader
+              label="Package Photos (optional)"
+              folder="packages"
+              max={6}
+              images={pkgForm.images}
+              onChange={(images) => setPkgForm({ ...pkgForm, images })}
+            />
             <button
               type="submit"
               className="w-full rounded bg-royal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-royal-800"
@@ -545,22 +564,51 @@ export default function ManageHallsPage() {
                 ) : (
                   <div className="mt-3 space-y-2">
                     {h.packages.map((p) => (
-                      <div
-                        key={p.id}
-                        className="flex items-center justify-between rounded border border-stone-200 bg-stone-50 px-3 py-2 text-xs"
-                      >
-                        <div>
-                          <span className="font-semibold text-stone-900">{p.name}</span> —{' '}
-                          <strong className="text-royal-800">{formatLkr(p.price)}</strong>
-                          <p className="text-stone-600">{p.description}</p>
+                      <div key={p.id} className="rounded border border-stone-200 bg-stone-50 px-3 py-2 text-xs">
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex min-w-0 items-center gap-3">
+                            {p.images?.[0] && (
+                              <img
+                                src={p.images[0]}
+                                alt=""
+                                className="h-12 w-16 shrink-0 rounded border border-stone-200 object-cover"
+                              />
+                            )}
+                            <div className="min-w-0">
+                              <span className="font-semibold text-stone-900">{p.name}</span> —{' '}
+                              <strong className="text-royal-800">{formatLkr(p.price)}</strong>
+                              <p className="text-stone-600">{p.description}</p>
+                            </div>
+                          </div>
+                          <div className="flex shrink-0 gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setEditingPhotosFor(editingPhotosFor === p.id ? null : p.id)}
+                              className="inline-flex items-center gap-1 rounded border border-stone-300 bg-white px-2 py-1 text-stone-700 hover:bg-stone-100"
+                            >
+                              <Images className="h-3.5 w-3.5" />
+                              Photos ({p.images?.length || 0})
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeletePackage(h.id, p.id)}
+                              className="rounded border border-rose-200 px-2 py-1 text-rose-700 hover:bg-rose-50"
+                            >
+                              Remove
+                            </button>
+                          </div>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => handleDeletePackage(h.id, p.id)}
-                          className="rounded border border-rose-200 px-2 py-1 text-rose-700 hover:bg-rose-50"
-                        >
-                          Remove
-                        </button>
+                        {editingPhotosFor === p.id && (
+                          <div className="mt-3 rounded border border-stone-200 bg-white p-3">
+                            <ImageUploader
+                              label={`${p.name} Photos`}
+                              folder="packages"
+                              max={6}
+                              images={p.images || []}
+                              onChange={(images) => handleSavePackagePhotos(h.id, p.id, images)}
+                            />
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>

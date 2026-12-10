@@ -33,6 +33,26 @@ function parseStringArray(raw, label) {
     .filter((item) => item.length > 0);
 }
 
+const MAX_IMAGES = 12;
+
+// Photo URLs uploaded by admins (Cloudinary https URLs or bundled /images/... paths).
+function parseImageList(raw, label = 'images') {
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw)) {
+    throw new AppError(`${label} must be an array of image URLs.`, 400);
+  }
+  const list = raw.map((item) => String(item).trim()).filter(Boolean);
+  if (list.length > MAX_IMAGES) {
+    throw new AppError(`You can add up to ${MAX_IMAGES} photos.`, 400);
+  }
+  list.forEach((url) => {
+    if (url.length > 500 || !(/^https?:\/\//i.test(url) || url.startsWith('/'))) {
+      throw new AppError(`Each entry in ${label} must be a valid image URL (max 500 characters).`, 400);
+    }
+  });
+  return [...new Set(list)];
+}
+
 function parseUtcDateOnly(dateStr, label = 'eventDate') {
   if (typeof dateStr !== 'string' || !ISO_DATE_RE.test(dateStr.trim())) {
     throw new AppError(`${label} must be in YYYY-MM-DD format.`, 400);
@@ -129,10 +149,12 @@ function validateCreateHall(body) {
   }
 
   const amenities = parseStringArray(body.amenities, 'amenities') || [];
-  const imageUrl = body.imageUrl ? String(body.imageUrl).trim() : null;
+  const images = parseImageList(body.images) || [];
+  // The cover photo defaults to the first uploaded photo
+  const imageUrl = body.imageUrl ? String(body.imageUrl).trim() : images[0] || null;
   const isActive = body.isActive === undefined ? true : Boolean(body.isActive);
 
-  return { name, type, capacity, basePrice, description, amenities, imageUrl, isActive };
+  return { name, type, capacity, basePrice, description, amenities, imageUrl, images, isActive };
 }
 
 function validateUpdateHall(body) {
@@ -174,6 +196,13 @@ function validateUpdateHall(body) {
     updates.amenities = parseStringArray(body.amenities, 'amenities');
   }
 
+  if (body.images !== undefined) {
+    updates.images = parseImageList(body.images);
+    if (body.imageUrl === undefined) {
+      updates.imageUrl = updates.images[0] || null;
+    }
+  }
+
   if (body.imageUrl !== undefined) {
     updates.imageUrl = body.imageUrl ? String(body.imageUrl).trim() : null;
   }
@@ -202,9 +231,10 @@ function validateCreatePackage(body) {
 
   const price = parseNonNegativeMoney(body.price, 'price');
   const inclusions = parseStringArray(body.inclusions, 'inclusions') || [];
+  const images = parseImageList(body.images) || [];
   const isActive = body.isActive === undefined ? true : Boolean(body.isActive);
 
-  return { name, description, price, inclusions, isActive };
+  return { name, description, price, inclusions, images, isActive };
 }
 
 function validateUpdatePackage(body) {
@@ -232,6 +262,10 @@ function validateUpdatePackage(body) {
 
   if (body.inclusions !== undefined) {
     updates.inclusions = parseStringArray(body.inclusions, 'inclusions');
+  }
+
+  if (body.images !== undefined) {
+    updates.images = parseImageList(body.images);
   }
 
   if (body.isActive !== undefined) {
@@ -294,6 +328,7 @@ module.exports = {
   parseNonNegativeMoney,
   parseUtcDateOnly,
   parseUtcTimeOnly,
+  parseImageList,
   validateHallListQuery,
   validateAvailabilityQuery,
   validateCreateHall,

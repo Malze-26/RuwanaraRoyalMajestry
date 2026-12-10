@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
+import { ArrowLeft, Home } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import NotificationBell from '../common/NotificationBell';
 
@@ -18,7 +19,7 @@ export default function CustomerLayout() {
   return (
     <div className="min-h-screen bg-[#F7F4ED] text-[#26332F]">
       <header className="border-b border-[#E8E2D6] bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
           <Link to="/" className="flex items-center gap-2.5 font-bold text-[#123D35]">
             <img
               src="/assets/logo.png"
@@ -27,9 +28,16 @@ export default function CustomerLayout() {
             />
             <span>Ruwanara Royal Majestry — Customer Portal</span>
           </Link>
-          <div className="flex items-center gap-4 text-sm">
+          <div className="flex items-center gap-3 text-sm sm:gap-4">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#123D35] px-3.5 py-1.5 font-semibold text-[#F7F4ED] shadow-sm transition hover:bg-[#0E2F29]"
+            >
+              <ArrowLeft className="h-4 w-4 text-[#C5A46D]" aria-hidden="true" />
+              <span>Back to Hotel Website</span>
+            </Link>
             <NotificationBell />
-            <span className="text-[#26332F]/75">{user?.email}</span>
+            <span className="hidden text-[#26332F]/75 md:inline">{user?.email}</span>
             <button
               type="button"
               onClick={logout}
@@ -60,6 +68,15 @@ export default function CustomerLayout() {
               </NavLink>
             ))}
           </nav>
+          <div className="mt-4 border-t border-[#E8E2D6] pt-4">
+            <Link
+              to="/"
+              className="flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium text-[#123D35] transition hover:bg-[#F7F4ED]"
+            >
+              <Home className="h-4 w-4 text-[#C5A46D]" aria-hidden="true" />
+              Hotel Home Page
+            </Link>
+          </div>
         </aside>
 
         <section className="rounded-2xl border border-[#E8E2D6] bg-white p-6 shadow-sm md:col-span-3">
