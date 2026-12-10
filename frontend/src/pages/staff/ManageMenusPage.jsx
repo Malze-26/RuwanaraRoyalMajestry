@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { restaurantsApi, facilitiesApi, menuApi } from '../../api/staffApi';
+import ImageUploader from '../../components/common/ImageUploader';
 
 const input =
   'w-full rounded-lg border border-brand-line bg-white px-3 py-2 text-sm text-brand-ink focus:border-brand-accent focus:outline-none';
@@ -59,14 +60,20 @@ function DeleteButton({ onConfirm }) {
 
 /* ---------- Restaurants & Facilities (generic CRUD panel) ---------- */
 
-function ResourcePanel({ label, api, typeKey, typeOptions, namePlaceholder }) {
+// Photos already saved on a restaurant / facility (facilities keep a gallery, restaurants one cover photo)
+function savedPhotos(it) {
+  if (Array.isArray(it.images) && it.images.length > 0) return it.images.map((img) => img.imageUrl);
+  return it.imageUrl ? [it.imageUrl] : [];
+}
+
+function ResourcePanel({ label, api, typeKey, typeOptions, namePlaceholder, photoFolder, maxPhotos = 1 }) {
   const empty = {
     name: '',
     [typeKey]: typeOptions[0],
     description: '',
     openingHours: '',
     location: '',
-    imageUrl: '',
+    images: [],
   };
   const [items, setItems] = useState([]);
   const [form, setForm] = useState(empty);
@@ -96,7 +103,7 @@ function ResourcePanel({ label, api, typeKey, typeOptions, namePlaceholder }) {
       description: it.description || '',
       openingHours: it.openingHours || '',
       location: it.location || '',
-      imageUrl: it.imageUrl || '',
+      images: savedPhotos(it),
     });
     setError('');
     setSuccess('');
@@ -109,11 +116,14 @@ function ResourcePanel({ label, api, typeKey, typeOptions, namePlaceholder }) {
     setSuccess('');
     setSaving(true);
     const payload = { name: form.name.trim(), [typeKey]: form[typeKey] };
-    ['description', 'openingHours', 'location', 'imageUrl'].forEach((k) => {
+    ['description', 'openingHours', 'location'].forEach((k) => {
       const v = form[k].trim();
       if (editingId) payload[k] = v || null;
       else if (v) payload[k] = v;
     });
+    // First photo is the cover; facilities also keep the full gallery
+    if (editingId || form.images.length > 0) payload.imageUrl = form.images[0] || null;
+    if (maxPhotos > 1) payload.images = form.images;
     try {
       if (editingId) await api.update(editingId, payload);
       else await api.create(payload);
@@ -173,9 +183,13 @@ function ResourcePanel({ label, api, typeKey, typeOptions, namePlaceholder }) {
             </Field>
           </div>
           <div className="sm:col-span-2">
-            <Field label="Image URL (optional)">
-              <input className={input} placeholder="/assets/pool.webp" value={form.imageUrl} onChange={set('imageUrl')} />
-            </Field>
+            <ImageUploader
+              label={maxPhotos > 1 ? 'Photos (optional)' : 'Photo (optional)'}
+              folder={photoFolder}
+              max={maxPhotos}
+              images={form.images}
+              onChange={(images) => setForm((f) => ({ ...f, images }))}
+            />
           </div>
         </div>
         <div className="mt-4 flex gap-2">
@@ -197,10 +211,24 @@ function ResourcePanel({ label, api, typeKey, typeOptions, namePlaceholder }) {
             key={it.id}
             className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-line border-l-4 border-l-brand-accent bg-white p-4"
           >
-            <div>
-              <p className="font-serif text-lg font-semibold text-brand-ink">{it.name}</p>
-              <p className="text-xs font-semibold uppercase tracking-wider text-brand-primary">{it[typeKey]}</p>
-              {it.openingHours && <p className="text-sm text-brand-ink/70">{it.openingHours}</p>}
+            <div className="flex items-center gap-4">
+              {savedPhotos(it)[0] && (
+                <img
+                  src={savedPhotos(it)[0]}
+                  alt=""
+                  className="h-16 w-24 shrink-0 rounded-lg border border-brand-line object-cover"
+                />
+              )}
+              <div>
+                <p className="font-serif text-lg font-semibold text-brand-ink">{it.name}</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-brand-primary">{it[typeKey]}</p>
+                {it.openingHours && <p className="text-sm text-brand-ink/70">{it.openingHours}</p>}
+                {maxPhotos > 1 && (
+                  <p className="text-xs text-brand-ink/60">
+                    {savedPhotos(it).length} photo{savedPhotos(it).length === 1 ? '' : 's'}
+                  </p>
+                )}
+              </div>
             </div>
             <div className="flex items-center gap-4">
               <button type="button" className={btnGhost} onClick={() => startEdit(it)}>
@@ -225,7 +253,7 @@ function MenuPanel() {
   const [success, setSuccess] = useState('');
 
   const emptyCat = { name: '', sortOrder: 1 };
-  const emptyItem = { categoryId: '', name: '', description: '', price: '' };
+  const emptyItem = { categoryId: '', name: '', description: '', price: '', images: [] };
   const [catForm, setCatForm] = useState(emptyCat);
   const [editingCat, setEditingCat] = useState(null);
   const [itemForm, setItemForm] = useState(emptyItem);
@@ -294,6 +322,7 @@ function MenuPanel() {
       description: itemForm.description.trim(),
       price: Number(itemForm.price),
     };
+    if (editingItem || itemForm.images.length > 0) payload.imageUrl = itemForm.images[0] || null;
     if (editingItem) {
       run(() => menuApi.updateItem(editingItem, payload), 'Item updated.', () => {
         setEditingItem(null);
@@ -381,6 +410,15 @@ function MenuPanel() {
                 <textarea rows={2} className={input} value={itemForm.description} onChange={(e) => setItemForm({ ...itemForm, description: e.target.value })} />
               </Field>
             </div>
+            <div className="sm:col-span-2">
+              <ImageUploader
+                label="Dish photo (optional)"
+                folder="menu-items"
+                max={1}
+                images={itemForm.images}
+                onChange={(images) => setItemForm((f) => ({ ...f, images }))}
+              />
+            </div>
           </div>
           <div className="mt-4 flex gap-2">
             <button type="submit" className={btnPrimary}>
@@ -420,11 +458,16 @@ function MenuPanel() {
               {cat.items.length === 0 && <p className="text-sm text-brand-ink/70">No items.</p>}
               {cat.items.map((item) => (
                 <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-brand-ivory px-3 py-2">
-                  <div>
-                    <p className="font-medium text-brand-ink">
-                      {item.name} <span className="text-brand-primary">· LKR {Number(item.price).toLocaleString()}</span>
-                    </p>
-                    {item.description && <p className="text-sm text-brand-ink/70">{item.description}</p>}
+                  <div className="flex items-center gap-3">
+                    {item.imageUrl && (
+                      <img src={item.imageUrl} alt="" className="h-12 w-16 shrink-0 rounded-md border border-brand-line object-cover" />
+                    )}
+                    <div>
+                      <p className="font-medium text-brand-ink">
+                        {item.name} <span className="text-brand-primary">· LKR {Number(item.price).toLocaleString()}</span>
+                      </p>
+                      {item.description && <p className="text-sm text-brand-ink/70">{item.description}</p>}
+                    </div>
                   </div>
                   <div className="flex items-center gap-4">
                     <button
@@ -437,6 +480,7 @@ function MenuPanel() {
                           name: item.name,
                           description: item.description || '',
                           price: String(item.price),
+                          images: item.imageUrl ? [item.imageUrl] : [],
                         });
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
@@ -501,6 +545,8 @@ export default function ManageMenusPage() {
               typeKey="type"
               typeOptions={RESTAURANT_TYPES}
               namePlaceholder="The Royal Pavilion Restaurant"
+              photoFolder="restaurants"
+              maxPhotos={1}
             />
           )}
           {tab === 'Menu' && <MenuPanel />}
@@ -512,6 +558,8 @@ export default function ManageMenusPage() {
               typeKey="category"
               typeOptions={FACILITY_CATEGORIES}
               namePlaceholder="Infinity Swimming Pool"
+              photoFolder="facilities"
+              maxPhotos={8}
             />
           )}
         </div>

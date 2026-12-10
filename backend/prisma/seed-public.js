@@ -9,6 +9,7 @@
 
 const bcrypt = require('bcryptjs');
 const prisma = require('../src/config/db');
+const { HERO_SLIDES } = require('./hero-slides');
 
 async function seedHotelAndAbout(adminUserId) {
   await prisma.hotelInfo.upsert({
@@ -81,61 +82,8 @@ async function seedHotelAndAbout(adminUserId) {
 }
 
 async function seedHeroSlides() {
-  const slides = [
-    {
-      title: 'Welcome to Ruwanara Royal Majestry',
-      subtitle:
-        'Peaceful luxury stays, poolside dining & grand celebrations along Negombo Road, Dampelessa, Narammala — only 50 km from Colombo Airport.',
-      imageUrl: '/images/hotel/exterior-facade-signage.jpg',
-      buttonText: 'Explore Rooms & Suites',
-      buttonLink: '/rooms',
-      displayOrder: 1,
-      isActive: true,
-    },
-    {
-      title: 'Courtyard Pool & Private Balcony Suites',
-      subtitle:
-        'Unwind by our year-round outdoor swimming pool and kids’ pool surrounded by sun loungers and three-story balcony rooms.',
-      imageUrl: '/images/hotel/pool-building-balconies.jpg',
-      buttonText: 'Discover Facilities',
-      buttonLink: '/facilities',
-      displayOrder: 2,
-      isActive: true,
-    },
-    {
-      title: 'Grand Weddings & Royal Banquets',
-      subtitle:
-        'Celebrate inside our crystal-chandelier ballrooms with Kandyan Wes dancers, bespoke lighting, and Silver, Gold & Platinum per-plate packages.',
-      imageUrl: '/images/hotel/ballroom-warm-gold.jpg',
-      buttonText: 'Reserve a Banquet Hall',
-      buttonLink: '/halls',
-      displayOrder: 3,
-      isActive: true,
-    },
-    {
-      title: 'Spacious Rooms & Executive Suites',
-      subtitle:
-        'Air-conditioned suites featuring private lounge seating, work desks, mini fridges, flat-screen TVs, and serene pool or garden views.',
-      imageUrl: '/images/hotel/suite-lounge-room.jpg',
-      buttonText: 'Check Room Availability',
-      buttonLink: '/rooms',
-      displayOrder: 4,
-      isActive: true,
-    },
-    {
-      title: 'Starlit Poolside Dining & Evening Ambience',
-      subtitle:
-        'Savour Sri Lankan, Indian, Asian, and seafood specialties paired with refreshing cocktails by our illuminated courtyard pool.',
-      imageUrl: '/images/hotel/night-pool.jpg',
-      buttonText: 'View Seasonal Offers',
-      buttonLink: '/offers',
-      displayOrder: 5,
-      isActive: true,
-    },
-  ];
-
   await prisma.heroSlides.deleteMany({});
-  await prisma.heroSlides.createMany({ data: slides });
+  await prisma.heroSlides.createMany({ data: HERO_SLIDES });
 }
 
 async function seedHighlights() {

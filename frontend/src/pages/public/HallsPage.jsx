@@ -8,6 +8,7 @@ import {
   HALL_GALLERY_PHOTOS,
   hallApi,
 } from '../../api/hallApi';
+import PageBanner from '../../components/public/PageBanner';
 
 const HALL_TYPES = ['ALL', 'WEDDING', 'CONFERENCE', 'BANQUET', 'MULTI_PURPOSE'];
 
@@ -82,27 +83,12 @@ export default function HallsPage() {
 
   return (
     <div className="bg-stone-50">
-      <section className="relative overflow-hidden bg-stone-900 py-16 text-white">
-        <img
-          src="/images/hotel/exterior-facade-signage.jpg"
-          alt="Ruwanara Royal Majestry Venue"
-          className="absolute inset-0 h-full w-full object-cover opacity-35"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-stone-950/90 via-stone-900/80 to-stone-900/65" />
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#C5A46D]">
-            Weddings, Banquets &amp; Corporate Conferences
-          </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-            Event Halls &amp; Banquet Venues
-          </h1>
-          <p className="mt-3 max-w-2xl text-sm text-stone-200">
-            Browse our air-conditioned reception halls, explore all-inclusive wedding and
-            conference packages, and book a time to visit and see the hall. After your visit, our events
-            team plans your reservation with you.
-          </p>
-        </div>
-      </section>
+      <PageBanner
+        eyebrow="Weddings, Banquets & Corporate Conferences"
+        title="Event Halls & Banquet Venues"
+        subtitle="Browse our air-conditioned reception halls, explore all-inclusive wedding and conference packages, and book a time to visit and see the hall. After your visit, our events team plans your reservation with you."
+        image="/images/hotel/ballroom-gold-chandeliers.jpg"
+      />
 
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
         <div className="flex flex-col justify-between gap-4 rounded-lg border border-stone-200 bg-white p-4 sm:flex-row sm:items-center">
@@ -157,7 +143,7 @@ export default function HallsPage() {
         ) : halls.length === 0 ? (
           <div className="mt-8 rounded-lg border border-stone-200 bg-white p-10 text-center">
             <Building2 className="mx-auto h-10 w-10 text-stone-400" />
-            <h2 className="mt-3 text-lg font-semibold text-stone-900">No Matching Halls Found</h2>
+            <h2 className="mt-3 font-display text-xl font-semibold text-hotel-emerald">No Matching Halls Found</h2>
             <p className="mt-1 text-sm text-stone-600">
               Adjust your event type or guest capacity filters to view available venues.
             </p>
@@ -189,7 +175,7 @@ export default function HallsPage() {
 
                 <div className="flex flex-1 flex-col p-5">
                   <div className="flex items-start justify-between gap-2">
-                    <h2 className="text-lg font-bold text-stone-900">{hall.name}</h2>
+                    <h2 className="font-display text-xl font-semibold text-hotel-emerald">{hall.name}</h2>
                     <span className="inline-flex shrink-0 items-center gap-1 rounded bg-royal-50 px-2 py-0.5 text-xs font-semibold text-royal-800">
                       <Users className="h-3.5 w-3.5" />
                       Up to {hall.capacity}
@@ -266,7 +252,7 @@ export default function HallsPage() {
         <div className="mt-12 rounded-lg border border-stone-200 bg-white p-6">
           <div className="flex items-center gap-2">
             <Camera className="h-5 w-5 text-royal-700" />
-            <h2 className="text-lg font-bold text-stone-900">Venue Photo Gallery</h2>
+            <h2 className="font-display text-xl font-semibold text-hotel-emerald">Venue Photo Gallery</h2>
           </div>
           <p className="mt-1 text-sm text-stone-600">
             Real event moments, chandelier halls, cultural welcomes, and banquet table setups at
@@ -298,7 +284,7 @@ export default function HallsPage() {
           <div className="mt-12 rounded-lg border border-stone-200 bg-white p-6">
             <div className="flex items-center gap-2">
               <Sparkles className="h-5 w-5 text-royal-700" />
-              <h2 className="text-lg font-bold text-stone-900">Optional Event Add-On Services</h2>
+              <h2 className="font-display text-xl font-semibold text-hotel-emerald">Optional Event Add-On Services</h2>
             </div>
             <p className="mt-1 text-sm text-stone-600">
               Enhance any wedding, homecoming, or corporate event with add-on services available

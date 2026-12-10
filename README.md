@@ -1,4 +1,4 @@
-# Ruwanara Royal Majesty — Hotel Website & Integrated Booking Management System
+# Ruwanara Royal Majestry — Hotel Website & Integrated Booking Management System
 
 A full-stack hotel website and integrated booking management platform enabling local and foreign customers to explore hotel services, request room bookings, and reserve wedding or conference halls, paired with a role-based staff dashboard to manage reservations, operations, payments, and customer communications.
 

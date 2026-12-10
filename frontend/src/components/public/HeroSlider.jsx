@@ -25,13 +25,13 @@ export default function HeroSlider({ slides, hotelInfo }) {
                     <div className="mt-8 flex flex-wrap gap-4">
                         <SmartLink
                             to="/rooms"
-                            className="rounded-md bg-hotel-gold px-5 py-2.5 text-sm font-semibold text-hotel-emerald transition hover:bg-hotel-gold-dark"
+                            className="btn-gold"
                         >
                             Explore Rooms
                         </SmartLink>
                         <SmartLink
                             to="/halls"
-                            className="rounded-md border border-white/60 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
+                            className="btn-ghost-light"
                         >
                             Reserve a Hall
                         </SmartLink>
@@ -59,12 +59,12 @@ export default function HeroSlider({ slides, hotelInfo }) {
 
             <div className="relative mx-auto flex h-full max-w-7xl items-center px-4 sm:px-6">
                 <div className="max-w-2xl text-white">
-                    <h1 className="font-display text-4xl font-semibold leading-tight sm:text-5xl">{active.title}</h1>
+                    <h1 className="font-display text-4xl font-semibold leading-tight drop-shadow-sm sm:text-5xl lg:text-6xl">{active.title}</h1>
                     {active.subtitle && <p className="mt-4 text-lg text-white/85">{active.subtitle}</p>}
                     {active.buttonText && active.buttonLink && (
                         <SmartLink
                             to={active.buttonLink}
-                            className="mt-8 inline-block rounded-md bg-hotel-gold px-6 py-3 text-sm font-semibold text-hotel-emerald transition hover:bg-hotel-gold-dark"
+                            className="btn-gold mt-8 px-6 py-3"
                         >
                             {active.buttonText}
                         </SmartLink>
@@ -78,7 +78,7 @@ export default function HeroSlider({ slides, hotelInfo }) {
                         type="button"
                         onClick={() => go(-1)}
                         aria-label="Previous slide"
-                        className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/30 p-2 text-white transition hover:bg-black/50"
+                        className="absolute left-3 top-1/2 hidden -translate-y-1/2 rounded-full border border-white/30 bg-black/20 p-2 text-white backdrop-blur-sm transition hover:bg-black/40 sm:block"
                     >
                         <ChevronLeft className="h-6 w-6" />
                     </button>
@@ -86,7 +86,7 @@ export default function HeroSlider({ slides, hotelInfo }) {
                         type="button"
                         onClick={() => go(1)}
                         aria-label="Next slide"
-                        className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/30 p-2 text-white transition hover:bg-black/50"
+                        className="absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-full border border-white/30 bg-black/20 p-2 text-white backdrop-blur-sm transition hover:bg-black/40 sm:block"
                     >
                         <ChevronRight className="h-6 w-6" />
                     </button>
