@@ -15,5 +15,68 @@
   body {
     background-color: var(--color-bg);
     color: var(--color-text);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background-color: rgb(197 164 109 / 0.35);
+    color: var(--color-primary);
+  }
+
+  /* Consistent keyboard focus ring across links, buttons and form controls */
+  a:focus-visible,
+  button:focus-visible,
+  [role='tab']:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 0.5rem;
+  }
+}
+
+@layer components {
+  /* Shared button styles for the public site */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply btn bg-hotel-emerald text-white shadow-sm hover:bg-hotel-emerald-dark hover:shadow-md;
+  }
+  .btn-gold {
+    @apply btn bg-hotel-gold text-hotel-emerald shadow-sm hover:bg-royal-400 hover:shadow-md;
+  }
+  .btn-outline {
+    @apply btn border border-hotel-emerald text-hotel-emerald hover:bg-hotel-emerald hover:text-white;
+  }
+  .btn-ghost-light {
+    @apply btn border border-white/50 text-white hover:border-white hover:bg-white/10;
+  }
+
+  /* Pill filter / tab chips */
+  .chip {
+    @apply rounded-full border px-4 py-1.5 text-sm font-medium transition duration-200;
+  }
+  .chip-active {
+    @apply chip border-hotel-emerald bg-hotel-emerald text-white shadow-sm;
+  }
+  .chip-idle {
+    @apply chip border-hotel-beige bg-white text-hotel-charcoal hover:border-hotel-gold hover:text-hotel-emerald;
+  }
+
+  /* Card surface */
+  .card {
+    @apply rounded-2xl border border-hotel-beige bg-white shadow-sm;
+  }
+
+  /* Form inputs */
+  .field {
+    @apply mt-1.5 w-full rounded-xl border border-hotel-beige bg-white px-3.5 py-2.5 text-sm text-hotel-charcoal placeholder:text-hotel-charcoal/40 transition focus:border-hotel-emerald focus:outline-none focus:ring-2 focus:ring-hotel-gold/30;
   }
 }

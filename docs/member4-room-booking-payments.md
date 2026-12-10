@@ -1,7 +1,7 @@
 # Member 04 — Room Booking & Payment Management Documentation
 
 **Course:** IS 3200 Digital Business Management  
-**Business:** Ruwanara Royal Majesty Hotel  
+**Business:** Ruwanara Royal Majestry Hotel  
 **Module Owner:** Member 04  
 **Primary Database Tables:** `RoomBookings`, `RoomAssignments`, `Payments`
 

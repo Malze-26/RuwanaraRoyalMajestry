@@ -14,11 +14,16 @@ const allowedOrigins = new Set(
       .map((origin) => origin.trim())
       .filter(Boolean),
     process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
+    process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : null,
     process.env.VERCEL_PROJECT_PRODUCTION_URL
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
       : null,
   ].filter(Boolean)
 );
+
+// Vercel sits behind a proxy: trust the first hop so req.ip is the real client
+// address (needed for per-IP rate limiting).
+app.set('trust proxy', 1);
 
 app.use(
   helmet({
@@ -29,7 +34,9 @@ app.use(
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || allowedOrigins.has(origin) || /\.vercel\.app$/i.test(origin)) {
+      // Only this deployment's own URLs and the CLIENT_URL list; no wildcard,
+      // so other people's *.vercel.app sites cannot call the API with credentials.
+      if (!origin || allowedOrigins.has(origin)) {
         return callback(null, true);
       }
       return callback(null, false);

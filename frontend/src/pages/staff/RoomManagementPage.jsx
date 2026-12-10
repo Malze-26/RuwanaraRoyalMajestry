@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import roomApi from '../../api/roomApi';
+import ImageUploader from '../../components/common/ImageUploader';
 
 const ROOM_STATUSES = [
   'AVAILABLE',
@@ -85,6 +86,9 @@ export default function RoomManagementPage() {
   const [isPrimary, setIsPrimary] = useState(false);
   const [imageAdding, setImageAdding] = useState(false);
 
+  // Photos chosen while creating a new room (attached right after the room is created)
+  const [newRoomPhotos, setNewRoomPhotos] = useState([]);
+
   const showMessage = (type, message) => {
     setFeedback({ type, message });
   };
@@ -150,6 +154,20 @@ export default function RoomManagementPage() {
   const resetRoomForm = () => {
     setEditingRoomId(null);
     setForm(EMPTY_ROOM_FORM);
+    setNewRoomPhotos([]);
+  };
+
+  // Attach photo URLs to a room in order; the first becomes the primary (cover) photo when asked
+  const attachRoomPhotos = async (roomId, urls, { firstIsPrimary = false, startOrder = 0 } = {}) => {
+    for (let i = 0; i < urls.length; i += 1) {
+      // Sequential so the sort order stays the order the admin chose
+      // eslint-disable-next-line no-await-in-loop
+      await roomApi.addRoomImage(roomId, {
+        imageUrl: urls[i],
+        isPrimary: firstIsPrimary && i === 0,
+        sortOrder: startOrder + i,
+      });
+    }
   };
 
   const handleEditClick = (room) => {
@@ -200,8 +218,14 @@ export default function RoomManagementPage() {
         await roomApi.updateRoom(editingRoomId, payload);
         showMessage('success', 'Room updated successfully.');
       } else {
-        await roomApi.createRoom(payload);
-        showMessage('success', 'New room created successfully.');
+        const created = await roomApi.createRoom(payload);
+        const newRoomId = created?.data?.id;
+        if (newRoomId && newRoomPhotos.length > 0) {
+          await attachRoomPhotos(newRoomId, newRoomPhotos, { firstIsPrimary: true });
+          showMessage('success', `New room created with ${newRoomPhotos.length} photo${newRoomPhotos.length === 1 ? '' : 's'}.`);
+        } else {
+          showMessage('success', 'New room created successfully.');
+        }
       }
       resetRoomForm();
       await loadRooms();
@@ -270,6 +294,26 @@ export default function RoomManagementPage() {
         'error',
         err.response?.data?.message || 'Failed to add image.'
       );
+    } finally {
+      setImageAdding(false);
+    }
+  };
+
+  // Photos uploaded from the admin's device in the room details panel
+  const handleUploadedRoomPhotos = async (urls) => {
+    if (!activeRoom || urls.length === 0) return;
+    setImageAdding(true);
+    showMessage('', '');
+    try {
+      const existing = activeRoom.images || [];
+      await attachRoomPhotos(activeRoom.id, urls, {
+        firstIsPrimary: existing.length === 0,
+        startOrder: existing.length,
+      });
+      showMessage('success', `${urls.length} photo${urls.length === 1 ? '' : 's'} added to the room.`);
+      await Promise.all([loadRooms(), loadRoomDetailsAndAudit(activeRoom.id)]);
+    } catch (err) {
+      showMessage('error', err.response?.data?.message || 'Failed to add photos.');
     } finally {
       setImageAdding(false);
     }
@@ -535,6 +579,19 @@ export default function RoomManagementPage() {
               />
             </div>
 
+            {!editingRoomId ? (
+              <ImageUploader
+                label="Room Photos"
+                folder="rooms"
+                images={newRoomPhotos}
+                onChange={setNewRoomPhotos}
+              />
+            ) : (
+              <p className="rounded-xl border border-[#E8E2D6] bg-[#F7F4ED] px-3 py-2 text-xs text-[#26332F]/70">
+                To add or remove photos of this room, click “Status &amp; Media” on the room in the inventory list.
+              </p>
+            )}
+
             <button
               type="submit"
               disabled={submitting}
@@ -757,9 +814,20 @@ export default function RoomManagementPage() {
 
             {/* Room Images Gallery */}
             <div className="space-y-4 lg:col-span-6">
+              <div className="rounded-xl border border-[#E8E2D6] bg-white p-3">
+                <ImageUploader
+                  label="Upload Room Photos"
+                  folder="rooms"
+                  max={Math.max(1, 12 - (activeRoom.images?.length || 0))}
+                  images={[]}
+                  onChange={handleUploadedRoomPhotos}
+                  hint={imageAdding ? 'Saving photos to this room…' : 'JPG, PNG or WebP · up to 10 MB each · saved to this room straight away'}
+                />
+              </div>
+
               <form onSubmit={handleAddImage} className="space-y-3">
                 <h3 className="text-sm font-bold uppercase tracking-wide text-[#123D35]">
-                  Add Room Image
+                  Or Add Image by Link
                 </h3>
                 <input
                   type="text"

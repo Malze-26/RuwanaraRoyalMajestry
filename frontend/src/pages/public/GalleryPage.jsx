@@ -22,7 +22,12 @@ export default function GalleryPage() {
 
     return (
         <div>
-            <PageBanner title="Gallery" subtitle="A glimpse of life at the hotel." />
+            <PageBanner
+                eyebrow="Gallery"
+                title="Moments at Ruwanara"
+                subtitle="A glimpse of our rooms, halls, pool and celebrations."
+                image="/images/hotel/exterior-night-illuminated.jpg"
+            />
 
             <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
                 <div className="flex flex-wrap justify-center gap-2" role="tablist" aria-label="Gallery categories">
@@ -33,10 +38,7 @@ export default function GalleryPage() {
                             role="tab"
                             aria-selected={category === item.value}
                             onClick={() => setCategory(item.value)}
-                            className={`rounded-full border px-4 py-1.5 text-sm font-medium transition ${category === item.value
-                                    ? 'border-hotel-emerald bg-hotel-emerald text-white'
-                                    : 'border-hotel-beige bg-white text-hotel-charcoal hover:border-hotel-gold'
-                                }`}
+                            className={category === item.value ? 'chip-active' : 'chip-idle'}
                         >
                             {item.label}
                         </button>

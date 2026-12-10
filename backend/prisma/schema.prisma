@@ -1,5 +1,5 @@
 // ============================================================================
-// Prisma Schema — Ruwanara Royal Majesty Hotel Website & Booking System
+// Prisma Schema — Ruwanara Royal Majestry Hotel Website & Booking System
 // Database: PostgreSQL
 // Total Models: 32 (22 core tables + 1 M3 room audit table + 9 M1 public website tables)
 // ============================================================================
@@ -368,6 +368,8 @@ model Hall {
   description String   @db.Text
   amenities   String[] @default([])
   imageUrl    String?  @db.VarChar(500)
+  /// Gallery photos uploaded by admins (Cloudinary URLs); imageUrl is the cover photo
+  images      String[] @default([])
   isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -386,6 +388,8 @@ model HallPackage {
   description String   @db.Text
   price       Decimal  @db.Decimal(12, 2)
   inclusions  String[] @default([])
+  /// Package photos uploaded by admins (Cloudinary URLs)
+  images      String[] @default([])
   isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt

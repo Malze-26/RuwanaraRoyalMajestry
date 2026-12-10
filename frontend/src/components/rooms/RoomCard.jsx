@@ -63,7 +63,7 @@ export default function RoomCard({ room, onSelect }) {
             </span>
           </div>
 
-          <h3 className="mt-1 text-lg font-semibold text-[#26332F]">
+          <h3 className="mt-1 font-display text-xl font-semibold text-[#123D35]">
             {room.title}
           </h3>
 

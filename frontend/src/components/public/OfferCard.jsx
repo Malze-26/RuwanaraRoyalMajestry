@@ -43,11 +43,11 @@ export default function OfferCard({ offer }) {
       </div>
 
       <div className="flex flex-1 flex-col p-5">
-        <h3 className="text-xl font-bold text-stone-900">{offer.title}</h3>
+        <h3 className="font-display text-xl font-semibold text-hotel-emerald">{offer.title}</h3>
         <p className="mt-2 flex-1 text-sm leading-relaxed text-stone-600">{offer.description}</p>
         {offer.promoCode && <div className="mt-4"><CopyCode code={offer.promoCode} /></div>}
         <p className="mt-4 text-xs text-stone-500">Valid {fmtDate(offer.validFrom)} – {fmtDate(offer.validTo)}</p>
-        <Link to={t.to} className="mt-4 inline-flex items-center justify-center rounded-lg bg-royal-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-royal-800">{t.cta}</Link>
+        <Link to={t.to} className="btn-primary mt-4">{t.cta}</Link>
       </div>
     </article>
   );

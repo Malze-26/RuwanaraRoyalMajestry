@@ -1,5 +1,5 @@
 /**
- * Member 5 - Ruwanara Royal Majesty's real banquet halls, packages and add-on services.
+ * Member 5 - Ruwanara Royal Majestry's real banquet halls, packages and add-on services.
  * Safe to run many times: halls and services upsert by name, packages are matched by hall + name.
  * Run from /backend:  node prisma/seed-halls.js
  *
