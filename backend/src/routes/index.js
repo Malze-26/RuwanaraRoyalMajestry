@@ -61,5 +61,8 @@ router.use('/reports', require('./report.routes'));
 router.use('/notifications', require('./notification.routes'));
 router.use('/offers', require('./offer.routes'));
 router.use('/marketing', require('./marketing.routes'));
+//
+// Admin photo uploads (Cloudinary signed uploads):
+router.use('/uploads', require('./upload.routes'));
 
 module.exports = router;

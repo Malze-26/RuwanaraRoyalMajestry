@@ -9,7 +9,7 @@ export default function FacilityPreviewCard({ facility }) {
     return (
         <Link
             to={`/facilities/${facility.id}`}
-            className="group flex h-full flex-col overflow-hidden rounded-lg border border-hotel-beige bg-white transition hover:border-hotel-gold hover:shadow-md"
+            className="group flex h-full flex-col overflow-hidden rounded-2xl border border-hotel-beige bg-white shadow-xs transition duration-300 hover:-translate-y-1 hover:border-hotel-gold hover:shadow-soft"
         >
             <div className="h-44 overflow-hidden bg-hotel-beige">
                 {image ? (

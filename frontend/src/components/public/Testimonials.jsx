@@ -1,4 +1,4 @@
-import { Star } from 'lucide-react';
+import { Quote, Star } from 'lucide-react';
 import SectionTitle from './SectionTitle';
 
 export default function Testimonials({ items }) {
@@ -12,8 +12,9 @@ export default function Testimonials({ items }) {
                     {items.map((item) => (
                         <figure
                             key={item.id}
-                            className="flex h-full flex-col rounded-lg border border-hotel-beige bg-hotel-ivory p-6"
+                            className="relative flex h-full flex-col rounded-2xl border border-hotel-beige bg-hotel-ivory p-7 transition duration-300 hover:border-hotel-gold hover:shadow-soft"
                         >
+                            <Quote className="absolute right-6 top-6 h-8 w-8 text-hotel-gold/25" aria-hidden="true" />
                             <div className="flex gap-1" aria-label={`${item.rating} out of 5 stars`}>
                                 {[1, 2, 3, 4, 5].map((n) => (
                                     <Star
@@ -23,10 +24,10 @@ export default function Testimonials({ items }) {
                                     />
                                 ))}
                             </div>
-                            <blockquote className="mt-4 flex-1 text-sm italic text-hotel-charcoal/80">
+                            <blockquote className="mt-4 flex-1 font-display text-base italic leading-relaxed text-hotel-charcoal/85">
                                 &ldquo;{item.comment}&rdquo;
                             </blockquote>
-                            <figcaption className="mt-4 text-sm font-semibold text-hotel-emerald">
+                            <figcaption className="mt-5 border-t border-hotel-beige pt-4 text-sm font-semibold text-hotel-emerald">
                                 {item.guestName}
                             </figcaption>
                         </figure>

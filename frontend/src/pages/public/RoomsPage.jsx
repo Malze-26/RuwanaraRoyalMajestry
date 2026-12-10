@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import roomApi from '../../api/roomApi';
 import RoomCard from '../../components/rooms/RoomCard';
+import PageBanner from '../../components/public/PageBanner';
 
 const API_ORIGIN = (
   import.meta.env.VITE_API_BASE_URL || (import.meta.env.PROD ? '/api/v1' : 'http://localhost:5000/api/v1')
@@ -105,20 +106,15 @@ export default function RoomsPage() {
   }, [rooms, category, status, search]);
 
   return (
-    <div className="min-h-screen bg-[#F7F4ED] px-4 py-8 text-[#26332F] sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl">
-        {/* Header */}
-        <div className="mb-8">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#C5A46D]">
-            Ruwanara Royal Majestry
-          </p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight text-[#123D35]">
-            Rooms & Suites
-          </h1>
-          <p className="mt-1 text-sm text-[#26332F]/75">
-            Explore our available accommodations, amenities, and nightly rates.
-          </p>
-        </div>
+    <div className="min-h-screen bg-[#F7F4ED] text-[#26332F]">
+      <PageBanner
+        eyebrow="Accommodations"
+        title="Rooms & Suites"
+        subtitle="Explore our accommodations, amenities and nightly rates, then book the room that suits your stay."
+        image="/images/hotel/suite-lounge-living-area.jpg"
+      />
+
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
 
         {/* Filters */}
         <form
@@ -220,7 +216,7 @@ export default function RoomsPage() {
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#C5A46D]">
                   Room #{selectedRoom.roomNumber} • {selectedRoom.category}
                 </span>
-                <h2 className="mt-1 text-2xl font-bold text-[#123D35]">
+                <h2 className="mt-1 font-display text-2xl font-semibold text-[#123D35] sm:text-3xl">
                   {selectedRoom.title}
                 </h2>
               </div>

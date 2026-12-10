@@ -24,7 +24,7 @@ export default function PublicFooter({ hotelInfo, socialLinks }) {
     const telHref = (phone) => `tel:${String(phone).replace(/[^\d+]/g, '')}`;
 
     return (
-        <footer className="bg-hotel-emerald text-white/80">
+        <footer className="border-t-2 border-hotel-gold/60 bg-hotel-emerald-dark text-white/80">
             <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-3">
                 <div>
                     <Link to="/" className="inline-flex items-center gap-3">
@@ -59,7 +59,7 @@ export default function PublicFooter({ hotelInfo, socialLinks }) {
                 </div>
 
                 <div>
-                    <h4 className="text-sm font-semibold uppercase tracking-widest text-hotel-gold">Quick Links</h4>
+                    <h4 className="text-xs font-semibold uppercase tracking-[0.25em] text-hotel-gold">Quick Links</h4>
                     <ul className="mt-4 grid grid-cols-2 gap-2 text-sm">
                         {FOOTER_LINKS.map((link) => (
                             <li key={link.to}>
@@ -72,7 +72,7 @@ export default function PublicFooter({ hotelInfo, socialLinks }) {
                 </div>
 
                 <div>
-                    <h4 className="text-sm font-semibold uppercase tracking-widest text-hotel-gold">Contact</h4>
+                    <h4 className="text-xs font-semibold uppercase tracking-[0.25em] text-hotel-gold">Contact</h4>
                     {hotelInfo ? (
                         <ul className="mt-4 space-y-3 text-sm">
                             <li className="flex gap-2">

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { getFacilities } from '../../api/facilityApi';
 import FacilityCard, { FACILITY_LABELS } from '../../components/public/FacilityCard';
+import PageBanner from '../../components/public/PageBanner';
+import { Loader, ErrorMessage, EmptyState } from '../../components/public/StatusViews';
 
 export default function FacilitiesPage() {
   const [facilities, setFacilities] = useState([]);
@@ -19,34 +21,32 @@ export default function FacilitiesPage() {
 
   return (
     <div className="min-h-[70vh] bg-brand-ivory">
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <h1 className="font-serif text-4xl font-bold text-brand-primary">Pool &amp; Hotel Facilities</h1>
-        <div className="mt-2 h-0.5 w-16 bg-brand-accent" />
+      <PageBanner
+        eyebrow="Relax & Unwind"
+        title="Pool & Hotel Facilities"
+        subtitle="Outdoor pools, garden terraces and everyday comforts for a restful stay."
+        image="/images/hotel/pool-deck-balconies.jpg"
+      />
 
-        <div className="mt-6 flex flex-wrap gap-2">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+        <div className="flex flex-wrap justify-center gap-2">
           {['ALL', ...Object.keys(FACILITY_LABELS)].map((key) => (
             <button
               key={key}
               type="button"
               onClick={() => setCategory(key)}
-              className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
-                category === key
-                  ? 'bg-brand-primary text-white'
-                  : 'border border-brand-line bg-white text-brand-ink hover:border-brand-accent'
-              }`}
+              className={category === key ? 'chip-active' : 'chip-idle'}
             >
               {key === 'ALL' ? 'All' : FACILITY_LABELS[key]}
             </button>
           ))}
         </div>
 
-        {loading && <p className="mt-8 text-brand-ink">Loading...</p>}
-        {error && <p className="mt-8 text-red-700">{error}</p>}
-        {!loading && !error && visible.length === 0 && (
-          <p className="mt-8 text-brand-ink/70">No facilities found.</p>
-        )}
+        {loading && <Loader />}
+        {error && <ErrorMessage message={error} />}
+        {!loading && !error && visible.length === 0 && <EmptyState message="No facilities found in this category." />}
 
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((f) => (
             <FacilityCard key={f.id} facility={f} />
           ))}

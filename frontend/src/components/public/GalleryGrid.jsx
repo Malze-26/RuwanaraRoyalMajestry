@@ -38,7 +38,7 @@ export default function GalleryGrid({ images }) {
                         key={image.id}
                         type="button"
                         onClick={() => setSelected(i)}
-                        className="group relative aspect-[4/3] overflow-hidden rounded-lg bg-hotel-beige"
+                        className="group relative aspect-[4/3] overflow-hidden rounded-2xl bg-hotel-beige shadow-xs"
                         aria-label={`View ${image.title || image.altText || 'photo'}`}
                     >
                         <img

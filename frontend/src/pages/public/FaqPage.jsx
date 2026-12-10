@@ -9,7 +9,12 @@ export default function FaqPage() {
 
     return (
         <div>
-            <PageBanner title="Frequently Asked Questions" subtitle="Quick answers about your stay." />
+            <PageBanner
+                eyebrow="Helpful Answers"
+                title="Frequently Asked Questions"
+                subtitle="Quick answers about rooms, halls, dining and your stay."
+                image="/images/hotel/pool-view.jpg"
+            />
 
             <section className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
                 {loading && <Loader />}

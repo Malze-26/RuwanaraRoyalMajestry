@@ -24,14 +24,16 @@ export default function PublicHeader({ hotelInfo }) {
     const hotelName = hotelInfo?.name || 'Ruwanara Royal Majestry';
 
     const desktopLinkClass = ({ isActive }) =>
-        `text-sm font-medium transition ${isActive ? 'text-hotel-gold-dark' : 'text-hotel-charcoal hover:text-hotel-emerald'
+        `relative whitespace-nowrap py-1 text-sm font-medium transition after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-hotel-gold after:transition-transform after:duration-300 ${isActive
+            ? 'text-hotel-emerald after:scale-x-100'
+            : 'text-hotel-charcoal/80 after:scale-x-0 hover:text-hotel-emerald hover:after:scale-x-100'
         }`;
 
     const accountLink = (
         <Link
             to={roleName === 'CUSTOMER' ? '/customer/dashboard' : '/staff'}
             onClick={() => setOpen(false)}
-            className="rounded-md bg-hotel-emerald px-3 py-1.5 text-sm font-medium text-white transition hover:bg-hotel-emerald-dark"
+            className="btn-primary px-4 py-2"
         >
             {roleName === 'CUSTOMER' ? 'Account Dashboard' : 'Staff Dashboard'}
         </Link>
@@ -44,14 +46,14 @@ export default function PublicHeader({ hotelInfo }) {
                     <img
                         src={hotelInfo?.logoUrl || '/assets/logo.png'}
                         alt={`${hotelName} logo`}
-                        className="h-10 w-10 rounded-full object-cover shadow-sm"
+                        className="h-10 w-10 rounded-full object-cover shadow-sm ring-1 ring-hotel-gold/40"
                     />
-                    <span className="font-display text-lg font-semibold tracking-wide text-hotel-emerald">
+                    <span className="font-display text-lg font-semibold leading-tight tracking-wide text-hotel-emerald">
                         {hotelName}
                     </span>
                 </Link>
 
-                <nav className="hidden items-center gap-5 lg:flex" aria-label="Main navigation">
+                <nav className="hidden items-center gap-4 lg:flex xl:gap-6" aria-label="Main navigation">
                     {PUBLIC_LINKS.map((link) => (
                         <NavLink key={link.to} to={link.to} end={link.to === '/'} className={desktopLinkClass}>
                             {link.label}
@@ -71,10 +73,7 @@ export default function PublicHeader({ hotelInfo }) {
                             <Link to="/login" className="text-sm font-medium text-hotel-charcoal hover:text-hotel-emerald">
                                 Login
                             </Link>
-                            <Link
-                                to="/register"
-                                className="rounded-md bg-hotel-emerald px-3 py-1.5 text-sm font-medium text-white transition hover:bg-hotel-emerald-dark"
-                            >
+                            <Link to="/register" className="btn-primary px-4 py-2">
                                 Register
                             </Link>
                         </>
@@ -86,7 +85,7 @@ export default function PublicHeader({ hotelInfo }) {
                     <button
                         type="button"
                         onClick={() => setOpen((value) => !value)}
-                        className="rounded-md p-2 text-hotel-emerald"
+                        className="rounded-xl p-2 text-hotel-emerald transition hover:bg-hotel-ivory"
                         aria-label={open ? 'Close menu' : 'Open menu'}
                         aria-expanded={open}
                     >
@@ -96,7 +95,7 @@ export default function PublicHeader({ hotelInfo }) {
             </div>
 
             {open && (
-                <div className="border-t border-hotel-beige bg-white lg:hidden">
+                <div className="border-t border-hotel-beige bg-white shadow-soft lg:hidden">
                     <nav className="mx-auto flex max-w-7xl flex-col px-4 py-3 sm:px-6" aria-label="Mobile navigation">
                         {PUBLIC_LINKS.map((link) => (
                             <NavLink
@@ -105,7 +104,9 @@ export default function PublicHeader({ hotelInfo }) {
                                 end={link.to === '/'}
                                 onClick={() => setOpen(false)}
                                 className={({ isActive }) =>
-                                    `border-b border-hotel-beige/60 py-2.5 text-sm font-medium ${isActive ? 'text-hotel-gold-dark' : 'text-hotel-charcoal'
+                                    `-mx-2 rounded-lg border-l-2 px-3 py-2.5 text-sm font-medium transition ${isActive
+                                        ? 'border-hotel-gold bg-hotel-ivory text-hotel-emerald'
+                                        : 'border-transparent text-hotel-charcoal hover:bg-hotel-ivory/60'
                                     }`
                                 }
                             >
@@ -148,7 +149,7 @@ export default function PublicHeader({ hotelInfo }) {
                                     <Link
                                         to="/register"
                                         onClick={() => setOpen(false)}
-                                        className="rounded-md bg-hotel-emerald px-3 py-1.5 text-sm font-medium text-white"
+                                        className="btn-primary px-4 py-2"
                                     >
                                         Register
                                     </Link>

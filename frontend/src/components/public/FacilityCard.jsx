@@ -25,13 +25,13 @@ export default function FacilityCard({ facility }) {
   const showImage = facility.imageUrl && !imgFailed;
 
   return (
-    <div className="group overflow-hidden rounded-xl border border-brand-line bg-white transition hover:-translate-y-0.5 hover:shadow-lg">
+    <div className="group flex flex-col overflow-hidden rounded-2xl border border-brand-line bg-white shadow-xs transition duration-300 hover:-translate-y-1 hover:border-brand-accent hover:shadow-soft">
       {showImage ? (
         <img
           src={facility.imageUrl}
           alt={facility.name}
           onError={() => setImgFailed(true)}
-          className="h-44 w-full object-cover"
+          className="h-48 w-full object-cover transition duration-500 group-hover:scale-105"
         />
       ) : (
         <div className="relative flex h-44 items-center justify-center overflow-hidden bg-gradient-to-br from-brand-primary via-[#1B5247] to-[#0E2F29]">
@@ -42,7 +42,7 @@ export default function FacilityCard({ facility }) {
           </div>
         </div>
       )}
-      <div className="border-t-2 border-brand-accent p-4">
+      <div className="relative flex-1 border-t-2 border-brand-accent p-5">
         <span className="text-xs font-semibold uppercase tracking-wider text-brand-primary">
           {LABELS[facility.category] || facility.category}
         </span>

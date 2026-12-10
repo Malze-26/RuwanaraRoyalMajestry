@@ -9,7 +9,7 @@ import { Loader } from '../../components/public/StatusViews';
 const EMPTY_FORM = { name: '', email: '', phone: '', subject: '', message: '' };
 
 const inputClass =
-    'mt-1 w-full rounded-md border border-hotel-beige bg-white px-3 py-2 text-sm focus:border-hotel-gold focus:outline-none focus:ring-1 focus:ring-hotel-gold';
+    'field';
 
 export default function ContactPage() {
     const { data: hotelInfo, loading } = useFetch(getHotelInfo, []);
@@ -48,7 +48,12 @@ export default function ContactPage() {
 
     return (
         <div>
-            <PageBanner title="Contact Us" subtitle="We would love to hear from you." />
+            <PageBanner
+                eyebrow="Get in Touch"
+                title="Contact Us"
+                subtitle="Questions about a stay, a wedding or an event? Our team would love to hear from you."
+                image="/images/hotel/exterior-white-facade-drummer.jpg"
+            />
 
             <section className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2">
                 <div>
@@ -102,7 +107,7 @@ export default function ContactPage() {
                             src={mapUrl}
                             loading="lazy"
                             referrerPolicy="no-referrer-when-downgrade"
-                            className="mt-8 h-72 w-full rounded-lg border border-hotel-beige"
+                            className="mt-8 h-72 w-full rounded-2xl border border-hotel-beige shadow-xs"
                         />
                     )}
                 </div>
@@ -110,17 +115,17 @@ export default function ContactPage() {
                 <form
                     onSubmit={handleSubmit}
                     noValidate
-                    className="rounded-lg border border-hotel-beige bg-white p-6 shadow-sm"
+                    className="card p-6 shadow-soft sm:p-8"
                 >
                     <h2 className="font-display text-2xl font-semibold text-hotel-emerald">Send an Enquiry</h2>
 
                     {status === 'success' && (
-                        <p className="mt-4 rounded-md border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800" role="status">
+                        <p className="mt-4 rounded-xl border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800" role="status">
                             Thank you! Your enquiry has been received and we will get back to you soon.
                         </p>
                     )}
                     {status === 'error' && (
-                        <p className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+                        <p className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
                             {errorMessage}
                         </p>
                     )}
@@ -159,7 +164,7 @@ export default function ContactPage() {
                     <button
                         type="submit"
                         disabled={status === 'sending'}
-                        className="mt-6 w-full rounded-md bg-hotel-emerald px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-hotel-emerald-dark disabled:cursor-not-allowed disabled:opacity-60"
+                        className="btn-primary mt-6 w-full"
                     >
                         {status === 'sending' ? 'Sending...' : 'Send Enquiry'}
                     </button>
