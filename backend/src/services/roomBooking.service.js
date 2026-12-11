@@ -5,6 +5,12 @@ const { AppError } = require('../utils/apiResponse');
 const { ACTIVE_ROOM_BLOCKING_STATUSES } = require('../constants');
 const { notifyUser } = require('./notification.service');
 const { validatePromoCode } = require('./offer.service');
+const { PAYMENT_HOLD_MINUTES, blockingWhere, holdExpiresAt } = require('../utils/bookingHold');
+
+// A customer can hold at most this many unpaid bookings at once.
+const MAX_UNPAID_HOLDS_PER_CUSTOMER = 3;
+const MAX_CALENDAR_DAYS = 180;
+const DAY_MS = 86400000;
 
 // Keep SQL enum filter to baseline RoomStatus values so queries work even before optional enum migrations;
 // JS checks also guard against 'OUT_OF_SERVICE' if present on a room record.
@@ -100,12 +106,15 @@ function enrichBooking(booking) {
     paymentSummaryStatus = hasDepositOnly ? 'DEPOSIT_PAID' : 'PARTIALLY_PAID';
   }
 
+  const holdEnds = holdExpiresAt(booking);
   return {
     ...booking,
     nights,
     paidAmount: paid.toFixed(2),
     remainingBalance: remaining.toFixed(2),
     paymentSummaryStatus,
+    holdExpiresAt: holdEnds ? holdEnds.toISOString() : null,
+    holdActive: Boolean(holdEnds && holdEnds.getTime() > Date.now()),
   };
 }
 
@@ -138,18 +147,72 @@ async function resolveBookingPricing(pricePerNight, checkInDate, checkOutDate, p
   };
 }
 
+/** A booking that holds any night in the range: confirmed, checked in, or a PENDING booking being paid for. */
 async function findBlockingBooking(client, { roomId, checkInDate, checkOutDate, excludeId }) {
   const conflict = await client.roomBooking.findFirst({
     where: {
       roomId,
-      status: { in: ACTIVE_ROOM_BLOCKING_STATUSES },
+      ...blockingWhere(ACTIVE_ROOM_BLOCKING_STATUSES),
       checkInDate: { lt: checkOutDate },
       checkOutDate: { gt: checkInDate },
       ...(excludeId ? { id: { not: excludeId } } : {}),
     },
-    select: { id: true, checkInDate: true, checkOutDate: true, status: true },
+    select: {
+      id: true,
+      customerId: true,
+      checkInDate: true,
+      checkOutDate: true,
+      status: true,
+      createdAt: true,
+      payments: { select: { paymentStatus: true, createdAt: true } },
+    },
   });
   return conflict;
+}
+
+/** Nights that are taken in the range, for the public availability calendar. Never says who booked. */
+async function getRoomBookedDates({ roomId, from, to }) {
+  const room = await prisma.room.findUnique({ where: { id: roomId }, select: { id: true, isActive: true } });
+  if (!room || !room.isActive) {
+    throw new AppError('Room was not found.', 404);
+  }
+  if (to <= from) {
+    throw new AppError('to must be after from.', 400);
+  }
+  if ((to.getTime() - from.getTime()) / DAY_MS > MAX_CALENDAR_DAYS) {
+    throw new AppError(`The calendar range can be at most ${MAX_CALENDAR_DAYS} days.`, 400);
+  }
+
+  const rows = await prisma.roomBooking.findMany({
+    where: {
+      roomId,
+      ...blockingWhere(ACTIVE_ROOM_BLOCKING_STATUSES),
+      checkInDate: { lt: to },
+      checkOutDate: { gt: from },
+    },
+    select: { checkInDate: true, checkOutDate: true, status: true },
+  });
+
+  const booked = new Set();
+  const held = new Set();
+  for (const row of rows) {
+    const start = Math.max(row.checkInDate.getTime(), from.getTime());
+    const end = Math.min(row.checkOutDate.getTime(), to.getTime());
+    for (let t = start; t < end; t += DAY_MS) {
+      const day = new Date(t).toISOString().slice(0, 10);
+      if (row.status === 'PENDING') held.add(day);
+      else booked.add(day);
+    }
+  }
+  for (const day of booked) held.delete(day);
+
+  return {
+    roomId,
+    from: from.toISOString().slice(0, 10),
+    to: to.toISOString().slice(0, 10),
+    bookedNights: [...booked].sort(),
+    heldNights: [...held].sort(),
+  };
 }
 
 async function findAvailableRooms({ checkInDate, checkOutDate, guestCount, category }) {
@@ -179,22 +242,13 @@ async function findAvailableRooms({ checkInDate, checkOutDate, guestCount, categ
   const overlapping = await prisma.roomBooking.findMany({
     where: {
       roomId: { in: roomIds },
-      status: { in: [...ACTIVE_ROOM_BLOCKING_STATUSES, 'PENDING'] },
+      ...blockingWhere(ACTIVE_ROOM_BLOCKING_STATUSES),
       checkInDate: { lt: checkOutDate },
       checkOutDate: { gt: checkInDate },
     },
-    select: { roomId: true, status: true },
+    select: { roomId: true },
   });
-
-  const blockedIds = new Set();
-  const pendingCountByRoom = new Map();
-  for (const row of overlapping) {
-    if (ACTIVE_ROOM_BLOCKING_STATUSES.includes(row.status)) {
-      blockedIds.add(row.roomId);
-    } else if (row.status === 'PENDING') {
-      pendingCountByRoom.set(row.roomId, (pendingCountByRoom.get(row.roomId) || 0) + 1);
-    }
-  }
+  const blockedIds = new Set(overlapping.map((row) => row.roomId));
 
   const availableRooms = rooms
     .filter((room) => !blockedIds.has(room.id))
@@ -202,7 +256,6 @@ async function findAvailableRooms({ checkInDate, checkOutDate, guestCount, categ
       ...room,
       nights,
       estimatedTotal: new Prisma.Decimal(room.pricePerNight).mul(nights).toFixed(2),
-      pendingRequestsCount: pendingCountByRoom.get(room.id) || 0,
     }));
 
   return {
@@ -228,10 +281,10 @@ async function checkRoomAvailability({ roomId, checkInDate, checkOutDate }) {
   const estimatedTotal = new Prisma.Decimal(room.pricePerNight).mul(nights).toFixed(2);
   const roomInactive = NON_BOOKABLE_ROOM_STATUSES.includes(room.status);
 
-  const overlapping = await prisma.roomBooking.findMany({
+  const conflicts = await prisma.roomBooking.findMany({
     where: {
       roomId,
-      status: { in: [...ACTIVE_ROOM_BLOCKING_STATUSES, 'PENDING'] },
+      ...blockingWhere(ACTIVE_ROOM_BLOCKING_STATUSES),
       checkInDate: { lt: checkOutDate },
       checkOutDate: { gt: checkInDate },
     },
@@ -239,14 +292,13 @@ async function checkRoomAvailability({ roomId, checkInDate, checkOutDate }) {
     orderBy: { checkInDate: 'asc' },
   });
 
-  const conflicts = overlapping.filter((b) => ACTIVE_ROOM_BLOCKING_STATUSES.includes(b.status));
-  const pendingRequestsCount = overlapping.filter((b) => b.status === 'PENDING').length;
-
   let unavailableReason = null;
   if (roomInactive) {
     unavailableReason = `Room is currently marked as ${room.status.replaceAll('_', ' ')}.`;
+  } else if (conflicts.some((c) => c.status !== 'PENDING')) {
+    unavailableReason = 'This room is already booked for some of these nights.';
   } else if (conflicts.length > 0) {
-    unavailableReason = 'Room already has a confirmed or checked-in reservation overlapping these dates.';
+    unavailableReason = `Another guest is paying for these nights right now. Please try other dates, or check again in ${PAYMENT_HOLD_MINUTES} minutes.`;
   }
 
   return {
@@ -261,66 +313,121 @@ async function checkRoomAvailability({ roomId, checkInDate, checkOutDate }) {
     conflictingDates: conflicts.map((c) => ({
       checkInDate: c.checkInDate.toISOString().slice(0, 10),
       checkOutDate: c.checkOutDate.toISOString().slice(0, 10),
-      status: c.status,
+      status: c.status === 'PENDING' ? 'ON_HOLD' : 'BOOKED',
     })),
-    pendingRequestsCount,
   };
 }
 
+/**
+ * Instant booking: checks the dates and holds them in one locked step, so two guests
+ * can never get the same room. The booking is confirmed as soon as it is paid.
+ */
 async function createRoomBooking(customerId, input) {
-  const room = await prisma.room.findFirst({
+  const pricingRoom = await prisma.room.findFirst({
     where: { id: input.roomId, isActive: true, status: { notIn: SQL_NON_BOOKABLE_ROOM_STATUSES } },
-    select: { id: true, capacity: true, pricePerNight: true, status: true },
+    select: { pricePerNight: true },
   });
-  if (!room || NON_BOOKABLE_ROOM_STATUSES.includes(room.status)) {
+  if (!pricingRoom) {
     throw new AppError('The selected room is unavailable.', 404);
   }
-  if (input.guestCount > room.capacity) {
-    throw new AppError(`guestCount exceeds the room capacity (${room.capacity} guests max).`, 400);
-  }
-
-  const conflict = await findBlockingBooking(prisma, {
-    roomId: room.id,
-    checkInDate: input.checkInDate,
-    checkOutDate: input.checkOutDate,
-  });
-  if (conflict) {
-    throw new AppError('The room is not available for the selected dates.', 409);
-  }
-
+  // Promo validation reads other tables, so it runs before the lock is taken.
   const pricing = await resolveBookingPricing(
-    room.pricePerNight,
+    pricingRoom.pricePerNight,
     input.checkInDate,
     input.checkOutDate,
     input.promoCode
   );
 
-  const booking = await prisma.roomBooking.create({
-    data: {
-      bookingReference: bookingReference(),
-      customerId,
+  const { booking, reused } = await prisma.$transaction(async (tx) => {
+    // Lock the room row so two guests booking the same room run one at a time.
+    await tx.$queryRaw`SELECT "id" FROM "Rooms" WHERE "id" = ${input.roomId} FOR UPDATE`;
+    const room = await tx.room.findUnique({
+      where: { id: input.roomId },
+      select: { id: true, capacity: true, pricePerNight: true, status: true, isActive: true },
+    });
+    if (!room || !room.isActive || NON_BOOKABLE_ROOM_STATUSES.includes(room.status)) {
+      throw new AppError('The selected room is unavailable.', 404);
+    }
+    if (input.guestCount > room.capacity) {
+      throw new AppError(`guestCount exceeds the room capacity (${room.capacity} guests max).`, 400);
+    }
+    if (!new Prisma.Decimal(room.pricePerNight).equals(new Prisma.Decimal(pricingRoom.pricePerNight))) {
+      throw new AppError('The room rate changed just now. Please review the price and book again.', 409);
+    }
+
+    const conflict = await findBlockingBooking(tx, {
       roomId: room.id,
-      offerId: pricing.offerId,
       checkInDate: input.checkInDate,
       checkOutDate: input.checkOutDate,
-      guestCount: input.guestCount,
-      pricePerNight: room.pricePerNight,
-      discountAmount: pricing.discountAmount,
-      totalPrice: pricing.totalPrice,
-      specialRequests: input.specialRequests,
-    },
-    include: BOOKING_INCLUDE,
-  });
+    });
+    if (conflict) {
+      const sameRequest =
+        conflict.customerId === customerId &&
+        conflict.status === 'PENDING' &&
+        conflict.checkInDate.getTime() === input.checkInDate.getTime() &&
+        conflict.checkOutDate.getTime() === input.checkOutDate.getTime() &&
+        !conflict.payments.some((p) => p.paymentStatus === 'COMPLETED');
+      if (sameRequest) {
+        // The guest pressed Book again for the same stay: give back their existing hold.
+        const existing = await tx.roomBooking.findUnique({ where: { id: conflict.id }, include: BOOKING_INCLUDE });
+        return { booking: existing, reused: true };
+      }
+      throw new AppError(
+        conflict.status === 'PENDING'
+          ? `Another guest is paying for these nights right now. Please pick other dates, or try again in ${PAYMENT_HOLD_MINUTES} minutes.`
+          : 'Sorry, this room is already booked for some of these nights.',
+        409
+      );
+    }
 
-  await notifyUser({
-    userId: booking.customer.user.id,
-    title: 'Room booking request received',
-    message: `Your room booking request ${booking.bookingReference} is pending staff review.`,
-    type: 'BOOKING_REQUEST',
-    referenceId: booking.id,
-    referenceType: 'RoomBooking',
-    sendEmailNotification: true,
-  });
+    const unpaidHolds = await tx.roomBooking.count({
+      where: {
+        customerId,
+        ...blockingWhere([]),
+        payments: { none: { paymentStatus: 'COMPLETED' } },
+      },
+    });
+    if (unpaidHolds >= MAX_UNPAID_HOLDS_PER_CUSTOMER) {
+      throw new AppError(
+        `You already have ${unpaidHolds} unpaid bookings waiting for payment. Please pay for or cancel one first.`,
+        409
+      );
+    }
+
+    const created = await tx.roomBooking.create({
+      data: {
+        bookingReference: bookingReference(),
+        customerId,
+        roomId: room.id,
+        offerId: pricing.offerId,
+        checkInDate: input.checkInDate,
+        checkOutDate: input.checkOutDate,
+        guestCount: input.guestCount,
+        pricePerNight: room.pricePerNight,
+        discountAmount: pricing.discountAmount,
+        totalPrice: pricing.totalPrice,
+        specialRequests: input.specialRequests,
+      },
+      include: BOOKING_INCLUDE,
+    });
+    return { booking: created, reused: false };
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
+
+  if (!reused) {
+    try {
+      await notifyUser({
+        userId: booking.customer.user.id,
+        title: 'Room reserved: complete your payment',
+        message: `Room #${booking.room.roomNumber} is held for you (${booking.bookingReference}). Pay online within ${PAYMENT_HOLD_MINUTES} minutes to confirm it.`,
+        type: 'BOOKING_REQUEST',
+        referenceId: booking.id,
+        referenceType: 'RoomBooking',
+        sendEmailNotification: false,
+      });
+    } catch (err) {
+      console.error('[RoomBooking Notification Error]', err.message);
+    }
+  }
   return enrichBooking(booking);
 }
 
@@ -392,7 +499,7 @@ async function confirmRoomBooking(id, staffUserId) {
       excludeId: current.id,
     });
     if (conflict) {
-      throw new AppError('The room has another confirmed booking during these dates.', 409);
+      throw new AppError('Another booking already holds these dates (confirmed, or being paid for by a guest).', 409);
     }
 
     const changed = await tx.roomBooking.updateMany({
@@ -762,6 +869,7 @@ async function updateRoomAssignment(id, action, staffUserId) {
 module.exports = {
   findAvailableRooms,
   checkRoomAvailability,
+  getRoomBookedDates,
   createRoomBooking,
   listCustomerBookings,
   listStaffBookings,

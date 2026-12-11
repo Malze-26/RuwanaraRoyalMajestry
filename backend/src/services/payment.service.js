@@ -4,6 +4,107 @@ const prisma = require('../config/db');
 const env = require('../config/env');
 const { AppError } = require('../utils/apiResponse');
 const { notifyUser } = require('./notification.service');
+const { ACTIVE_ROOM_BLOCKING_STATUSES, ACTIVE_HALL_BLOCKING_STATUSES } = require('../constants');
+const { hasTimeWindowOverlap } = require('../utils/dateOverlap');
+const {
+  MIN_DEPOSIT_PERCENT,
+  blockingWhere,
+  confirmedOrPaidWhere,
+  minimumDeposit,
+} = require('../utils/bookingHold');
+
+/** Lock the room or hall row, then the booking row: the same order every booking path uses. */
+async function lockReservationRows(tx, { roomBookingId, hallReservationId }) {
+  if (roomBookingId) {
+    const row = await tx.roomBooking.findUnique({ where: { id: roomBookingId }, select: { roomId: true } });
+    if (row) await tx.$queryRaw`SELECT "id" FROM "Rooms" WHERE "id" = ${row.roomId} FOR UPDATE`;
+    await tx.$queryRaw`SELECT "id" FROM "RoomBookings" WHERE "id" = ${roomBookingId} FOR UPDATE`;
+  } else if (hallReservationId) {
+    const row = await tx.hallReservation.findUnique({ where: { id: hallReservationId }, select: { hallId: true } });
+    if (row) await tx.$queryRaw`SELECT "id" FROM "Halls" WHERE "id" = ${row.hallId} FOR UPDATE`;
+    await tx.$queryRaw`SELECT "id" FROM "HallReservations" WHERE "id" = ${hallReservationId} FOR UPDATE`;
+  }
+}
+
+/** Another booking that holds the same room nights or hall time, or null. */
+async function findCompetingBooking(tx, kind, reservation, statusFilter) {
+  if (kind === 'ROOM') {
+    return tx.roomBooking.findFirst({
+      where: {
+        roomId: reservation.roomId,
+        id: { not: reservation.id },
+        checkInDate: { lt: reservation.checkOutDate },
+        checkOutDate: { gt: reservation.checkInDate },
+        ...statusFilter(ACTIVE_ROOM_BLOCKING_STATUSES),
+      },
+      select: { id: true, status: true },
+    });
+  }
+  const rows = await tx.hallReservation.findMany({
+    where: {
+      hallId: reservation.hallId,
+      eventDate: reservation.eventDate,
+      id: { not: reservation.id },
+      ...statusFilter(ACTIVE_HALL_BLOCKING_STATUSES),
+    },
+    select: { id: true, status: true, startTime: true, endTime: true },
+  });
+  return (
+    rows.find((r) => hasTimeWindowOverlap(reservation.startTime, reservation.endTime, r.startTime, r.endTime)) ||
+    null
+  );
+}
+
+/** After a completed payment, confirm a PENDING booking unless another guest confirmed first. */
+async function confirmIfPending(tx, kind, parentId) {
+  const parent =
+    kind === 'ROOM'
+      ? await tx.roomBooking.findUnique({ where: { id: parentId } })
+      : await tx.hallReservation.findUnique({ where: { id: parentId } });
+  if (!parent || parent.status !== 'PENDING') return false;
+  if (await findCompetingBooking(tx, kind, parent, confirmedOrPaidWhere)) return false;
+
+  const data = { status: 'CONFIRMED', statusUpdatedAt: new Date(), statusUpdatedById: null };
+  const changed =
+    kind === 'ROOM'
+      ? await tx.roomBooking.updateMany({ where: { id: parentId, status: 'PENDING' }, data })
+      : await tx.hallReservation.updateMany({
+          where: { id: parentId, status: 'PENDING' },
+          data: { ...data, rejectionReason: null },
+        });
+  return changed.count === 1;
+}
+
+async function notifyPaymentResult({ customerId, kind, ref, amount, orderRef, bookingConfirmed, referenceId }) {
+  try {
+    const customer = await prisma.customer.findUnique({ where: { id: customerId }, select: { userId: true } });
+    if (!customer?.userId) return;
+    const lkr = new Prisma.Decimal(amount).toFixed(2);
+    if (bookingConfirmed) {
+      await notifyUser({
+        userId: customer.userId,
+        title: kind === 'ROOM' ? 'Room booking confirmed' : 'Hall Reservation Confirmed',
+        message: `We received your payment of LKR ${lkr} (${orderRef}). Your ${kind === 'ROOM' ? 'booking' : 'hall reservation'} ${ref} is now CONFIRMED.`,
+        type: kind === 'ROOM' ? 'BOOKING_CONFIRMED' : 'HALL_RESERVATION',
+        referenceId,
+        referenceType: kind === 'ROOM' ? 'RoomBooking' : 'HallReservation',
+        sendEmailNotification: true,
+      });
+      return;
+    }
+    await notifyUser({
+      userId: customer.userId,
+      title: 'Online payment confirmed',
+      message: `Your online payment of LKR ${lkr} for ${ref} (${orderRef}) was completed.`,
+      type: 'PAYMENT',
+      referenceId,
+      referenceType: kind === 'ROOM' ? 'RoomBooking' : 'HallReservation',
+      sendEmailNotification: true,
+    });
+  } catch (err) {
+    console.error('[Payment Notification Error]', err.message);
+  }
+}
 
 function getPayHereConfig() {
   const merchantId = (process.env.PAYHERE_MERCHANT_ID || '').trim();
@@ -373,11 +474,7 @@ async function initiateCustomerOnlinePayment(customerId, input) {
   const gateway = getPayHereConfig();
 
   const created = await prisma.$transaction(async (tx) => {
-    if (input.roomBookingId) {
-      await tx.$queryRaw`SELECT "id" FROM "RoomBookings" WHERE "id" = ${input.roomBookingId} FOR UPDATE`;
-    } else {
-      await tx.$queryRaw`SELECT "id" FROM "HallReservations" WHERE "id" = ${input.hallReservationId} FOR UPDATE`;
-    }
+    await lockReservationRows(tx, input);
 
     const reservation = input.roomBookingId
       ? await tx.roomBooking.findFirst({
@@ -401,12 +498,13 @@ async function initiateCustomerOnlinePayment(customerId, input) {
       throw new AppError('The selected booking or reservation was not found.', 404);
     }
 
+    // PENDING = just booked and waiting for payment. Paying confirms it straight away.
     const allowedStatuses = input.roomBookingId
-      ? ['CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT']
-      : ['CONFIRMED', 'COMPLETED'];
+      ? ['PENDING', 'CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT']
+      : ['PENDING', 'CONFIRMED', 'COMPLETED'];
     if (!allowedStatuses.includes(reservation.status)) {
       throw new AppError(
-        'Online payments are only available after hotel staff confirm your reservation.',
+        `This booking is ${reservation.status.toLowerCase()} and can no longer be paid online.`,
         409
       );
     }
@@ -424,6 +522,29 @@ async function initiateCustomerOnlinePayment(customerId, input) {
     }
     if (input.paymentType === 'FULL' && !amount.equals(balance)) {
       throw new AppError('A FULL payment must equal the outstanding balance.', 400);
+    }
+
+    if (reservation.status === 'PENDING') {
+      const kind = input.roomBookingId ? 'ROOM' : 'HALL';
+      const competing = await findCompetingBooking(tx, kind, reservation, blockingWhere);
+      if (competing) {
+        const what = kind === 'ROOM' ? 'these nights' : 'this date and time';
+        throw new AppError(
+          competing.status === 'PENDING'
+            ? `Another guest is paying for ${what} right now, so this booking can't be paid. Please book other dates.`
+            : `Sorry, ${what} were booked by another guest after your hold ended. Please book other dates.`,
+          409
+        );
+      }
+      if (paid.lessThanOrEqualTo(0)) {
+        const minimum = new Prisma.Decimal(minimumDeposit(total));
+        if (amount.lessThan(minimum)) {
+          throw new AppError(
+            `To confirm this booking, pay at least ${MIN_DEPOSIT_PERCENT}% now (LKR ${minimum.toFixed(2)}).`,
+            400
+          );
+        }
+      }
     }
 
     const orderId = generateOrderReference();
@@ -524,11 +645,14 @@ async function completeSandboxOnlinePayment(customerId, paymentId, input) {
       throw new AppError(`Payment has already been finalized (${payment.paymentStatus}).`, 409);
     }
 
-    if (payment.roomBookingId) {
-      await tx.$queryRaw`SELECT "id" FROM "RoomBookings" WHERE "id" = ${payment.roomBookingId} FOR UPDATE`;
-    } else if (payment.hallReservationId) {
-      await tx.$queryRaw`SELECT "id" FROM "HallReservations" WHERE "id" = ${payment.hallReservationId} FOR UPDATE`;
+    await lockReservationRows(tx, payment);
+    const fresh = await tx.payment.findUnique({ where: { id: payment.id }, select: { paymentStatus: true } });
+    if (fresh.paymentStatus !== 'PENDING') {
+      throw new AppError(`Payment has already been finalized (${fresh.paymentStatus}).`, 409);
     }
+    const kind = payment.roomBookingId ? 'ROOM' : 'HALL';
+    const parentId = payment.roomBookingId || payment.hallReservationId;
+    const ref = payment.roomBooking?.bookingReference || payment.hallReservation?.reservationReference || '';
 
     const cardTag = input.cardLast4
       ? `${input.cardBrand || 'Card'} •••• ${input.cardLast4}`
@@ -568,6 +692,22 @@ async function completeSandboxOnlinePayment(customerId, paymentId, input) {
       );
     }
 
+    const parent =
+      kind === 'ROOM'
+        ? await tx.roomBooking.findUnique({ where: { id: parentId } })
+        : await tx.hallReservation.findUnique({ where: { id: parentId } });
+    if (['CANCELLED', 'REJECTED'].includes(parent.status)) {
+      throw new AppError(`This booking was ${parent.status.toLowerCase()}, so the payment was not taken.`, 409);
+    }
+    if (parent.status === 'PENDING' && (await findCompetingBooking(tx, kind, parent, confirmedOrPaidWhere))) {
+      // Another guest confirmed the same dates first: do not take this payment.
+      const declined = await tx.payment.update({
+        where: { id: payment.id },
+        data: { paymentStatus: 'FAILED', notes: 'Not charged: another guest confirmed the same dates first.' },
+      });
+      return { payment: declined, ref, kind, lostRace: true };
+    }
+
     const completed = await tx.payment.update({
       where: { id: payment.id },
       data: {
@@ -580,28 +720,30 @@ async function completeSandboxOnlinePayment(customerId, paymentId, input) {
         hallReservation: { select: { id: true, reservationReference: true, totalPrice: true } },
       },
     });
-    return { payment: completed, ref: payment.roomBooking?.bookingReference || payment.hallReservation?.reservationReference || '' };
+    const bookingConfirmed = await confirmIfPending(tx, kind, parentId);
+    return { payment: completed, ref, kind, parentId, bookingConfirmed };
   }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
 
-  if (result.payment.paymentStatus === 'COMPLETED') {
-    const customer = await prisma.customer.findUnique({
-      where: { id: customerId },
-      select: { userId: true },
-    });
-    if (customer?.userId) {
-      await notifyUser({
-        userId: customer.userId,
-        title: 'Online payment confirmed',
-        message: `Your online payment of LKR ${new Prisma.Decimal(result.payment.amount).toFixed(2)} for ${result.ref} (${result.payment.referenceNo}) was completed.`,
-        type: 'PAYMENT',
-        referenceId: result.payment.id,
-        referenceType: 'Payment',
-        sendEmailNotification: true,
-      });
-    }
+  if (result.lostRace) {
+    throw new AppError(
+      'Sorry, another guest confirmed the same dates a moment before you. Your card was not charged.',
+      409
+    );
   }
 
-  return result.payment;
+  if (result.payment.paymentStatus === 'COMPLETED') {
+    await notifyPaymentResult({
+      customerId,
+      kind: result.kind,
+      ref: result.ref,
+      amount: result.payment.amount,
+      orderRef: result.payment.referenceNo,
+      bookingConfirmed: result.bookingConfirmed,
+      referenceId: result.parentId,
+    });
+  }
+
+  return { ...result.payment, bookingConfirmed: Boolean(result.bookingConfirmed) };
 }
 
 async function handlePayHereNotify(body = {}) {
@@ -662,22 +804,23 @@ async function handlePayHereNotify(body = {}) {
   });
 
   if (nextStatus === 'COMPLETED' && existing.paymentStatus !== 'COMPLETED') {
-    const customer = await prisma.customer.findUnique({
-      where: { id: existing.customerId },
-      select: { userId: true },
+    const kind = existing.roomBookingId ? 'ROOM' : 'HALL';
+    const parentId = existing.roomBookingId || existing.hallReservationId;
+    // The money is already taken here, so a booking that lost its dates stays PENDING for staff to refund.
+    const bookingConfirmed = await prisma.$transaction(async (tx) => {
+      await lockReservationRows(tx, existing);
+      return confirmIfPending(tx, kind, parentId);
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
+
+    await notifyPaymentResult({
+      customerId: existing.customerId,
+      kind,
+      ref: existing.roomBooking?.bookingReference || existing.hallReservation?.reservationReference || order_id,
+      amount: updated.amount,
+      orderRef: String(order_id),
+      bookingConfirmed,
+      referenceId: parentId,
     });
-    const ref = existing.roomBooking?.bookingReference || existing.hallReservation?.reservationReference || order_id;
-    if (customer?.userId) {
-      await notifyUser({
-        userId: customer.userId,
-        title: 'Online payment confirmed',
-        message: `Your PayHere payment of LKR ${new Prisma.Decimal(updated.amount).toFixed(2)} for ${ref} was verified.`,
-        type: 'PAYMENT',
-        referenceId: updated.id,
-        referenceType: 'Payment',
-        sendEmailNotification: true,
-      });
-    }
   }
 
   return updated;

@@ -1,7 +1,9 @@
-const { sendSuccess } = require('../utils/apiResponse');
+const { AppError, sendSuccess } = require('../utils/apiResponse');
+const { todayInColombo } = require('../validators/hallVisit.validator');
 const hallService = require('../services/hall.service');
 const {
   parsePositiveInt,
+  parseUtcDateOnly,
   validateHallListQuery,
   validateAvailabilityQuery,
   validateCreateHall,
@@ -40,6 +42,21 @@ async function getHallAvailability(req, res, next) {
     const query = validateAvailabilityQuery(req.query);
     const data = await hallService.checkHallAvailability(hallId, query);
     return sendSuccess(res, { message: 'Hall availability checked.', data });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function getHallSlots(req, res, next) {
+  try {
+    const hallId = parsePositiveInt(req.params.id, 'hallId');
+    const from = req.query.from ? parseUtcDateOnly(String(req.query.from), 'from') : todayInColombo();
+    const days = req.query.days !== undefined ? parsePositiveInt(req.query.days, 'days') : 35;
+    if (days > 62) {
+      throw new AppError('days must be 62 or fewer.', 400);
+    }
+    const data = await hallService.getHallSlotCalendar(hallId, { from, days });
+    return sendSuccess(res, { message: 'Hall slot calendar retrieved.', data });
   } catch (error) {
     return next(error);
   }
@@ -158,6 +175,7 @@ module.exports = {
   getAllHalls,
   getHallDetails,
   getHallAvailability,
+  getHallSlots,
   createHall,
   updateHall,
   deleteHall,

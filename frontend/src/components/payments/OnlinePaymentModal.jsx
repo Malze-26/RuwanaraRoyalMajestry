@@ -10,7 +10,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { formatLkr } from '../../api/bookingApi';
+import { MIN_DEPOSIT_PERCENT, formatLkr, minimumDeposit } from '../../api/bookingApi';
 import paymentApi from '../../api/paymentApi';
 
 function detectCardBrand(digits) {
@@ -74,6 +74,7 @@ function submitPayHereForm(checkoutUrl, payload) {
  *     total: number | string,
  *     paid: number | string,
  *     balance: number | string,
+ *     status?: string,   // 'PENDING' = just booked: the first payment must be at least the deposit
  *   }
  *   onClose: () => void
  *   onCompleted: () => void
@@ -83,8 +84,11 @@ export default function OnlinePaymentModal({ reservation, onClose, onCompleted }
   const paidNum = Number(reservation?.paid || 0);
   const balanceNum = Math.max(0, Number(reservation?.balance || 0));
 
+  // A new booking is confirmed by its first payment, which must cover the deposit.
+  const minAmount = reservation?.status === 'PENDING' && paidNum === 0 ? minimumDeposit(totalNum) : 0;
+
   const presets = useMemo(() => {
-    const deposit30 = Math.min(balanceNum, Math.max(1, Math.round(totalNum * 0.3 * 100) / 100));
+    const deposit30 = Math.min(balanceNum, Math.max(1, minimumDeposit(totalNum)));
     const half = Math.min(balanceNum, Math.max(1, Math.round(balanceNum * 0.5 * 100) / 100));
     return {
       deposit30: deposit30.toFixed(2),
@@ -126,6 +130,10 @@ export default function OnlinePaymentModal({ reservation, onClose, onCompleted }
     const numAmount = Number(amount);
     if (!Number.isFinite(numAmount) || numAmount <= 0) {
       setError('Please enter a valid payment amount.');
+      return;
+    }
+    if (minAmount && numAmount < minAmount - 0.001) {
+      setError(`Please pay at least ${formatLkr(minAmount)} (${MIN_DEPOSIT_PERCENT}%) now to confirm your booking.`);
       return;
     }
     if (numAmount > balanceNum + 0.001) {
@@ -208,13 +216,8 @@ export default function OnlinePaymentModal({ reservation, onClose, onCompleted }
         cardBrand,
       });
       setCompletedPayment(finalized);
-      if (outcome === 'SUCCESS') {
-        setStep('RECEIPT');
-        onCompleted?.();
-      } else {
-        setStep('DECLINED');
-        onCompleted?.();
-      }
+      setStep(outcome === 'SUCCESS' ? 'RECEIPT' : 'DECLINED');
+      onCompleted?.(finalized);
     } catch (err) {
       setError(err.response?.data?.message || 'Could not finalize payment.');
     } finally {
@@ -321,7 +324,7 @@ export default function OnlinePaymentModal({ reservation, onClose, onCompleted }
                         : 'border-[#E8E2D6] hover:border-[#C5A46D]'
                     }`}
                   >
-                    <p className="font-bold text-[#123D35]">30% Deposit</p>
+                    <p className="font-bold text-[#123D35]">{MIN_DEPOSIT_PERCENT}% Deposit</p>
                     <p className="mt-0.5 text-[11px] text-[#26332F]/70">
                       {formatLkr(presets.deposit30)}
                     </p>
@@ -380,6 +383,12 @@ export default function OnlinePaymentModal({ reservation, onClose, onCompleted }
                   className="mt-1 w-full rounded-xl border border-[#E8E2D6] bg-[#F7F4ED]/50 px-3.5 py-2.5 text-base font-bold text-[#123D35] focus:border-[#123D35] focus:bg-white focus:outline-none"
                 />
               </label>
+              {minAmount > 0 && (
+                <p className="-mt-2 text-[11px] text-[#26332F]/70">
+                  Pay at least <strong>{formatLkr(minAmount)}</strong> ({MIN_DEPOSIT_PERCENT}%) now and your
+                  booking is confirmed straight away. You can pay the rest later online or at the hotel.
+                </p>
+              )}
 
               <div>
                 <p className="mb-2 text-xs font-semibold text-[#26332F]/80">Payment Method</p>
@@ -602,6 +611,12 @@ export default function OnlinePaymentModal({ reservation, onClose, onCompleted }
                   {formatLkr(completedPayment.amount)}
                 </h3>
               </div>
+
+              {completedPayment.bookingConfirmed && (
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
+                  Your booking {reservation.reference} is now CONFIRMED.
+                </div>
+              )}
 
               <div className="space-y-2 rounded-xl border border-[#E8E2D6] bg-[#F7F4ED] p-4 text-left text-xs">
                 <div className="flex justify-between">

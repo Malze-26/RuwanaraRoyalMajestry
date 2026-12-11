@@ -19,6 +19,7 @@ function requireStaffMember(req, res, next) {
 // Public availability search & room check
 router.get('/available-rooms', controller.listAvailableRooms);
 router.get('/availability', controller.checkAvailability);
+router.get('/booked-dates', controller.bookedDates);
 
 // Protected routes
 router.use(authenticate);
