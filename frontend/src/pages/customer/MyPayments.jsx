@@ -247,9 +247,10 @@ export default function MyPayments() {
                         </div>
                       </td>
                       <td className="px-4 py-3 text-right">
-                        {['PENDING', 'CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT', 'COMPLETED'].includes(
-                          item.status
-                        ) && Number(item.balance || 0) > 0 ? (
+                        {(['CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT', 'COMPLETED'].includes(item.status) ||
+                          // A new room booking is PENDING until its first payment confirms it.
+                          (item.status === 'PENDING' && item.reservationType === 'ROOM')) &&
+                        Number(item.balance || 0) > 0 ? (
                           <button
                             type="button"
                             onClick={() => setPayTarget(item)}

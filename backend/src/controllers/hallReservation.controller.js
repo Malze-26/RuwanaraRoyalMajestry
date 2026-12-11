@@ -1,4 +1,4 @@
-const { sendSuccess } = require('../utils/apiResponse');
+const { sendSuccess, AppError } = require('../utils/apiResponse');
 const hallReservationService = require('../services/hallReservation.service');
 const { parsePositiveInt } = require('../validators/hall.validator');
 const {
@@ -26,18 +26,14 @@ async function createReservationFromVisit(req, res, next) {
   }
 }
 
-async function createReservation(req, res, next) {
-  try {
-    const payload = validateCreateHallReservation(req.body);
-    const reservation = await hallReservationService.createHallReservation(req.user, payload);
-    return sendSuccess(res, {
-      statusCode: 201,
-      message: 'Hall reservation request submitted successfully.',
-      data: { reservation },
-    });
-  } catch (error) {
-    return next(error);
-  }
+// Halls are not booked online: guests book a visit, see the hall, and reserve it at the hotel.
+function createReservation(req, res, next) {
+  return next(
+    new AppError(
+      'Halls cannot be booked online. Please book a visit to see the hall. Our events team will make your reservation at the hotel.',
+      403
+    )
+  );
 }
 
 async function getMyReservations(req, res, next) {

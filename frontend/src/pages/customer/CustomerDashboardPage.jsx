@@ -396,7 +396,7 @@ export default function CustomerDashboardPage() {
         {!hallReservations.length ? (
           <div className="rounded-lg border border-dashed border-stone-300 bg-stone-50 p-5 text-sm text-stone-600">
             {hallVisits.length > 0
-              ? 'No hall reservations yet. Pick a free date on any hall page and book it online.'
+              ? 'No hall reservations yet. Our team reserves the hall with you at the hotel during your visit.'
               : 'No wedding or conference hall reservations yet.'}{' '}
             <Link to="/halls" className="font-semibold text-royal-700 hover:underline">
               Explore halls
