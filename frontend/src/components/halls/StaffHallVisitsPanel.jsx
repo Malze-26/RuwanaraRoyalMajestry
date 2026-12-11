@@ -75,8 +75,8 @@ export default function StaffHallVisitsPanel() {
           <Eye className="h-6 w-6 text-royal-700" /> Hall Visits
         </h1>
         <p className="text-sm text-stone-600">
-          Customers book a one-hour slot to come and see a hall. Confirm, move, or close each visit, and after
-          the visit create the customer's reservation here.
+          Customers book a free one-hour slot to come and see a hall, and it is confirmed straight away. Move
+          or close each visit, and after the visit create the customer's reservation here.
         </p>
       </div>
 

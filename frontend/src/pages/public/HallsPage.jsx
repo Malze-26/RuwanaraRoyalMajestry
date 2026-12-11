@@ -86,7 +86,7 @@ export default function HallsPage() {
       <PageBanner
         eyebrow="Weddings, Banquets & Corporate Conferences"
         title="Event Halls & Banquet Venues"
-        subtitle="Browse our air-conditioned reception halls, explore all-inclusive wedding and conference packages, see which dates are free, and book online. Pay the deposit and your event is confirmed instantly."
+        subtitle="Browse our air-conditioned reception halls, explore all-inclusive wedding and conference packages, and book a free time to visit and see the hall. Your visit is confirmed straight away, and our events team reserves the hall with you at the hotel."
         image="/images/hotel/ballroom-gold-chandeliers.jpg"
       />
 
@@ -212,7 +212,7 @@ export default function HallsPage() {
                     </div>
 
                     <Link
-                      to={`/halls/${hall.id}#book`}
+                      to={`/halls/${hall.id}`}
                       state={
                         preferredEventDate || minCapacity || typeFilter !== 'ALL'
                           ? {
@@ -224,7 +224,7 @@ export default function HallsPage() {
                       }
                       className="mt-4 block w-full rounded-md bg-royal-700 px-4 py-2 text-center text-sm font-semibold text-white transition hover:bg-royal-800"
                     >
-                      Check Dates &amp; Book
+                      View Packages &amp; Details
                     </Link>
                     <Link
                       to={`/halls/${hall.id}#visit`}

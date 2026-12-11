@@ -46,7 +46,7 @@ export default function MyHallVisits() {
             <Eye className="h-4 w-4 text-royal-700" /> My Hall Visits
           </h2>
           <p className="mt-0.5 text-xs text-stone-600">
-            Want to see a hall before you book? Book a free visit. You can book the hall online any time.
+            Come and see a hall first. Visits are confirmed straight away, and our team reserves the hall with you at the hotel.
           </p>
         </div>
       </div>

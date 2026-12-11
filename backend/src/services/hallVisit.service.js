@@ -122,11 +122,14 @@ async function createVisit(user, payload) {
     const blocker = await findSlotBlocker(tx, { hallId: hall.id, ...payload });
     if (blocker) throw new AppError(`${blocker} Please pick another time.`, 409);
 
+    // The slot was free, so the visit is confirmed straight away (no staff approval).
     return tx.hallVisit.create({
       data: {
         visitReference: generateVisitReference(payload.visitDate),
         customerId: user.customer.id,
         hallId: hall.id,
+        status: 'CONFIRMED',
+        statusUpdatedAt: new Date(),
         visitDate: payload.visitDate,
         startTime: payload.startTime,
         endTime: payload.endTime,
@@ -139,8 +142,8 @@ async function createVisit(user, payload) {
 
   safeNotify({
     userId: user.id,
-    title: 'Hall Visit Requested',
-    message: `Your visit (${visit.visitReference}) to see ${describe(visit)} has been requested. Our events team will confirm it shortly.`,
+    title: 'Hall Visit Confirmed',
+    message: `Your visit (${visit.visitReference}) to see ${describe(visit)} is confirmed. Please come to the front desk at that time. If you can't make it, cancel it in My Hall Visits.`,
     referenceId: visit.id,
   });
   return visit;

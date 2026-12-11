@@ -37,8 +37,8 @@ function Featured({ offer }) {
 
 const STEPS = [
   { icon: BadgePercent, title: 'Pick your offer', text: 'Choose the seasonal deal that fits your stay, wedding or celebration.' },
-  { icon: Gift, title: 'Copy the promo code', text: 'Use the code when you submit your room booking or hall reservation request.' },
-  { icon: CalendarCheck, title: 'We confirm it', text: 'Our team reviews your request and confirms it with the discount applied.' },
+  { icon: Gift, title: 'Copy the promo code', text: 'Enter it when you book a room online, or give it to our events team when you reserve a hall.' },
+  { icon: CalendarCheck, title: 'Enjoy the saving', text: 'The discount comes off your price. Room bookings are confirmed as soon as you pay.' },
 ];
 
 export default function OffersPage() {
