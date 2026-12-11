@@ -4,6 +4,7 @@ const { requireCustomerByUserId } = require('../services/customer.service');
 const {
   parsePositiveInt,
   validateCreateFeedback,
+  validatePublicFeedbackQuery,
   validateFeedbackListQuery,
   validateModerateFeedback,
 } = require('../validators/feedback.validator');
@@ -38,7 +39,8 @@ async function listMyFeedback(req, res, next) {
 
 async function listPublicFeedback(req, res, next) {
   try {
-    const feedbacks = await feedbackService.listPublicFeedback();
+    const filters = validatePublicFeedbackQuery(req.query);
+    const feedbacks = await feedbackService.listPublicFeedback(filters);
     return sendSuccess(res, {
       message: 'Published feedback retrieved.',
       data: { feedbacks },
@@ -75,10 +77,24 @@ async function moderateFeedback(req, res, next) {
   }
 }
 
+async function deleteFeedback(req, res, next) {
+  try {
+    const id = parsePositiveInt(req.params.id, 'Feedback id');
+    const result = await feedbackService.deleteFeedback(id);
+    return sendSuccess(res, {
+      message: 'Feedback removed.',
+      data: result,
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 module.exports = {
   createFeedback,
   listMyFeedback,
   listPublicFeedback,
   listAllFeedback,
   moderateFeedback,
+  deleteFeedback,
 };

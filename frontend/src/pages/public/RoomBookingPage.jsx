@@ -22,6 +22,7 @@ import bookingApi, {
   todayIsoUtc,
 } from '../../api/bookingApi';
 import PromoCodeInput from '../../components/public/PromoCodeInput';
+import GuestReviewsSection from '../../components/public/GuestReviewsSection';
 import { useAuth } from '../../hooks/useAuth';
 
 const FALLBACK_ROOM_IMAGE = '/images/hotel/guest-room.jpg';
@@ -998,6 +999,13 @@ export default function RoomBookingPage() {
                 </div>
               </div>
             </div>
+          </div>
+        )}
+
+        {/* Guest Reviews for the Selected Room */}
+        {room?.id && (
+          <div className="mt-8">
+            <GuestReviewsSection roomId={room.id} subjectLabel={room.title} />
           </div>
         )}
       </div>

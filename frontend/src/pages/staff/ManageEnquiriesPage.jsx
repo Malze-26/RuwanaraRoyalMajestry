@@ -110,6 +110,21 @@ export default function ManageEnquiriesPage() {
     }
   }
 
+  async function handleDeleteFeedback(fb) {
+    if (!window.confirm('Permanently remove this guest review? This cannot be undone.')) {
+      return;
+    }
+    setError('');
+    setNotice('');
+    try {
+      await customerApi.deleteFeedback(fb.id);
+      setNotice('Review removed.');
+      await loadData();
+    } catch (err) {
+      setError(extractApiError(err, 'Failed to remove feedback.'));
+    }
+  }
+
   async function handleSaveComplaint(e) {
     e.preventDefault();
     if (!activeComplaint) return;
@@ -301,10 +316,10 @@ export default function ManageEnquiriesPage() {
                           className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
                             fb.isPublished
                               ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-                              : 'border border-stone-300 bg-white text-stone-700 hover:bg-stone-50'
+                              : 'border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
                           }`}
                         >
-                          {fb.isPublished ? 'Published ✓' : 'Publish'}
+                          {fb.isPublished ? 'Published · Hide' : 'Hidden · Restore'}
                         </button>
                         <button
                           type="button"
@@ -316,6 +331,13 @@ export default function ManageEnquiriesPage() {
                           }`}
                         >
                           {fb.isFeatured ? 'Featured on Home ★' : 'Feature on Home'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteFeedback(fb)}
+                          className="rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50"
+                        >
+                          Remove
                         </button>
                       </div>
                     </div>
