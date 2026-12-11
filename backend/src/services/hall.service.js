@@ -2,7 +2,11 @@ const { Prisma } = require('@prisma/client');
 const prisma = require('../config/db');
 const { AppError } = require('../utils/apiResponse');
 const { hasTimeWindowOverlap } = require('../utils/dateOverlap');
-const { ACTIVE_HALL_BLOCKING_STATUSES } = require('../constants');
+const { ACTIVE_HALL_BLOCKING_STATUSES, HALL_EVENT_SLOTS } = require('../constants');
+const { blockingWhere } = require('../utils/bookingHold');
+const { toTimeDate, todayInColombo } = require('../validators/hallVisit.validator');
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 function calculateHallEstimateDecimal({
   basePrice,
@@ -130,7 +134,7 @@ async function checkHallAvailability(hallId, { eventDate, startTime, endTime, pa
     where: {
       hallId,
       eventDate,
-      status: { in: ACTIVE_HALL_BLOCKING_STATUSES },
+      ...blockingWhere(ACTIVE_HALL_BLOCKING_STATUSES),
     },
     select: {
       id: true,
@@ -166,6 +170,54 @@ async function checkHallAvailability(hallId, { eventDate, startTime, endTime, pa
     available: conflictingSlots.length === 0,
     conflictingSlots,
     pricing,
+  };
+}
+
+/**
+ * Public slot calendar: for each day, whether the Day and Night sessions are free,
+ * booked, or held while another guest pays. Never says who booked.
+ */
+async function getHallSlotCalendar(hallId, { from, days }) {
+  const hall = await prisma.hall.findUnique({ where: { id: hallId }, select: { id: true, name: true, isActive: true } });
+  if (!hall || !hall.isActive) {
+    throw new AppError('Hall not found or currently unavailable.', 404);
+  }
+
+  const to = new Date(from.getTime() + days * DAY_MS);
+  const rows = await prisma.hallReservation.findMany({
+    where: {
+      hallId,
+      eventDate: { gte: from, lt: to },
+      ...blockingWhere(ACTIVE_HALL_BLOCKING_STATUSES),
+    },
+    select: { eventDate: true, startTime: true, endTime: true, status: true },
+  });
+
+  const firstBookable = todayInColombo().getTime() + DAY_MS;
+  const dates = [];
+  for (let i = 0; i < days; i += 1) {
+    const day = new Date(from.getTime() + i * DAY_MS);
+    const onDay = rows.filter((r) => r.eventDate.getTime() === day.getTime());
+    const slots = HALL_EVENT_SLOTS.map((slot) => {
+      const clashes = onDay.filter((r) =>
+        hasTimeWindowOverlap(toTimeDate(slot.startTime), toTimeDate(slot.endTime), r.startTime, r.endTime)
+      );
+      let status = 'AVAILABLE';
+      if (day.getTime() < firstBookable) status = 'PAST';
+      else if (clashes.some((r) => r.status !== 'PENDING')) status = 'BOOKED';
+      else if (clashes.length > 0) status = 'ON_HOLD';
+      return { id: slot.id, status };
+    });
+    dates.push({ date: day.toISOString().slice(0, 10), slots });
+  }
+
+  return {
+    hallId: hall.id,
+    hallName: hall.name,
+    from: from.toISOString().slice(0, 10),
+    days,
+    slotDefinitions: HALL_EVENT_SLOTS,
+    dates,
   };
 }
 
@@ -301,6 +353,7 @@ module.exports = {
   listHalls,
   getHallById,
   checkHallAvailability,
+  getHallSlotCalendar,
   createHall,
   updateHall,
   removeHall,

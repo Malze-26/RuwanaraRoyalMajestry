@@ -247,7 +247,7 @@ export default function MyPayments() {
                         </div>
                       </td>
                       <td className="px-4 py-3 text-right">
-                        {['CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT', 'COMPLETED'].includes(
+                        {['PENDING', 'CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT', 'COMPLETED'].includes(
                           item.status
                         ) && Number(item.balance || 0) > 0 ? (
                           <button

@@ -21,6 +21,7 @@ router.delete('/services/:serviceId', ...hallStaffAccess, hallController.deleteS
 router.get('/', optionalAuthenticate, hallController.getAllHalls);
 router.get('/:id', optionalAuthenticate, hallController.getHallDetails);
 router.get('/:id/availability', hallController.getHallAvailability);
+router.get('/:id/slots', hallController.getHallSlots);
 
 // Staff & Admin hall and package management
 router.post('/', ...hallStaffAccess, hallController.createHall);

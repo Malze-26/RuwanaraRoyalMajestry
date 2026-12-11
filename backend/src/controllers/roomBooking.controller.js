@@ -1,6 +1,7 @@
 const roomBookingService = require('../services/roomBooking.service');
 const {
   validateAvailabilitySearch,
+  validateCalendarRange,
   validateDecision,
   validateId,
   validateRoomBooking,
@@ -39,13 +40,22 @@ async function checkAvailability(req, res, next) {
   }
 }
 
+async function bookedDates(req, res, next) {
+  try {
+    const result = await roomBookingService.getRoomBookedDates(validateCalendarRange(req.query));
+    return sendSuccess(res, { message: 'Room calendar retrieved.', data: result });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 async function create(req, res, next) {
   try {
     const booking = await roomBookingService.createRoomBooking(
       customerId(req),
       validateRoomBooking(req.body)
     );
-    return sendSuccess(res, { statusCode: 201, message: 'Room booking request submitted.', data: booking });
+    return sendSuccess(res, { statusCode: 201, message: 'Room held. Complete the payment to confirm it.', data: booking });
   } catch (error) {
     return next(error);
   }
@@ -145,6 +155,7 @@ async function cancel(req, res, next) {
 module.exports = {
   listAvailableRooms,
   checkAvailability,
+  bookedDates,
   create,
   listMine,
   listAll,

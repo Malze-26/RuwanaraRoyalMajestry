@@ -126,7 +126,7 @@ export default function DashboardOverviewPage() {
             <KpiCard
               title="Pending Room Bookings"
               value={kpis.pendingRoomBookings ?? 0}
-              subtitle="Awaiting staff confirmation"
+              subtitle="Waiting for the guest's payment"
               icon={Clock3}
               accentClass="bg-amber-100 text-amber-800"
             />

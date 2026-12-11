@@ -30,6 +30,12 @@ const ACTIVE_HALL_BLOCKING_STATUSES = Object.freeze([
   HALL_RESERVATION_STATUS.CONFIRMED,
 ]);
 
+// Event sessions a customer can book online (Sri Lanka time). Staff can still set custom times.
+const HALL_EVENT_SLOTS = Object.freeze([
+  Object.freeze({ id: 'DAY', label: 'Day function', startTime: '09:00', endTime: '16:30' }),
+  Object.freeze({ id: 'NIGHT', label: 'Night function', startTime: '18:00', endTime: '23:30' }),
+]);
+
 const PAYMENT_STATUS = Object.freeze({
   PENDING: 'PENDING',
   COMPLETED: 'COMPLETED',
@@ -56,6 +62,7 @@ module.exports = {
   ACTIVE_ROOM_BLOCKING_STATUSES,
   HALL_RESERVATION_STATUS,
   ACTIVE_HALL_BLOCKING_STATUSES,
+  HALL_EVENT_SLOTS,
   PAYMENT_STATUS,
   NOTIFICATION_TYPES,
 };
