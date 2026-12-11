@@ -54,6 +54,23 @@ export function calculateNights(checkInDate, checkOutDate) {
   return diff > 0 ? diff : 0;
 }
 
+// Instant booking rules (same numbers as the server).
+export const PAYMENT_HOLD_MINUTES = 15;
+export const MIN_DEPOSIT_PERCENT = 30;
+
+/** Smallest first payment that confirms a booking, rounded up to the cent (whole-cent maths). */
+export function minimumDeposit(total) {
+  const cents = Math.round(Number(total || 0) * 100);
+  return Math.ceil((cents * MIN_DEPOSIT_PERCENT) / 100) / 100;
+}
+
+export function addDaysIso(isoDate, days) {
+  const d = new Date(`${isoDate}T00:00:00.000Z`);
+  if (Number.isNaN(d.getTime())) return '';
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
 export const BOOKING_STATUS_BADGES = {
   PENDING: 'border-amber-200 bg-amber-50 text-amber-800',
   CONFIRMED: 'border-emerald-200 bg-emerald-50 text-emerald-800',
@@ -79,6 +96,10 @@ export const bookingApi = {
   },
   checkAvailability: async (params) => {
     const res = await axiosClient.get('/room-bookings/availability', { params });
+    return res.data?.data;
+  },
+  getBookedDates: async ({ roomId, from, to }) => {
+    const res = await axiosClient.get('/room-bookings/booked-dates', { params: { roomId, from, to } });
     return res.data?.data;
   },
   createBooking: async (payload) => {

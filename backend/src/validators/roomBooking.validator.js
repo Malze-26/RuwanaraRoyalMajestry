@@ -92,6 +92,14 @@ function validateAvailabilitySearch(query = {}) {
   return { checkInDate, checkOutDate, guestCount, category };
 }
 
+/** from/to for the room calendar (to is exclusive). */
+function validateCalendarRange(query = {}) {
+  const roomId = positiveInteger(query.roomId, 'roomId');
+  const from = validDate(query.from, 'from');
+  const to = validDate(query.to, 'to');
+  return { roomId, from, to };
+}
+
 function validateDecision(payload) {
   if (payload.reason !== undefined && typeof payload.reason !== 'string') {
     throw new AppError('reason must be a string.', 400);
@@ -214,6 +222,7 @@ function validateId(value, field = 'id') {
 module.exports = {
   validateRoomBooking,
   validateAvailabilitySearch,
+  validateCalendarRange,
   validateDecision,
   validatePayment,
   validateInitiateOnlinePayment,

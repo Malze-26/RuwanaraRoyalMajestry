@@ -6,6 +6,7 @@ export const hallApi = {
   getHallById: (id, params = {}) => axiosClient.get(`/halls/${id}`, { params }),
   getHallServices: (params = {}) => axiosClient.get('/halls/services', { params }),
   checkAvailability: (id, params) => axiosClient.get(`/halls/${id}/availability`, { params }),
+  getSlotCalendar: (id, params) => axiosClient.get(`/halls/${id}/slots`, { params }),
 
   // Customer Hall Reservation endpoints
   createReservation: (payload) => axiosClient.post('/hall-reservations', payload),

@@ -26,7 +26,7 @@ import OnlinePaymentModal from '../../components/payments/OnlinePaymentModal';
 
 const STATUS_TABS = [
   { id: 'ALL', label: 'All' },
-  { id: 'PENDING', label: 'Pending' },
+  { id: 'PENDING', label: 'Awaiting Payment' },
   { id: 'CONFIRMED', label: 'Confirmed' },
   { id: 'CHECKED_IN', label: 'Checked In' },
   { id: 'CHECKED_OUT', label: 'Checked Out' },
@@ -419,7 +419,11 @@ export default function MyRoomBookings() {
                 {booking.status === 'PENDING' && (
                   <div className="mx-5 mb-3 flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
                     <Clock className="h-3.5 w-3.5 shrink-0" />
-                    Awaiting staff availability verification and confirmation.
+                    {Number(booking.paidAmount || 0) > 0
+                      ? 'Payment received. Our team is checking this booking.'
+                      : booking.holdActive
+                        ? `Waiting for payment. The room is held for you until ${new Date(booking.holdExpiresAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`
+                        : 'Waiting for payment. Pay now to confirm: if the nights are still free, your booking is confirmed straight away.'}
                   </div>
                 )}
 
@@ -457,7 +461,7 @@ export default function MyRoomBookings() {
                       </button>
                     )}
 
-                    {['CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT'].includes(booking.status) &&
+                    {['PENDING', 'CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT'].includes(booking.status) &&
                       Number(booking.remainingBalance ?? booking.totalPrice ?? 0) > 0 && (
                         <button
                           type="button"
@@ -470,12 +474,13 @@ export default function MyRoomBookings() {
                               total: booking.totalPrice,
                               paid: booking.paidAmount || 0,
                               balance: booking.remainingBalance ?? booking.totalPrice,
+                              status: booking.status,
                             })
                           }
                           className="inline-flex items-center gap-1.5 rounded-lg bg-[#123D35] px-3.5 py-1.5 text-xs font-semibold text-[#F7F4ED] shadow-sm transition hover:bg-[#0E2F29]"
                         >
                           <CreditCard className="h-3.5 w-3.5 text-[#C5A46D]" />
-                          Pay Online
+                          {booking.status === 'PENDING' ? 'Pay to Confirm' : 'Pay Online'}
                         </button>
                       )}
 

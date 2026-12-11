@@ -8,21 +8,28 @@ import {
   CalendarCheck,
   CheckCircle2,
   Clock,
+  CreditCard,
   Search,
-  ShieldCheck,
+  Timer,
   UserCheck,
   Users,
 } from 'lucide-react';
 import roomApi from '../../api/roomApi';
 import bookingApi, {
+  MIN_DEPOSIT_PERCENT,
+  PAYMENT_HOLD_MINUTES,
   calculateNights,
   formatLkr,
   formatUtcDate,
+  minimumDeposit,
   resolveRoomImageUrl,
   todayIsoUtc,
 } from '../../api/bookingApi';
 import PromoCodeInput from '../../components/public/PromoCodeInput';
 import GuestReviewsSection from '../../components/public/GuestReviewsSection';
+import RoomAvailabilityCalendar from '../../components/booking/RoomAvailabilityCalendar';
+import OnlinePaymentModal from '../../components/payments/OnlinePaymentModal';
+import useCountdown, { formatCountdown } from '../../hooks/useCountdown';
 import { useAuth } from '../../hooks/useAuth';
 
 const FALLBACK_ROOM_IMAGE = '/images/hotel/guest-room.jpg';
@@ -32,6 +39,132 @@ function addDaysIso(isoDate, days) {
   if (Number.isNaN(d.getTime())) return '';
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
+}
+
+/** After Book & Pay: shows the confirmed booking, or the held booking with a Pay Now button. */
+function BookingResult({ booking, onPay, onBookAnother }) {
+  const msLeft = useCountdown(booking.status === 'PENDING' ? booking.holdExpiresAt : null);
+  const confirmed = booking.status === 'CONFIRMED';
+  const holdLive = booking.status === 'PENDING' && msLeft > 0;
+
+  return (
+    <div
+      className={`mx-auto max-w-2xl rounded-2xl border bg-white p-8 shadow-md ${
+        confirmed ? 'border-emerald-200' : 'border-amber-200'
+      }`}
+    >
+      <div className="flex items-center gap-3">
+        <div
+          className={`flex h-12 w-12 items-center justify-center rounded-full ${
+            confirmed ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
+          }`}
+        >
+          {confirmed ? <CheckCircle2 className="h-7 w-7" /> : <Timer className="h-7 w-7" />}
+        </div>
+        <div>
+          <p
+            className={`text-xs font-semibold uppercase tracking-wider ${
+              confirmed ? 'text-emerald-700' : 'text-amber-700'
+            }`}
+          >
+            {confirmed ? 'Paid · Confirmed instantly' : 'Room held for you · Waiting for payment'}
+          </p>
+          <h2 className="font-serif text-2xl font-bold text-[#123D35]">
+            {confirmed ? 'Your Room Is Booked!' : 'Complete Your Payment'}
+          </h2>
+        </div>
+      </div>
+
+      {!confirmed && (
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          {holdLive ? (
+            <span>
+              We are holding this room for you for{' '}
+              <strong className="font-mono text-base">{formatCountdown(msLeft)}</strong>
+              . Pay now to confirm it.
+            </span>
+          ) : (
+            <span>
+              Your {PAYMENT_HOLD_MINUTES}-minute hold has ended. You can still pay: if the nights are still
+              free, your booking is confirmed straight away.
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={onPay}
+            className="inline-flex items-center gap-2 rounded-xl bg-[#123D35] px-4 py-2 text-sm font-semibold text-[#F7F4ED] hover:bg-[#0E2F29]"
+          >
+            <CreditCard className="h-4 w-4 text-[#C5A46D]" />
+            Pay Now
+          </button>
+        </div>
+      )}
+
+      <div className="mt-6 grid gap-4 rounded-xl border border-[#E8E2D6] bg-[#F7F4ED] p-5 sm:grid-cols-2">
+        <div>
+          <p className="text-xs text-[#26332F]/65">Booking Reference</p>
+          <p className="mt-0.5 font-mono text-lg font-bold text-[#123D35]">{booking.bookingReference}</p>
+        </div>
+        <div>
+          <p className="text-xs text-[#26332F]/65">Status</p>
+          <span
+            className={`mt-1 inline-flex rounded-full border px-3 py-0.5 text-xs font-semibold ${
+              confirmed
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                : 'border-amber-200 bg-amber-50 text-amber-800'
+            }`}
+          >
+            {confirmed ? 'CONFIRMED' : 'AWAITING PAYMENT'}
+          </span>
+        </div>
+        <div>
+          <p className="text-xs text-[#26332F]/65">Room</p>
+          <p className="mt-0.5 text-sm font-semibold text-[#26332F]">
+            #{booking.room?.roomNumber} · {booking.room?.title}
+          </p>
+        </div>
+        <div>
+          <p className="text-xs text-[#26332F]/65">Stay Dates</p>
+          <p className="mt-0.5 text-sm font-semibold text-[#26332F]">
+            {formatUtcDate(booking.checkInDate)} → {formatUtcDate(booking.checkOutDate)} ({booking.nights}{' '}
+            {booking.nights === 1 ? 'night' : 'nights'})
+          </p>
+        </div>
+        <div>
+          <p className="text-xs text-[#26332F]/65">Total</p>
+          <p className="mt-0.5 text-base font-bold text-[#123D35]">{formatLkr(booking.totalPrice)}</p>
+        </div>
+        <div>
+          <p className="text-xs text-[#26332F]/65">Paid / Balance</p>
+          <p className="mt-0.5 text-sm font-semibold text-[#26332F]">
+            {formatLkr(booking.paidAmount || 0)} / {formatLkr(booking.remainingBalance ?? booking.totalPrice)}
+          </p>
+        </div>
+      </div>
+
+      <p className="mt-4 text-xs leading-relaxed text-[#26332F]/75">
+        {confirmed
+          ? 'Your room is reserved for these dates. A confirmation has been sent to your account and email. Any balance can be paid online from My Room Bookings or at check-in.'
+          : `Pay at least ${MIN_DEPOSIT_PERCENT}% (${formatLkr(minimumDeposit(booking.totalPrice))}) or the full amount. Your booking is confirmed the moment the payment goes through.`}
+      </p>
+
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Link
+          to="/customer/room-bookings"
+          className="rounded-xl bg-[#123D35] px-5 py-2.5 text-sm font-semibold text-[#F7F4ED] transition hover:bg-[#0E2F29]"
+        >
+          My Room Bookings
+        </Link>
+        <button
+          type="button"
+          onClick={onBookAnother}
+          className="rounded-xl border border-[#E8E2D6] bg-white px-5 py-2.5 text-sm font-semibold text-[#26332F] hover:bg-[#F7F4ED]"
+        >
+          Book Another Stay
+        </button>
+      </div>
+    </div>
+  );
 }
 
 export default function RoomBookingPage() {
@@ -71,6 +204,10 @@ export default function RoomBookingPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [createdBooking, setCreatedBooking] = useState(null);
+
+  // Online payment for the new booking
+  const [payTarget, setPayTarget] = useState(null);
+  const [calendarRefresh, setCalendarRefresh] = useState(0);
 
   useEffect(() => {
     if (id) {
@@ -218,6 +355,11 @@ export default function RoomBookingPage() {
     return { rate, subtotal, discount, total };
   }, [room, nights, promo]);
 
+  // Bring the result card into view when a booking is made or its status changes.
+  useEffect(() => {
+    if (createdBooking) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [createdBooking?.id, createdBooking?.status]);
+
   // Reset promo when subtotal changes meaningfully
   useEffect(() => {
     setPromo(null);
@@ -228,6 +370,31 @@ export default function RoomBookingPage() {
     const primary = images.find((img) => img.isPrimary) || images[0];
     return resolveRoomImageUrl(primary?.imageUrl);
   }, [room]);
+
+  function openPayment(booking) {
+    setPayTarget({
+      reservationType: 'ROOM',
+      id: booking.id,
+      reference: booking.bookingReference,
+      title: `${booking.room?.title || 'Room'} (#${booking.room?.roomNumber || '-'})`,
+      total: booking.totalPrice,
+      paid: booking.paidAmount || 0,
+      balance: booking.remainingBalance ?? booking.totalPrice,
+      status: booking.status,
+    });
+  }
+
+  // After a payment attempt, reload the booking so the page shows its real status.
+  async function refreshCreatedBooking(bookingId) {
+    try {
+      const mine = await bookingApi.getMyBookings();
+      const fresh = mine.find((b) => b.id === bookingId);
+      if (fresh) setCreatedBooking(fresh);
+    } catch {
+      // Keep what is on screen; My Room Bookings shows the latest status.
+    }
+    setCalendarRefresh((k) => k + 1);
+  }
 
   async function handleSubmitBooking(event) {
     event.preventDefault();
@@ -267,10 +434,14 @@ export default function RoomBookingPage() {
         ...(promo?.promoCode ? { promoCode: promo.promoCode } : {}),
       });
       setCreatedBooking(booking);
+      setCalendarRefresh((k) => k + 1);
+      if (booking.status === 'PENDING') openPayment(booking);
     } catch (err) {
-      setSubmitError(
-        err.response?.data?.message || 'Could not submit the room booking request.'
-      );
+      setSubmitError(err.response?.data?.message || 'Could not book this room. Please try again.');
+      if (err.response?.status === 409) {
+        setCalendarRefresh((k) => k + 1);
+        checkSelectedRoomAvailability(selectedRoomId, checkInDate, checkOutDate);
+      }
     } finally {
       setSubmitting(false);
     }
@@ -302,11 +473,11 @@ export default function RoomBookingPage() {
                 Ruwanara Royal Majestry
               </p>
               <h1 className="mt-1 font-serif text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                Room Search &amp; Booking Request
+                Room Search &amp; Instant Booking
               </h1>
               <p className="mt-2 max-w-2xl text-sm text-white/80">
-                Check room availability for your stay dates, compare options, and submit a booking
-                request for front desk confirmation.
+                See which nights are free, choose your room and pay online. Your booking is confirmed
+                the moment your payment goes through.
               </p>
             </div>
             {isAuthenticated && user?.role?.name === 'CUSTOMER' && (
@@ -490,11 +661,6 @@ export default function RoomBookingPage() {
                               {formatLkr(item.estimatedTotal)}
                             </strong>
                           </p>
-                          {item.pendingRequestsCount > 0 && (
-                            <p className="mt-1 text-[11px] font-medium text-amber-700">
-                              {item.pendingRequestsCount} pending request(s) awaiting staff review
-                            </p>
-                          )}
                         </div>
                       </div>
                       <div className="border-t border-[#E8E2D6] px-4 py-2.5">
@@ -522,84 +688,16 @@ export default function RoomBookingPage() {
           </div>
         )}
 
-        {/* Booking Confirmation Banner */}
+        {/* Booking result: confirmed, or held and waiting for payment */}
         {createdBooking ? (
-          <div className="mx-auto max-w-2xl rounded-2xl border border-emerald-200 bg-white p-8 shadow-md">
-            <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
-                <CheckCircle2 className="h-7 w-7" />
-              </div>
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
-                  Request Received · Pending Staff Review
-                </p>
-                <h2 className="font-serif text-2xl font-bold text-[#123D35]">
-                  Booking Request Submitted!
-                </h2>
-              </div>
-            </div>
-
-            <div className="mt-6 grid gap-4 rounded-xl border border-[#E8E2D6] bg-[#F7F4ED] p-5 sm:grid-cols-2">
-              <div>
-                <p className="text-xs text-[#26332F]/65">Booking Reference</p>
-                <p className="mt-0.5 font-mono text-lg font-bold text-[#123D35]">
-                  {createdBooking.bookingReference}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-[#26332F]/65">Status</p>
-                <span className="mt-1 inline-flex rounded-full border border-amber-200 bg-amber-50 px-3 py-0.5 text-xs font-semibold text-amber-800">
-                  {createdBooking.status}
-                </span>
-              </div>
-              <div>
-                <p className="text-xs text-[#26332F]/65">Room</p>
-                <p className="mt-0.5 text-sm font-semibold text-[#26332F]">
-                  #{createdBooking.room?.roomNumber} · {createdBooking.room?.title}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-[#26332F]/65">Stay Dates</p>
-                <p className="mt-0.5 text-sm font-semibold text-[#26332F]">
-                  {formatUtcDate(createdBooking.checkInDate)} →{' '}
-                  {formatUtcDate(createdBooking.checkOutDate)} ({createdBooking.nights} nights)
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-[#26332F]/65">Guests</p>
-                <p className="mt-0.5 text-sm font-semibold text-[#26332F]">
-                  {createdBooking.guestCount} Guest(s)
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-[#26332F]/65">Estimated Total</p>
-                <p className="mt-0.5 text-base font-bold text-[#123D35]">
-                  {formatLkr(createdBooking.totalPrice)}
-                </p>
-              </div>
-            </div>
-
-            <p className="mt-4 text-xs leading-relaxed text-[#26332F]/75">
-              Our reservations team will verify availability and confirm your booking shortly. You
-              will receive an in-app notification and email once confirmed.
-            </p>
-
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link
-                to="/customer/room-bookings"
-                className="rounded-xl bg-[#123D35] px-5 py-2.5 text-sm font-semibold text-[#F7F4ED] transition hover:bg-[#0E2F29]"
-              >
-                Track Booking Status
-              </Link>
-              <button
-                type="button"
-                onClick={() => setCreatedBooking(null)}
-                className="rounded-xl border border-[#E8E2D6] bg-white px-5 py-2.5 text-sm font-semibold text-[#26332F] hover:bg-[#F7F4ED]"
-              >
-                Book Another Stay
-              </button>
-            </div>
-          </div>
+          <BookingResult
+            booking={createdBooking}
+            onPay={() => openPayment(createdBooking)}
+            onBookAnother={() => {
+              setCreatedBooking(null);
+              setCalendarRefresh((k) => k + 1);
+            }}
+          />
         ) : (
           <div className="grid gap-8 lg:grid-cols-12">
             {/* Left 7 Cols: Selected Room Showcase + Guest & Booking Form */}
@@ -695,6 +793,22 @@ export default function RoomBookingPage() {
                 </div>
               )}
 
+              {/* Availability calendar: booked nights for this room */}
+              {room && (
+                <div className="rounded-2xl border border-[#E8E2D6] bg-white p-5 shadow-sm">
+                  <RoomAvailabilityCalendar
+                    roomId={room.id}
+                    checkInDate={checkInDate}
+                    checkOutDate={checkOutDate}
+                    refreshKey={calendarRefresh}
+                    onSelectRange={(start, end) => {
+                      setCheckInDate(start);
+                      setCheckOutDate(end);
+                    }}
+                  />
+                </div>
+              )}
+
               {/* Live Availability Status Strip */}
               {room && (
                 <div className="rounded-2xl border border-[#E8E2D6] bg-white p-5 shadow-sm">
@@ -738,13 +852,9 @@ export default function RoomBookingPage() {
                               {formatUtcDate(availability.checkOutDate)} ({availability.nights}{' '}
                               {availability.nights === 1 ? 'night' : 'nights'})
                             </p>
-                            {availability.pendingRequestsCount > 0 && (
-                              <p className="mt-1 text-emerald-800/80">
-                                Note: {availability.pendingRequestsCount} other pending request(s)
-                                exist for overlapping dates. Staff confirm requests in order of
-                                review.
-                              </p>
-                            )}
+                            <p className="mt-1 text-emerald-800/80">
+                              Book now and pay online to confirm it instantly.
+                            </p>
                           </div>
                         </div>
                       ) : (
@@ -757,8 +867,8 @@ export default function RoomBookingPage() {
                               <ul className="mt-1.5 list-disc pl-4">
                                 {availability.conflictingDates.map((c, idx) => (
                                   <li key={idx}>
-                                    Reserved: {formatUtcDate(c.checkInDate)} –{' '}
-                                    {formatUtcDate(c.checkOutDate)}
+                                    {c.status === 'ON_HOLD' ? 'Being paid for' : 'Booked'}:{' '}
+                                    {formatUtcDate(c.checkInDate)} – {formatUtcDate(c.checkOutDate)}
                                   </li>
                                 ))}
                               </ul>
@@ -777,8 +887,9 @@ export default function RoomBookingPage() {
                   Guest Details &amp; Stay Preferences
                 </h3>
                 <p className="mt-1 text-xs text-[#26332F]/70">
-                  Your booking request starts as <strong>PENDING</strong> to prevent double-booking
-                  until hotel staff confirm it.
+                  Book now and pay online. We hold the room for you for {PAYMENT_HOLD_MINUTES} minutes
+                  while you pay, and your booking is <strong>confirmed instantly</strong> once payment
+                  goes through.
                 </p>
 
                 {authLoading ? (
@@ -787,8 +898,7 @@ export default function RoomBookingPage() {
                   <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
                     <p className="font-semibold">Customer Sign-In Required</p>
                     <p className="mt-1 text-xs">
-                      Please log in with a customer account to submit your booking request and
-                      track status updates.
+                      Please log in with a customer account to book and pay for your room.
                     </p>
                     <Link
                       to="/login"
@@ -800,8 +910,8 @@ export default function RoomBookingPage() {
                   </div>
                 ) : user?.role?.name !== 'CUSTOMER' ? (
                   <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
-                    Signed in as <strong>{user?.role?.name}</strong>. Customer room booking
-                    requests must be submitted using a Customer account.
+                    Signed in as <strong>{user?.role?.name}</strong>. Rooms are booked from a
+                    Customer account.
                   </div>
                 ) : (
                   <form onSubmit={handleSubmitBooking} className="mt-5 space-y-5">
@@ -910,9 +1020,13 @@ export default function RoomBookingPage() {
                       disabled={submitting || !room || (availability && !availability.available)}
                       className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#123D35] px-5 py-3 text-sm font-semibold text-[#F7F4ED] shadow-sm transition hover:bg-[#0E2F29] disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      <CalendarCheck className="h-4 w-4 text-[#C5A46D]" />
-                      {submitting ? 'Submitting Booking Request...' : 'Submit Booking Request'}
+                      <CreditCard className="h-4 w-4 text-[#C5A46D]" />
+                      {submitting ? 'Reserving your room...' : 'Book & Pay Now'}
                     </button>
+                    <p className="text-center text-[11px] text-[#26332F]/60">
+                      Pay {MIN_DEPOSIT_PERCENT}% now ({formatLkr(minimumDeposit(pricing.total))}) or
+                      the full amount. Secure card payment.
+                    </p>
                   </form>
                 )}
               </div>
@@ -985,17 +1099,6 @@ export default function RoomBookingPage() {
                       </span>
                     </div>
                   </div>
-
-                  <div className="mt-5 rounded-xl bg-white/10 p-3.5 text-xs leading-relaxed text-white/85">
-                    <p className="flex items-center gap-1.5 font-semibold text-[#C5A46D]">
-                      <ShieldCheck className="h-4 w-4" />
-                      Availability Verified by Front Desk
-                    </p>
-                    <p className="mt-1">
-                      Your request starts as <strong>PENDING</strong>. Our front desk verifies room
-                      availability and confirms your stay before payment is required.
-                    </p>
-                  </div>
                 </div>
               </div>
             </div>
@@ -1009,6 +1112,18 @@ export default function RoomBookingPage() {
           </div>
         )}
       </div>
+
+      {payTarget && (
+        <OnlinePaymentModal
+          reservation={payTarget}
+          onClose={() => {
+            const bookingId = payTarget.id;
+            setPayTarget(null);
+            refreshCreatedBooking(bookingId);
+          }}
+          onCompleted={() => refreshCreatedBooking(payTarget.id)}
+        />
+      )}
     </div>
   );
 }

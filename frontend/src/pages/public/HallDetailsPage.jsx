@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, CalendarCheck, ClipboardList, Sparkles, Users, Wallet } from 'lucide-react';
+import { ArrowLeft, CalendarCheck, CreditCard, PartyPopper, Sparkles, Users } from 'lucide-react';
 import {
   formatHallType,
   formatLkr,
@@ -11,23 +11,24 @@ import {
 } from '../../api/hallApi';
 import HallVisitBooking from '../../components/halls/HallVisitBooking';
 import GuestReviewsSection from '../../components/public/GuestReviewsSection';
+import HallInstantBooking from '../../components/halls/HallInstantBooking';
 
-// After the visit, staff create the reservation with the customer, so the page only explains the next steps.
-const NEXT_STEPS = [
+// Customers book online and are confirmed as soon as the deposit is paid.
+const HOW_IT_WORKS = [
   {
     icon: CalendarCheck,
-    title: 'Visit the hall',
-    text: 'Our events team confirms your visit time and shows you the hall.',
+    title: 'Pick a free date and session',
+    text: 'The calendar shows which Day and Night sessions are free and which are already booked.',
   },
   {
-    icon: ClipboardList,
-    title: 'Plan your event with us',
-    text: 'After the visit, staff create your reservation with your date, time, guests, package and add-ons.',
+    icon: Sparkles,
+    title: 'Choose your package and add-ons',
+    text: 'See the full price, including any promo code, before you pay.',
   },
   {
-    icon: Wallet,
-    title: 'Quotation and deposit',
-    text: 'You get the quotation in My Hall Reservations. The booking is confirmed once the deposit is paid.',
+    icon: CreditCard,
+    title: 'Pay the deposit online',
+    text: 'Your booking is confirmed the moment the deposit goes through. The rest can be paid later.',
   },
 ];
 
@@ -109,7 +110,7 @@ export default function HallDetailsPage() {
 
         <div className="mt-4 grid gap-8 lg:grid-cols-3">
           {/* Left 2 Columns: Hall Overview, Packages, Services */}
-          <div className="space-y-6 lg:col-span-2">
+          <div className="min-w-0 space-y-6 lg:col-span-2">
             <div className="overflow-hidden rounded-lg border border-stone-200 bg-white shadow-sm">
               <img
                 src={activeImageUrl || getHallImageUrl(hall)}
@@ -186,11 +187,14 @@ export default function HallDetailsPage() {
               </div>
             </div>
 
-            {/* Event packages (information only; chosen with staff after the visit) */}
+            {/* Book online: slot calendar, package, add-ons and deposit payment */}
+            <HallInstantBooking hall={hall} services={services} />
+
+            {/* Event packages (details for the booking form above) */}
             <div className="rounded-lg border border-stone-200 bg-white p-6">
               <h2 className="font-display text-xl font-semibold text-hotel-emerald">Event Packages</h2>
               <p className="mt-1 text-xs text-stone-600">
-                You can pick a package, or the hall only, with our events team after your visit.
+                Choose a package, or the hall only, in the booking form above.
               </p>
 
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -268,14 +272,14 @@ export default function HallDetailsPage() {
             <GuestReviewsSection hallId={hall.id} subjectLabel={hall.name} />
           </div>
 
-          {/* Right Column: visit booking and what happens next */}
-          <div className="space-y-6">
-            <HallVisitBooking hall={hall} />
-
+          {/* Right Column: how online booking works, and an optional visit */}
+          <div className="min-w-0 space-y-6">
             <div className="rounded-lg border border-stone-200 bg-white p-6 shadow-sm">
-              <h2 className="font-display text-xl font-semibold text-hotel-emerald">What Happens Next</h2>
+              <h2 className="flex items-center gap-2 font-display text-xl font-semibold text-hotel-emerald">
+                <PartyPopper className="h-5 w-5 text-royal-500" /> How Booking Works
+              </h2>
               <ol className="mt-4 space-y-4">
-                {NEXT_STEPS.map((step, index) => {
+                {HOW_IT_WORKS.map((step, index) => {
                   const Icon = step.icon;
                   return (
                     <li key={step.title} className="flex gap-3">
@@ -284,7 +288,7 @@ export default function HallDetailsPage() {
                       </span>
                       <div>
                         <p className="text-[11px] font-bold uppercase tracking-wider text-royal-700">
-                          Step {index + 2}
+                          Step {index + 1}
                         </p>
                         <p className="text-sm font-semibold text-stone-900">{step.title}</p>
                         <p className="mt-0.5 text-xs text-stone-600">{step.text}</p>
@@ -293,10 +297,22 @@ export default function HallDetailsPage() {
                   );
                 })}
               </ol>
-              <p className="mt-4 inline-flex items-center gap-1.5 text-xs text-stone-500">
+              <a
+                href="#book"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById('book')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                className="mt-5 block rounded-md bg-royal-700 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-royal-800"
+              >
+                Check Dates &amp; Book
+              </a>
+              <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-stone-500">
                 <Users className="h-3.5 w-3.5" /> Up to {hall.capacity} guests in this hall.
               </p>
             </div>
+
+            <HallVisitBooking hall={hall} />
           </div>
         </div>
       </div>
