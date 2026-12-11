@@ -498,10 +498,11 @@ async function initiateCustomerOnlinePayment(customerId, input) {
       throw new AppError('The selected booking or reservation was not found.', 404);
     }
 
-    // PENDING = just booked and waiting for payment. Paying confirms it straight away.
+    // A PENDING room booking is waiting for its payment, and paying confirms it straight away.
+    // Halls are reserved at the hotel, so they are paid online only once staff have confirmed them.
     const allowedStatuses = input.roomBookingId
       ? ['PENDING', 'CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT']
-      : ['PENDING', 'CONFIRMED', 'COMPLETED'];
+      : ['CONFIRMED', 'COMPLETED'];
     if (!allowedStatuses.includes(reservation.status)) {
       throw new AppError(
         `This booking is ${reservation.status.toLowerCase()} and can no longer be paid online.`,

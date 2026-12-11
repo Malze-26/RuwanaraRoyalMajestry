@@ -4,7 +4,7 @@ import { CalendarClock, CheckCircle2, Eye, UserRound } from 'lucide-react';
 import { colomboDateIso, hallVisitApi } from '../../api/hallApi';
 import { useAuth } from '../../hooks/useAuth';
 
-/** Optional on a hall page: book a time to come and see the hall before booking it online. */
+/** Step 1 on a hall page: book a free time to come and see the hall. It is confirmed straight away; the hall itself is reserved at the hotel. */
 export default function HallVisitBooking({ hall }) {
   const { isAuthenticated, user } = useAuth();
   const location = useLocation();
@@ -105,24 +105,26 @@ export default function HallVisitBooking({ hall }) {
 
   return (
     <div id="visit" className="scroll-mt-24 rounded-lg border border-royal-200 bg-royal-50/40 p-6 shadow-sm">
-      <p className="text-[11px] font-bold uppercase tracking-wider text-royal-700">Optional · See it first</p>
+      <p className="text-[11px] font-bold uppercase tracking-wider text-royal-700">Step 1 · Book a visit</p>
       <h2 className="mt-0.5 flex items-center gap-2 text-lg font-bold text-stone-900">
         <Eye className="h-5 w-5 text-royal-700" /> Visit &amp; See the Hall
       </h2>
       <p className="mt-1 text-xs text-stone-600">
-        Want to walk through {hall?.name} before you book? Book a free one-hour visit and talk about
-        menus and decorations with our events team. You can book the hall online any time.
+        Pick a free time to come in, walk through {hall?.name}, and talk about menus and decorations
+        with our events team. Your visit is confirmed straight away. The hall itself is reserved with
+        our team at the hotel during your visit.
       </p>
 
       {created ? (
         <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
           <div className="flex items-center gap-2 font-semibold">
-            <CheckCircle2 className="h-5 w-5 text-emerald-700" /> Visit requested
+            <CheckCircle2 className="h-5 w-5 text-emerald-700" /> Visit confirmed
           </div>
           <p className="mt-1 text-xs">
             Reference <strong>{created.visitReference}</strong> for{' '}
-            {String(created.visitDate).slice(0, 10)} at {String(created.startTime).slice(11, 16)}. We
-            will confirm it soon and let you know.
+            {String(created.visitDate).slice(0, 10)} at {String(created.startTime).slice(11, 16)} is
+            confirmed. Please come to the front desk at that time. If you can't make it, cancel it in My
+            Hall Visits.
           </p>
           <Link
             to="/customer/hall-reservations"
@@ -161,26 +163,43 @@ export default function HallVisitBooking({ hall }) {
               {loadingSlots ? (
                 <p className="mt-1 text-xs text-stone-500">Checking free times...</p>
               ) : (
-                <div className="mt-1.5 grid grid-cols-4 gap-1.5">
-                  {slots.map((slot) => (
-                    <button
-                      key={slot.startTime}
-                      type="button"
-                      disabled={!slot.available}
-                      title={slot.reason || `${slot.startTime} - ${slot.endTime}`}
-                      onClick={() => setStartTime(slot.startTime)}
-                      className={`rounded border px-1 py-1.5 text-xs font-semibold transition ${
-                        startTime === slot.startTime
-                          ? 'border-royal-700 bg-royal-700 text-white'
-                          : slot.available
-                          ? 'border-stone-300 bg-white text-stone-700 hover:border-royal-400'
-                          : 'cursor-not-allowed border-stone-200 bg-stone-100 text-stone-400 line-through'
-                      }`}
-                    >
-                      {slot.startTime}
-                    </button>
-                  ))}
-                </div>
+                <>
+                  <div className="mt-1.5 grid grid-cols-4 gap-1.5">
+                    {slots.map((slot) => (
+                      <button
+                        key={slot.startTime}
+                        type="button"
+                        disabled={!slot.available}
+                        aria-label={`${slot.startTime} ${slot.available ? 'free' : 'booked'}`}
+                        title={slot.reason || `${slot.startTime} - ${slot.endTime}`}
+                        onClick={() => setStartTime(slot.startTime)}
+                        className={`flex flex-col items-center rounded border px-1 py-1 text-xs font-semibold leading-tight transition ${
+                          startTime === slot.startTime
+                            ? 'border-royal-700 bg-royal-700 text-white'
+                            : slot.available
+                            ? 'border-emerald-300 bg-white text-stone-800 hover:border-royal-400'
+                            : 'cursor-not-allowed border-rose-200 bg-rose-50 text-rose-400'
+                        }`}
+                      >
+                        <span className={slot.available ? '' : 'line-through'}>{slot.startTime}</span>
+                        <span className="text-[9px] font-bold uppercase tracking-wide">
+                          {startTime === slot.startTime ? 'Selected' : slot.available ? 'Free' : 'Booked'}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-stone-600">
+                    <span className="inline-flex items-center gap-1">
+                      <span className="h-2.5 w-2.5 rounded-sm border border-emerald-300 bg-white" /> Free
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <span className="h-2.5 w-2.5 rounded-sm bg-royal-700" /> Your pick
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <span className="h-2.5 w-2.5 rounded-sm border border-rose-200 bg-rose-50" /> Already booked
+                    </span>
+                  </div>
+                </>
               )}
               {!loadingSlots && slots.length > 0 && slots.every((s) => !s.available) && (
                 <p className="mt-1 text-xs text-amber-700">No free times on this day. Please try another date.</p>
@@ -201,7 +220,7 @@ export default function HallVisitBooking({ hall }) {
                 className="mt-1 w-full rounded border border-stone-300 px-3 py-1.5 text-sm"
               />
               <p className="mt-1 text-[11px] text-stone-500">
-                Our events team will call this number to confirm your visit.
+                Our events team will call this number if anything changes.
               </p>
             </div>
             <div>

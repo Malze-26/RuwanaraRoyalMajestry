@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import MyHallVisits from '../../components/halls/MyHallVisits';
-import { Calendar, CreditCard, Edit3, Timer, Users, XCircle } from 'lucide-react';
-import OnlinePaymentModal from '../../components/payments/OnlinePaymentModal';
-import { MIN_DEPOSIT_PERCENT } from '../../api/bookingApi';
+import { Calendar, Edit3, Users, XCircle } from 'lucide-react';
 import {
   formatDateOnly,
   formatLkr,
@@ -26,7 +24,6 @@ export default function MyHallReservationsPage() {
   const [editGuests, setEditGuests] = useState('');
   const [editNotes, setEditNotes] = useState('');
   const [saving, setSaving] = useState(false);
-  const [payTarget, setPayTarget] = useState(null);
 
   async function loadMyReservations() {
     setLoading(true);
@@ -135,7 +132,8 @@ export default function MyHallReservationsPage() {
           <Calendar className="mx-auto h-10 w-10 text-stone-400" />
           <h2 className="mt-3 text-base font-semibold text-stone-900">No Hall Reservations Yet</h2>
           <p className="mt-1 text-sm text-stone-600">
-            Pick a free date on any hall page and book it online. Your reservations will show here.
+            Book a visit to see a hall first. After your visit, our events team creates your
+            reservation and it will show here.
           </p>
         </div>
       ) : (
@@ -218,15 +216,6 @@ export default function MyHallReservationsPage() {
                 </p>
               )}
 
-              {item.status === 'PENDING' && Number(item.paidAmount || 0) === 0 && (
-                <div className="mt-3 flex items-center gap-2 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-                  <Timer className="h-3.5 w-3.5 shrink-0" />
-                  {item.holdActive
-                    ? `Waiting for your deposit. The hall is held for you until ${new Date(item.holdExpiresAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`
-                    : `Waiting for your deposit. Pay at least ${MIN_DEPOSIT_PERCENT}% to confirm; if the session is still free it is confirmed straight away.`}
-                </div>
-              )}
-
               {item.status === 'REJECTED' && item.rejectionReason && (
                 <div className="mt-3 rounded border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
                   <strong>Staff Reason:</strong> {item.rejectionReason}
@@ -243,29 +232,6 @@ export default function MyHallReservationsPage() {
                     <Edit3 className="h-3.5 w-3.5" /> Request Change
                   </button>
                 )}
-
-                {['PENDING', 'CONFIRMED', 'COMPLETED'].includes(item.status) &&
-                  Number(item.remainingBalance || 0) > 0 && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setPayTarget({
-                          reservationType: 'HALL',
-                          id: item.id,
-                          reference: item.reservationReference,
-                          title: item.hall?.name || 'Hall Reservation',
-                          total: item.totalPrice,
-                          paid: item.paidAmount || 0,
-                          balance: item.remainingBalance,
-                          status: item.status,
-                        })
-                      }
-                      className="inline-flex items-center gap-1.5 rounded-md bg-royal-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-royal-800"
-                    >
-                      <CreditCard className="h-3.5 w-3.5" />
-                      {item.status === 'PENDING' ? 'Pay Deposit to Confirm' : 'Pay Online'}
-                    </button>
-                  )}
 
                 {(item.status === 'PENDING' || item.status === 'CONFIRMED') && (
                   <button
@@ -361,17 +327,6 @@ export default function MyHallReservationsPage() {
             </form>
           </div>
         </div>
-      )}
-
-      {payTarget && (
-        <OnlinePaymentModal
-          reservation={payTarget}
-          onClose={() => {
-            setPayTarget(null);
-            loadMyReservations();
-          }}
-          onCompleted={() => loadMyReservations()}
-        />
       )}
     </div>
   );

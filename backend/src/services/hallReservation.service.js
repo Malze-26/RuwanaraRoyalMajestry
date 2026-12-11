@@ -9,13 +9,7 @@ const {
   ACTIVE_HALL_BLOCKING_STATUSES,
   NOTIFICATION_TYPES,
   PAYMENT_STATUS,
-  HALL_EVENT_SLOTS,
 } = require('../constants');
-const { PAYMENT_HOLD_MINUTES, blockingWhere, holdExpiresAt } = require('../utils/bookingHold');
-const { todayInColombo } = require('../validators/hallVisit.validator');
-
-// A customer can hold at most this many unpaid hall reservations at once.
-const MAX_UNPAID_HALL_HOLDS_PER_CUSTOMER = 2;
 const { calculateHallEstimateDecimal } = require('./hall.service');
 const { validatePromoCode } = require('./offer.service');
 const { packageFitsEventType } = require('../validators/hallReservation.validator');
@@ -57,7 +51,6 @@ const RESERVATION_INCLUDE = {
       referenceNo: true,
       notes: true,
       paidAt: true,
-      createdAt: true,
     },
     orderBy: { paidAt: 'desc' },
   },
@@ -85,14 +78,11 @@ function summarizeReservationPayments(reservation) {
 
   if (paid.isNegative()) paid = new Prisma.Decimal(0);
   const remaining = total.minus(paid);
-  const holdEnds = holdExpiresAt(reservation);
 
   return {
     ...reservation,
     paidAmount: paid.toFixed(2),
     remainingBalance: (remaining.isNegative() ? new Prisma.Decimal(0) : remaining).toFixed(2),
-    holdExpiresAt: holdEnds ? holdEnds.toISOString() : null,
-    holdActive: Boolean(holdEnds && holdEnds.getTime() > Date.now()),
   };
 }
 
@@ -104,58 +94,26 @@ async function safeNotify(payload) {
   }
 }
 
-/** Reservations holding an overlapping time: confirmed, or PENDING and paid or inside its payment hold. */
-async function findOverlappingBlocking(tx, { hallId, eventDate, startTime, endTime, excludeId = null }) {
+async function findOverlappingConfirmed(tx, { hallId, eventDate, startTime, endTime, excludeId = null }) {
   const existing = await tx.hallReservation.findMany({
     where: {
       hallId,
       eventDate,
-      ...blockingWhere(ACTIVE_HALL_BLOCKING_STATUSES),
+      status: { in: ACTIVE_HALL_BLOCKING_STATUSES },
       ...(excludeId ? { id: { not: excludeId } } : {}),
     },
     select: {
       id: true,
-      customerId: true,
       reservationReference: true,
       eventType: true,
-      status: true,
       startTime: true,
       endTime: true,
-      payments: { select: { paymentStatus: true } },
     },
   });
 
   return existing.filter((row) =>
     hasTimeWindowOverlap(startTime, endTime, row.startTime, row.endTime)
   );
-}
-
-function matchEventSlot(startTime, endTime) {
-  const start = startTime.toISOString().slice(11, 16);
-  const end = endTime.toISOString().slice(11, 16);
-  return HALL_EVENT_SLOTS.find((slot) => slot.startTime === start && slot.endTime === end) || null;
-}
-
-// Customers book a Day or Night session online and pay the deposit to confirm it straight away.
-async function createHallReservation(user, payload) {
-  if (!user.customer?.id) {
-    throw new AppError('Only registered customer profiles can submit hall reservations.', 403);
-  }
-  if (!matchEventSlot(payload.startTime, payload.endTime)) {
-    const options = HALL_EVENT_SLOTS.map((s) => `${s.label} (${s.startTime}-${s.endTime})`).join(' or ');
-    throw new AppError(`Please choose one of the event sessions: ${options}.`, 400);
-  }
-  if (payload.eventDate.getTime() <= todayInColombo().getTime()) {
-    throw new AppError('Please choose an event date from tomorrow onwards.', 400);
-  }
-
-  return createReservationRecord({
-    customerId: user.customer.id,
-    customerUserId: user.id,
-    actorUserId: user.id,
-    payload,
-    instant: true,
-  });
 }
 
 // Staff create the reservation for a customer after their hall visit.
@@ -181,7 +139,7 @@ async function createReservationFromVisit(staffUser, visitId, payload) {
   });
 }
 
-async function createReservationRecord({ customerId, customerUserId, actorUserId, payload, createdByStaff = false, visitReference = null, instant = false }) {
+async function createReservationRecord({ customerId, customerUserId, actorUserId, payload, createdByStaff = false, visitReference = null }) {
   const hall = await prisma.hall.findUnique({ where: { id: payload.hallId } });
   if (!hall || !hall.isActive) {
     throw new AppError('Selected hall is not available.', 404);
@@ -217,6 +175,20 @@ async function createReservationRecord({ customerId, customerUserId, actorUserId
     }
   }
 
+  const conflicts = await findOverlappingConfirmed(prisma, {
+    hallId: hall.id,
+    eventDate: payload.eventDate,
+    startTime: payload.startTime,
+    endTime: payload.endTime,
+  });
+
+  if (conflicts.length > 0) {
+    throw new AppError(
+      `${hall.name} already has a confirmed reservation overlapping this date and time window.`,
+      409
+    );
+  }
+
   const pricing = calculateHallEstimateDecimal({
     basePrice: hall.basePrice,
     packagePrice: selectedPackage ? selectedPackage.price : null,
@@ -238,104 +210,42 @@ async function createReservationRecord({ customerId, customerUserId, actorUserId
     finalTotal = new Prisma.Decimal(promo.finalAmount).toFixed(2);
   }
 
-  const { created, reused } = await prisma.$transaction(async (tx) => {
-    // Lock the hall row so two guests booking the same session run one at a time.
-    await tx.$queryRaw`SELECT "id" FROM "Halls" WHERE "id" = ${hall.id} FOR UPDATE`;
-
-    const conflicts = await findOverlappingBlocking(tx, {
+  const created = await prisma.hallReservation.create({
+    data: {
+      reservationReference: generateReservationReference(payload.eventDate),
+      customerId,
       hallId: hall.id,
+      packageId: selectedPackage ? selectedPackage.id : null,
+      offerId,
+      eventType: payload.eventType,
       eventDate: payload.eventDate,
       startTime: payload.startTime,
       endTime: payload.endTime,
-    });
-    if (conflicts.length > 0) {
-      const own = conflicts.length === 1 ? conflicts[0] : null;
-      const sameRequest =
-        instant &&
-        own &&
-        own.customerId === customerId &&
-        own.status === HALL_RESERVATION_STATUS.PENDING &&
-        own.startTime.getTime() === payload.startTime.getTime() &&
-        own.endTime.getTime() === payload.endTime.getTime() &&
-        !own.payments.some((p) => p.paymentStatus === PAYMENT_STATUS.COMPLETED);
-      if (sameRequest) {
-        // The guest pressed Reserve again for the same session: give back their existing hold.
-        const existing = await tx.hallReservation.findUnique({ where: { id: own.id }, include: RESERVATION_INCLUDE });
-        return { created: existing, reused: true };
-      }
-      throw new AppError(
-        conflicts.some((c) => c.status !== HALL_RESERVATION_STATUS.PENDING)
-          ? `Sorry, ${hall.name} is already booked for this date and time.`
-          : `Another guest is paying for ${hall.name} at this date and time right now. Please pick another date or session, or try again in ${PAYMENT_HOLD_MINUTES} minutes.`,
-        409
-      );
-    }
-
-    if (instant) {
-      const unpaidHolds = await tx.hallReservation.count({
-        where: {
-          customerId,
-          ...blockingWhere([]),
-          payments: { none: { paymentStatus: PAYMENT_STATUS.COMPLETED } },
-        },
-      });
-      if (unpaidHolds >= MAX_UNPAID_HALL_HOLDS_PER_CUSTOMER) {
-        throw new AppError(
-          `You already have ${unpaidHolds} hall reservations waiting for the deposit. Please pay for or cancel one first.`,
-          409
-        );
-      }
-    }
-
-    const row = await tx.hallReservation.create({
-      data: {
-        reservationReference: generateReservationReference(payload.eventDate),
-        customerId,
-        hallId: hall.id,
-        packageId: selectedPackage ? selectedPackage.id : null,
-        offerId,
-        eventType: payload.eventType,
-        eventDate: payload.eventDate,
-        startTime: payload.startTime,
-        endTime: payload.endTime,
-        guestCount: payload.guestCount,
-        discountAmount,
-        totalPrice: finalTotal,
-        specialRequests: payload.specialRequests,
-        status: HALL_RESERVATION_STATUS.PENDING,
-        statusUpdatedAt: new Date(),
-        statusUpdatedById: actorUserId,
-        ...(selectedServices.length > 0
-          ? { services: { connect: selectedServices.map((s) => ({ id: s.id })) } }
-          : {}),
-      },
-      include: RESERVATION_INCLUDE,
-    });
-    return { created: row, reused: false };
-  }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
-
-  if (reused) {
-    return summarizeReservationPayments(created);
-  }
+      guestCount: payload.guestCount,
+      discountAmount,
+      totalPrice: finalTotal,
+      specialRequests: payload.specialRequests,
+      status: HALL_RESERVATION_STATUS.PENDING,
+      statusUpdatedAt: new Date(),
+      statusUpdatedById: actorUserId,
+      ...(selectedServices.length > 0
+        ? { services: { connect: selectedServices.map((s) => ({ id: s.id })) } }
+        : {}),
+    },
+    include: RESERVATION_INCLUDE,
+  });
 
   const eventDay = payload.eventDate.toISOString().slice(0, 10);
-  let title = 'Hall Reservation Request Received';
-  let message = `Your ${created.eventType} reservation request (${created.reservationReference}) for ${hall.name} on ${eventDay} has been received.`;
-  if (createdByStaff) {
-    title = 'Hall Reservation Created';
-    message = `Following your hall visit${visitReference ? ` (${visitReference})` : ''}, our staff created your ${created.eventType} reservation (${created.reservationReference}) for ${hall.name} on ${eventDay}. Pay the deposit in My Hall Reservations to confirm it.`;
-  } else if (instant) {
-    title = 'Hall reserved: complete your deposit';
-    message = `${hall.name} is held for your ${created.eventType} on ${eventDay} (${created.reservationReference}). Pay the deposit online within ${PAYMENT_HOLD_MINUTES} minutes to confirm it.`;
-  }
   await safeNotify({
     userId: customerUserId,
-    title,
-    message,
+    title: createdByStaff ? 'Hall Reservation Created' : 'Hall Reservation Request Received',
+    message: createdByStaff
+      ? `Following your hall visit${visitReference ? ` (${visitReference})` : ''}, our staff created your ${created.eventType} reservation (${created.reservationReference}) for ${hall.name} on ${eventDay}. We will send your quotation and deposit details soon.`
+      : `Your ${created.eventType} reservation request (${created.reservationReference}) for ${hall.name} on ${eventDay} has been received and is pending staff confirmation.`,
     type: NOTIFICATION_TYPES.HALL_RESERVATION,
     referenceId: created.id,
     referenceType: 'HallReservation',
-    sendEmailNotification: !instant,
+    sendEmailNotification: true,
   });
 
   return summarizeReservationPayments(created);
@@ -383,7 +293,7 @@ async function submitCustomerChangeRequest(user, reservationId, updates) {
   }
 
   const nextDate = updates.eventDate || existing.eventDate;
-  const conflicts = await findOverlappingBlocking(prisma, {
+  const conflicts = await findOverlappingConfirmed(prisma, {
     hallId: existing.hallId,
     eventDate: nextDate,
     startTime: nextStart,
@@ -392,7 +302,7 @@ async function submitCustomerChangeRequest(user, reservationId, updates) {
   });
   if (conflicts.length > 0) {
     throw new AppError(
-      `${existing.hall.name} is already booked (or being paid for by another guest) at this date and time.`,
+      `${existing.hall.name} already has a confirmed reservation overlapping this date and time window.`,
       409
     );
   }
@@ -698,7 +608,7 @@ async function confirmHallReservation(staffUser, reservationId) {
     // Lock the hall row so two staff confirmations for the same hall run one at a time.
     await tx.$queryRaw`SELECT "id" FROM "Halls" WHERE "id" = ${reservation.hallId} FOR UPDATE`;
 
-    const overlaps = await findOverlappingBlocking(tx, {
+    const overlaps = await findOverlappingConfirmed(tx, {
       hallId: reservation.hallId,
       eventDate: reservation.eventDate,
       startTime: reservation.startTime,
@@ -708,7 +618,7 @@ async function confirmHallReservation(staffUser, reservationId) {
 
     if (overlaps.length > 0) {
       throw new AppError(
-        `Cannot confirm: ${reservation.hall.name} already has a reservation (${overlaps[0].reservationReference}, ${overlaps[0].status === 'PENDING' ? 'being paid for' : overlaps[0].status}) overlapping this date and time slot.`,
+        `Cannot confirm: ${reservation.hall.name} already has a confirmed reservation (${overlaps[0].reservationReference}) overlapping this date and time slot.`,
         409
       );
     }
@@ -871,7 +781,7 @@ async function recordHallDeposit(staffUser, reservationId, payload) {
 
     await tx.$queryRaw`SELECT "id" FROM "Halls" WHERE "id" = ${reservation.hallId} FOR UPDATE`;
 
-    const overlaps = await findOverlappingBlocking(tx, {
+    const overlaps = await findOverlappingConfirmed(tx, {
       hallId: reservation.hallId,
       eventDate: reservation.eventDate,
       startTime: reservation.startTime,
@@ -936,7 +846,6 @@ async function recordHallDeposit(staffUser, reservationId, payload) {
 
 module.exports = {
   summarizeReservationPayments,
-  createHallReservation,
   createReservationFromVisit,
   listMyHallReservations,
   submitCustomerChangeRequest,
