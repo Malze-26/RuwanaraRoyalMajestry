@@ -26,6 +26,17 @@ function validateCreateFeedback(body = {}) {
   };
 }
 
+function validatePublicFeedbackQuery(query = {}) {
+  const filters = {};
+  const roomId = parseOptionalPositiveInt(query.roomId, 'roomId');
+  if (roomId !== undefined) filters.roomId = roomId;
+
+  const hallId = parseOptionalPositiveInt(query.hallId, 'hallId');
+  if (hallId !== undefined) filters.hallId = hallId;
+
+  return filters;
+}
+
 function validateFeedbackListQuery(query = {}) {
   const filters = {};
   const isPublished = parseQueryBoolean(query.isPublished, 'isPublished');
@@ -75,6 +86,7 @@ function validateModerateFeedback(body = {}) {
 module.exports = {
   parsePositiveInt,
   validateCreateFeedback,
+  validatePublicFeedbackQuery,
   validateFeedbackListQuery,
   validateModerateFeedback,
 };

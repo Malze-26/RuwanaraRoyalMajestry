@@ -10,6 +10,7 @@ import {
   isSamePhoto,
 } from '../../api/hallApi';
 import HallVisitBooking from '../../components/halls/HallVisitBooking';
+import GuestReviewsSection from '../../components/public/GuestReviewsSection';
 
 // After the visit, staff create the reservation with the customer, so the page only explains the next steps.
 const NEXT_STEPS = [
@@ -263,6 +264,8 @@ export default function HallDetailsPage() {
                 </div>
               </div>
             )}
+            {/* Guest Reviews for this Hall */}
+            <GuestReviewsSection hallId={hall.id} subjectLabel={hall.name} />
           </div>
 
           {/* Right Column: visit booking and what happens next */}

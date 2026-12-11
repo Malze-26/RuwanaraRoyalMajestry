@@ -325,18 +325,37 @@ const fakePrisma = {
         .filter((f) => (where.isPublished === undefined || f.isPublished === where.isPublished))
         .filter((f) => (where.isFeatured === undefined || f.isFeatured === where.isFeatured))
         .filter((f) => (where.rating === undefined || f.rating === where.rating))
-        .map((f) => ({
-          ...f,
-          customer: hydrateCustomer(customersStore.find((c) => c.id === f.customerId)),
-          roomBooking: f.roomBookingId ? roomBookingsStore.find((b) => b.id === f.roomBookingId) : null,
-          hallReservation: null,
-        })),
+        .filter((f) => {
+          if (!where.roomBooking?.roomId) return true;
+          const booking = f.roomBookingId ? roomBookingsStore.find((b) => b.id === f.roomBookingId) : null;
+          return booking?.roomId === where.roomBooking.roomId;
+        })
+        .filter((f) => {
+          if (!where.hallReservation?.hallId) return true;
+          const resv = f.hallReservationId ? hallReservationsStore.find((h) => h.id === f.hallReservationId) : null;
+          return resv?.hallId === where.hallReservation.hallId;
+        })
+        .map((f) => {
+          const booking = f.roomBookingId ? roomBookingsStore.find((b) => b.id === f.roomBookingId) : null;
+          const resv = f.hallReservationId ? hallReservationsStore.find((h) => h.id === f.hallReservationId) : null;
+          return {
+            ...f,
+            customer: hydrateCustomer(customersStore.find((c) => c.id === f.customerId)),
+            roomBooking: booking ? { ...booking, room: { id: booking.roomId, title: 'Royal Deluxe', roomNumber: '101' } } : null,
+            hallReservation: resv ? { ...resv, hall: { id: resv.hallId, name: "King's Court" } } : null,
+          };
+        }),
     findUnique: async ({ where }) => feedbacksStore.find((f) => f.id === where.id) || null,
     update: async ({ where, data }) => {
       const idx = feedbacksStore.findIndex((f) => f.id === where.id);
       feedbacksStore[idx] = { ...feedbacksStore[idx], ...data, updatedAt: new Date() };
       const f = feedbacksStore[idx];
       return { ...f, customer: hydrateCustomer(customersStore.find((c) => c.id === f.customerId)) };
+    },
+    delete: async ({ where }) => {
+      const idx = feedbacksStore.findIndex((f) => f.id === where.id);
+      if (idx === -1) throw new Error('Feedback not found');
+      return feedbacksStore.splice(idx, 1)[0];
     },
     count: async ({ where }) => feedbacksStore.filter((f) => f.customerId === where.customerId).length,
   },
@@ -526,11 +545,27 @@ test('feedback prevents cross-customer booking link and supports moderation', as
   assert.strictEqual(okFb.status, 201);
   const fbId = (await okFb.json()).data.feedback.id;
 
-  // Before publishing, public list is empty
-  const pubBefore = await (await fetch(`${base}/feedback/public`)).json();
-  assert.strictEqual(pubBefore.data.feedbacks.length, 0);
+  // Newly submitted feedback is published immediately and filterable by roomId
+  const pubImmediate = await (await fetch(`${base}/feedback/public`)).json();
+  assert.strictEqual(pubImmediate.data.feedbacks.length, 1);
+  assert.strictEqual(pubImmediate.data.feedbacks[0].guestName, 'Alice P.');
 
-  // Staff features it (auto-publishes)
+  const pubByRoom = await (await fetch(`${base}/feedback/public?roomId=1`)).json();
+  assert.strictEqual(pubByRoom.data.feedbacks.length, 1);
+  const pubOtherRoom = await (await fetch(`${base}/feedback/public?roomId=999`)).json();
+  assert.strictEqual(pubOtherRoom.data.feedbacks.length, 0);
+
+  // Staff can hide an inappropriate comment
+  const hideRes = await fetch(`${base}/feedback/${fbId}/moderation`, {
+    method: 'PATCH',
+    headers: authHeaders(3),
+    body: JSON.stringify({ isPublished: false }),
+  });
+  assert.strictEqual(hideRes.status, 200);
+  const pubHidden = await (await fetch(`${base}/feedback/public`)).json();
+  assert.strictEqual(pubHidden.data.feedbacks.length, 0);
+
+  // Staff restores & features it
   const mod = await fetch(`${base}/feedback/${fbId}/moderation`, {
     method: 'PATCH',
     headers: authHeaders(3),

@@ -19,11 +19,12 @@ export const customerApi = {
   respondEnquiry: (id, payload) => axiosClient.patch(`/enquiries/${id}/respond`, payload),
 
   // Feedback
-  getPublicFeedback: () => axiosClient.get('/feedback/public'),
+  getPublicFeedback: (params = {}) => axiosClient.get('/feedback/public', { params }),
   createFeedback: (payload) => axiosClient.post('/feedback', payload),
   getMyFeedback: () => axiosClient.get('/feedback/my'),
   getAllFeedback: (params = {}) => axiosClient.get('/feedback', { params }),
   moderateFeedback: (id, payload) => axiosClient.patch(`/feedback/${id}/moderation`, payload),
+  deleteFeedback: (id) => axiosClient.delete(`/feedback/${id}`),
 
   // Complaints
   createComplaint: (payload) => axiosClient.post('/complaints', payload),

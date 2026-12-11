@@ -96,7 +96,7 @@ export default function CustomerFeedbackEnquiriesPage() {
         ...parseBookingRef(feedbackForm.linkRef),
       });
       setFeedbackForm({ rating: 5, comment: '', linkRef: '' });
-      setNotice('Thank you! Your feedback has been submitted.');
+      setNotice('Thank you! Your review has been published.');
       await loadAll();
     } catch (err) {
       setError(extractApiError(err, 'Failed to submit feedback.'));
@@ -349,8 +349,8 @@ export default function CustomerFeedbackEnquiriesPage() {
                         </span>
                       )}
                       {!fb.isPublished && (
-                        <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-semibold text-stone-600">
-                          Pending Review
+                        <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-semibold text-stone-500">
+                          Hidden by Staff
                         </span>
                       )}
                     </div>

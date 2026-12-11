@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import roomApi from '../../api/roomApi';
 import RoomCard from '../../components/rooms/RoomCard';
+import GuestReviewsSection from '../../components/public/GuestReviewsSection';
 import PageBanner from '../../components/public/PageBanner';
 
 const API_ORIGIN = (
@@ -299,6 +300,12 @@ export default function RoomsPage() {
                       </div>
                     </div>
                   )}
+
+                <GuestReviewsSection
+                  roomId={selectedRoom.id}
+                  subjectLabel={selectedRoom.title}
+                  compact
+                />
 
                 <div className="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-[#E8E2D6] pt-4">
                   <button

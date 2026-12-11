@@ -13,5 +13,6 @@ router.get('/my', authenticate, authorize(ROLES.CUSTOMER), feedbackController.li
 router.get('/', authenticate, requireStaffMember, requirePermission('manageEnquiries'), feedbackController.listAllFeedback);
 router.patch('/:id', authenticate, requireStaffMember, requirePermission('manageEnquiries'), feedbackController.moderateFeedback);
 router.patch('/:id/moderation', authenticate, requireStaffMember, requirePermission('manageEnquiries'), feedbackController.moderateFeedback);
+router.delete('/:id', authenticate, requireStaffMember, requirePermission('manageEnquiries'), feedbackController.deleteFeedback);
 
 module.exports = router;
